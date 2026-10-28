@@ -1,277 +1,268 @@
 {
-	// ==========================================
-	// 1. APARÊNCIA E INTERFACE DA WORKBENCH
-	// ==========================================
-	"workbench.colorTheme": "Dracula Theme",
-	"workbench.iconTheme": "flow-dim",
-	"workbench.sideBar.location": "left",
-	"workbench.secondarySideBar.defaultVisibility": "hidden",
-	"workbench.activityBar.location": "default",
-	"workbench.panel.showLabels": false,
-	"workbench.editor.empty.hint": "hidden",
-	"workbench.startupEditor": "none",
-	"workbench.tips.enabled": false,
-	"workbench.browser.showInTitleBar": false,
-	"workbench.tree.indent": 15,
-	"window.commandCenter": false,
+  // ==========================================
+  // 1. APARÊNCIA E INTERFACE DA WORKBENCH
+  // ==========================================
+  "workbench.colorTheme": "Dracula Theme",
+  "workbench.iconTheme": "flow-dim",
+  "workbench.sideBar.location": "left",
+  "workbench.secondarySideBar.defaultVisibility": "hidden",
+  "workbench.activityBar.location": "default",
+  "workbench.panel.showLabels": false,
+  "workbench.editor.empty.hint": "hidden",
+  "workbench.startupEditor": "none",
+  "workbench.tips.enabled": false,
+  "workbench.browser.showInTitleBar": false,
+  // "workbench.tree.indent": 15,
+  "window.commandCenter": false,
 
-	// ==========================================
-	// 2. CONFIGURAÇÕES GERAIS DO EDITOR
-	// ==========================================
-	"editor.fontSize": 17,
-	"editor.fontFamily": "'JetBrains Mono', Consolas, monospace",
-	"editor.fontLigatures": true,
-	"editor.tabSize": 2,
-	"editor.wordWrap": "on",
-	"editor.mouseWheelZoom": true,
-	"editor.tabCompletion": "on",
-	// "editor.cursorStyle": "block",
-	"editor.cursorBlinking": "phase",
-	"editor.cursorWidth": 3,
-	// "editor.lightbulb.enabled": "off",
-	"editor.renderWhitespace": "none",
-	"editor.renderLineHighlight": "none",
-	"editor.renderControlCharacters": true,
-	"editor.minimap.enabled": false,
-	"editor.minimap.renderCharacters": false,
-	"editor.guides.bracketPairs": "active",
-	"editor.inlayHints.enabled": "offUnlessPressed",
-	// "editor.quickSuggestions": { "other": "off" },
-	// "editor.snippetSuggestions": "top",
-	"editor.linkedEditing": true,
-	"editor.autoIndentOnPaste": true,
-	"editor.largeFileOptimizations": false,
-	// "editor.stickyScroll.enabled": false,
+  // ==========================================
+  // 2. CONFIGURAÇÕES GERAIS DO EDITOR
+  // ==========================================
+  "editor.fontSize": 17,
+  "editor.fontFamily": "'JetBrains Mono', Consolas, monospace",
+  "editor.fontLigatures": true,
+  "editor.tabSize": 2,
+  "editor.wordWrap": "on",
+  "editor.mouseWheelZoom": true,
+  "editor.tabCompletion": "on",
+  // "editor.cursorStyle": "block",
+  "editor.cursorBlinking": "phase",
+  "editor.cursorWidth": 3,
+  // "editor.lightbulb.enabled": "off",
+  "editor.renderWhitespace": "none",
+  "editor.renderLineHighlight": "none",
+  "editor.renderControlCharacters": true,
+  "editor.minimap.enabled": false,
+  "editor.minimap.renderCharacters": false,
+  "editor.guides.bracketPairs": "active",
+  "editor.inlayHints.enabled": "offUnlessPressed",
+  // "editor.quickSuggestions": { "other": "off" },
+  // "editor.snippetSuggestions": "top",
+  "editor.linkedEditing": true,
+  "editor.autoIndentOnPaste": true,
+  "editor.largeFileOptimizations": false,
+  // "editor.stickyScroll.enabled": false,
 
-	// Formatadores e Ações ao Salvar
-	"editor.defaultFormatter": "biomejs.biome",
-	"editor.formatOnSave": true,
-	"editor.codeActionsOnSave": {
-		"source.biome": "always",
-		"source.fixAll.biome": "always",
-		"source.organizeImports.biome": "always",
-		"source.fixAll.ruff": "always",
-		"source.organizeImports.ruff": "always"
-	},
+  // Formatadores e Ações ao Salvar
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.formatOnSave": true,
 
-	// ==========================================
-	// 3. ARQUIVOS, DISCO E EXPLORER
-	// ==========================================
-	"files.eol": "\n",
-	"files.trimTrailingWhitespace": true,
-	"files.autoSave": "onFocusChange",
-	"files.autoSaveWhenNoErrors": true,
-	"files.dialog.defaultPath": "D:\\",
-	"explorer.confirmDelete": false,
-	"explorer.confirmDragAndDrop": false,
-	"explorer.compactFolders": false,
-	"workbench.editorAssociations": {
-		"*.copilotmd": "vscode.markdown.preview.editor",
-		"*.md": "default",
-		"*.pdf": "pdf.preview",
-		".editorconfig": "default"
-	},
+  // ==========================================
+  // 3. ARQUIVOS, DISCO E EXPLORER
+  // ==========================================
+  "files.eol": "\n",
+  "files.trimTrailingWhitespace": true,
+  "files.autoSave": "onFocusChange",
+  "files.autoSaveWhenNoErrors": true,
+  "files.dialog.defaultPath": "D:\\",
+  "explorer.confirmDelete": false,
+  "explorer.confirmDragAndDrop": false,
+  "explorer.compactFolders": false,
+  "workbench.editorAssociations": {
+    "*.copilotmd": "vscode.markdown.preview.editor",
+    "*.md": "default",
+    "*.pdf": "pdf.preview",
+    ".editorconfig": "default"
+  },
 
-	// ==========================================
-	// 4. TERMINAL E EXECUTORES DE CÓDIGO
-	// ==========================================
-	"terminal.integrated.fontSize": 16,
-	"terminal.integrated.fontLigatures.enabled": true,
-	"terminal.integrated.defaultProfile.windows": "PowerShell",
-	"terminal.integrated.initialHint": false,
-	"terminal.integrated.suggest.quickSuggestions": {
-		"commands": "on",
-		"arguments": "on",
-		"unknown": "off"
-	},
-	"terminal.integrated.suggest.suggestOnTriggerCharacters": true,
-	"code-runner.runInTerminal": true,
-	"code-runner.saveAllFilesBeforeRun": true,
+  // ==========================================
+  // 4. TERMINAL E EXECUTORES DE CÓDIGO
+  // ==========================================
+  "terminal.integrated.fontSize": 16,
+  "terminal.integrated.fontLigatures.enabled": true,
+  "terminal.integrated.defaultProfile.windows": "PowerShell",
+  "terminal.integrated.initialHint": false,
+  "terminal.integrated.suggest.quickSuggestions": {
+    "commands": "on",
+    "arguments": "on",
+    "unknown": "off"
+  },
+  "terminal.integrated.suggest.suggestOnTriggerCharacters": true,
+  "code-runner.runInTerminal": true,
+  "code-runner.saveAllFilesBeforeRun": true,
 
-	// ==========================================
-	// 5. FERRAMENTAS DE IA (GITHUB COPILOT & CHAT)
-	// ==========================================
-	"github.copilot.enable": {
-		"*": true,
-		"markdown": true
-	},
-	"github.copilot.nextEditSuggestions.enabled": true,
-	"chat.editor.fontFamily": "'JetBrains Mono', Consolas, 'Courier New', monospace",
-	"chat.editor.wordWrap": "on",
-	"chat.sessionSync.enabled": true,
-	"chat.titleBar.openInAgentsWindow.enabled": false,
+  // ==========================================
+  // 5. FERRAMENTAS DE IA (GITHUB COPILOT & CHAT)
+  // ==========================================
+  "github.copilot.enable": {
+    "*": true,
+    "*.md": true
+  },
+  "github.copilot.nextEditSuggestions.enabled": true,
+  "chat.editor.fontFamily": "'JetBrains Mono', Consolas, 'Courier New', monospace",
+  "chat.editor.wordWrap": "on",
+  "chat.sessionSync.enabled": true,
+  "chat.titleBar.openInAgentsWindow.enabled": false,
 
-	// ==========================================
-	// 6. CONTROLE DE VERSÃO E DIFF
-	// ==========================================
-	"git.enableSmartCommit": true,
-	"git.confirmSync": false,
-	"diffEditor.wordWrap": "on",
-	"diffEditor.ignoreTrimWhitespace": true,
+  // ==========================================
+  // 6. CONTROLE DE VERSÃO E DIFF
+  // ==========================================
+  "git.enableSmartCommit": true,
+  "git.confirmSync": false,
+  "diffEditor.wordWrap": "on",
+  "diffEditor.ignoreTrimWhitespace": true,
 
-	// ==========================================
-	// 7. SEGURANÇA E REDE
-	// ==========================================
-	"security.workspace.trust.enabled": false,
-	"security.workspace.trust.untrustedFiles": "open",
-	"security.workspace.trust.banner": "always",
-	"security.workspace.trust.startupPrompt": "always",
-	"json.schemaDownload.trustedDomains": {
-		"https://schemastore.azurewebsites.net/": true,
-		"https://raw.githubusercontent.com/microsoft/vscode/": true,
-		"https://raw.githubusercontent.com/devcontainers/spec/": true,
-		"https://www.schemastore.org/": true,
-		"https://json.schemastore.org/": true,
-		"https://json-schema.org/": true,
-		"https://developer.microsoft.com/json-schemas/": true,
-		"https://biomejs.dev": true
-	},
+  // ==========================================
+  // 7. SEGURANÇA E REDE
+  // ==========================================
+  "security.workspace.trust.enabled": false,
+  "security.workspace.trust.untrustedFiles": "open",
+  "security.workspace.trust.banner": "always",
+  "security.workspace.trust.startupPrompt": "always",
+  "json.schemaDownload.trustedDomains": {
+    "https://schemastore.azurewebsites.net/": true,
+    "https://raw.githubusercontent.com/microsoft/vscode/": true,
+    "https://raw.githubusercontent.com/devcontainers/spec/": true,
+    "https://www.schemastore.org/": true,
+    "https://json.schemastore.org/": true,
+    "https://json-schema.org/": true,
+    "https://developer.microsoft.com/json-schemas/": true
+  },
 
-	// ==========================================
-	// 8. CONFIGURAÇÕES DE EXTENSÕES E LINGUAGENS
-	// ==========================================
+  // ==========================================
+  // 8. CONFIGURAÇÕES DE EXTENSÕES E LINGUAGENS
+  // ==========================================
 
-	// Biome & Prettier
-	"biome.configurationPath": null,
-	"biome.enabled": true,
-	"prettier.trailingComma": "none",
-	"prettier.singleQuote": true,
-	"prettier.arrowParens": "always",
-	"prettier.semi": false,
+  // Biome & Prettier
+  "biome.configurationPath": null,
+  "biome.enabled": true,
+  "prettier.trailingComma": "none",
+  "prettier.singleQuote": true,
+  "prettier.arrowParens": "always",
+  "prettier.semi": false,
 
-	// Emmet, LiveServer & Notebooks
-	// "emmet.triggerExpansionOnTab": true,
-	"notebook.lineNumbers": "on",
-	"liveServer.settings.donotShowInfoMsg": true,
-	"liveServer.settings.host": "0.0.0.0",
-	"liveServer.settings.useLocalIp": true,
+  // Emmet, LiveServer & Notebooks
+  // "emmet.triggerExpansionOnTab": true,
+  "notebook.lineNumbers": "on",
+  "liveServer.settings.donotShowInfoMsg": true,
+  "liveServer.settings.host": "0.0.0.0",
+  "liveServer.settings.useLocalIp": true,
 
-	// Indenticator, Markdownlint, cSpell & YAML
-	"indenticator.color.dark": "#DDD",
-	"indenticator.color.light": "#333",
-	"indenticator.inner.color.dark": "#CCC",
-	"indenticator.inner.color.light": "#444",
-	"markdownlint.configFile": "D:/.markdownlint.json",
-	"cSpell.enabled": false,
-	"cSpell.language": "en,pt-BR,es",
-	"yaml.disableSchemaDetection": [
-		"**/.github/workflows/*.yml",
-		"**/.github/workflows/*.yaml",
-		"**/.gitea/workflows/*.yml",
-		"**/.gitea/workflows/*.yaml",
-		"**/.forgejo/workflows/*.yml",
-		"**/.forgejo/workflows/*.yaml"
-	],
+  // Indenticator, Markdownlint, cSpell & YAML
+  "indenticator.color.dark": "#DDD",
+  "indenticator.color.light": "#333",
+  "indenticator.inner.color.dark": "#CCC",
+  "indenticator.inner.color.light": "#444",
+  "markdownlint.configFile": "D:/.markdownlint.json",
+  "cSpell.enabled": false,
+  "cSpell.language": "en,pt-BR,es",
+  "yaml.disableSchemaDetection": [
+    "**/.github/workflows/*.yml",
+    "**/.github/workflows/*.yaml",
+    "**/.gitea/workflows/*.yml",
+    "**/.gitea/workflows/*.yaml",
+    "**/.forgejo/workflows/*.yml",
+    "**/.forgejo/workflows/*.yaml"
+  ],
 
-	// C / C++
-	"C_Cpp.clang_format_style": "{ IndentWidth: 4, BreakBeforeBraces: Attach }",
-	"C_Cpp.default.compilerPath": "C:/msys64/mingw64/bin/g++.exe",
-	"C_Cpp.default.includePath": ["C:/msys64/mingw64/include/**"],
-	"C_Cpp.inlayHints.autoDeclarationTypes.showOnLeft": true,
-	"C_Cpp.inlayHints.referenceOperator.enabled": true,
-	"C_Cpp.inlayHints.parameterNames.enabled": true,
+  // C / C++
+  "C_Cpp.clang_format_style": "{ IndentWidth: 4, BreakBeforeBraces: Attach }",
+  "C_Cpp.default.compilerPath": "C:/msys64/mingw64/bin/g++.exe",
+  "C_Cpp.default.includePath": ["C:/msys64/mingw64/include/**"],
+  "C_Cpp.inlayHints.autoDeclarationTypes.showOnLeft": true,
+  "C_Cpp.inlayHints.referenceOperator.enabled": true,
+  "C_Cpp.inlayHints.parameterNames.enabled": true,
 
-	// Python & Ruff / ESLint
-	"ruff.enable": true,
-	"eslint.enable": false,
-	"python.analysis.typeCheckingMode": "basic",
-	"python.terminal.useEnvFile": true,
-	"python.createEnvironment.contentButton": "show",
-	"python-envs.terminal.showActivateButton": true,
-	"python.analysis.inlayHints.functionReturnTypes": true,
-	"python.analysis.inlayHints.pytestParameters": true,
-	"python.analysis.autoFormatStrings": true,
-	"python.analysis.autoSplitStrings": true,
-	"python.analysis.completeFunctionParens": true,
-	// "python.analysis.inlayHints.callArgumentNames": "partial",
-	// "python.analysis.autoImportCompletions": true,
+  // Python & ESLint
+  "eslint.enable": false,
+  "python.analysis.typeCheckingMode": "basic",
+  "python.terminal.useEnvFile": true,
+  "python.createEnvironment.contentButton": "show",
+  "python-envs.terminal.showActivateButton": true,
+  "python.analysis.inlayHints.functionReturnTypes": true,
+  "python.analysis.inlayHints.pytestParameters": true,
+  "python.analysis.autoFormatStrings": true,
+  "python.analysis.autoSplitStrings": true,
+  "python.analysis.completeFunctionParens": true,
+  // "python.analysis.inlayHints.callArgumentNames": "partial",
+  // "python.analysis.autoImportCompletions": true,
 
-	// JavaScript / TypeScript (Comentados)
-	"js/ts.inlayHints.enumMemberValues.enabled": true,
-	"js/ts.inlayHints.functionLikeReturnTypes.enabled": true,
-	"js/ts.inlayHints.parameterNames.enabled": "literals",
-	// "js/ts.inlayHints.parameterTypes.enabled": false,
+  // JavaScript / TypeScript (Comentados)
+  "js/ts.inlayHints.enumMemberValues.enabled": true,
+  "js/ts.inlayHints.functionLikeReturnTypes.enabled": true,
+  "js/ts.inlayHints.parameterNames.enabled": "literals",
+  // "js/ts.inlayHints.parameterTypes.enabled": false,
 
-	// SQL
-	"Prettier-SQL.keywordCase": "upper",
+  // SQL
+  "Prettier-SQL.keywordCase": "upper",
 
-	// LaTeX Workshop
-	"latex-workshop.latex.tools": [
-		{
-			"name": "latexmk",
-			"command": "latexmk",
-			"args": [
-				"-synctex=1",
-				"-interaction=nonstopmode",
-				"-file-line-error",
-				"-pdf",
-				"-shell-escape",
-				"%DOC%"
-			],
-			"env": {}
-		}
-	],
-	"latex-workshop.latex.recipes": [
-		{
-			"name": "latexmk",
-			"tools": ["latexmk"]
-		}
-	],
-	"latex-workshop.latex.autoBuild.run": "onSave",
-	"latex-workshop.latex.autoClean.run": "onBuilt",
-	"latex-workshop.latex.clean.subfolder.enabled": true,
-	"latex-workshop.formatting.latex": "latexindent",
-	"latex-workshop.view.pdf.invertMode.enabled": "auto",
-	"latex-workshop.view.pdf.color.dark.pageColorsForeground": "#ffffff",
-	"latex-workshop.view.pdf.color.dark.backgroundColor": "#222222",
-	"latex-workshop.view.pdf.color.dark.pageColorsBackground": "#000000",
-	"latex-workshop.view.pdf.color.dark.pageBorderColor": "#aaaaaa",
-	"latex-workshop.view.pdf.color.light.pageColorsForeground": "#000000",
-	"latex-workshop.view.pdf.color.light.pageColorsBackground": "#ffffff",
-	"latex-workshop.view.pdf.color.light.backgroundColor": "#dddddd",
-	"latex-workshop.view.pdf.color.light.pageBorderColor": "#444444",
+  // LaTeX Workshop
+  "latex-workshop.latex.tools": [
+    {
+      "name": "latexmk",
+      "command": "latexmk",
+      "args": [
+        "-synctex=1",
+        "-interaction=nonstopmode",
+        "-file-line-error",
+        "-pdf",
+        "-shell-escape",
+        "%DOC%"
+      ],
+      "env": {}
+    }
+  ],
+  "latex-workshop.latex.recipes": [
+    {
+      "name": "latexmk",
+      "tools": ["latexmk"]
+    }
+  ],
+  "latex-workshop.latex.autoBuild.run": "onSave",
+  "latex-workshop.latex.autoClean.run": "onBuilt",
+  "latex-workshop.latex.clean.subfolder.enabled": true,
+  "latex-workshop.formatting.latex": "latexindent",
+  "latex-workshop.view.pdf.invertMode.enabled": "auto",
+  "latex-workshop.view.pdf.color.dark.pageColorsForeground": "#ffffff",
+  "latex-workshop.view.pdf.color.dark.backgroundColor": "#222222",
+  "latex-workshop.view.pdf.color.dark.pageColorsBackground": "#000000",
+  "latex-workshop.view.pdf.color.dark.pageBorderColor": "#aaaaaa",
+  "latex-workshop.view.pdf.color.light.pageColorsForeground": "#000000",
+  "latex-workshop.view.pdf.color.light.pageColorsBackground": "#ffffff",
+  "latex-workshop.view.pdf.color.light.backgroundColor": "#dddddd",
+  "latex-workshop.view.pdf.color.light.pageBorderColor": "#444444",
 
-	// ==========================================
-	// 9. CONFIGURAÇÕES ESPECÍFICAS POR LINGUAGEM ([language])
-	// ==========================================
-	"[plaintext]": {
-		"editor.defaultFormatter": null
-	},
-	"[markdown]": {
-		"editor.defaultFormatter": "DavidAnson.vscode-markdownlint"
-	},
-	"[python]": {
-		"editor.tabSize": 4,
-		"editor.defaultFormatter": "charliermarsh.ruff"
-	},
-	"[cpp]": {
-		"editor.tabSize": 4,
-		"editor.defaultFormatter": "ms-vscode.cpptools"
-	},
-	"[sql]": {
-		"editor.tabSize": 4,
-		"editor.defaultFormatter": "inferrinizzard.prettier-sql-vscode"
-	},
-	"[latex]": {
-		"editor.tabSize": 4,
-		"editor.defaultFormatter": "James-Yu.latex-workshop"
-	},
-	"[bibtex]": {
-		"editor.defaultFormatter": null
-	},
-	"cSpell.enabledSchemes": {
-		"chatSessionInput": true,
-		"comment": true,
-		"file": true,
-		"gist": true,
-		"repo": true,
-		"sftp": true,
-		"untitled": true,
-		"vscode-notebook-cell": true,
-		"vscode-scm": true,
-		"vscode-userdata": true,
-		"vscode-vfs": true,
-		"vsls": true,
-		"overleaf-workshop": true
-	}
+  // ==========================================
+  // 9. CONFIGURAÇÕES ESPECÍFICAS POR LINGUAGEM ([language])
+  // ==========================================
+  "[plaintext]": {
+    "editor.defaultFormatter": null
+  },
+  "[markdown]": {
+    "editor.defaultFormatter": "DavidAnson.vscode-markdownlint"
+  },
+  "[python]": {
+    "editor.tabSize": 4,
+    "editor.defaultFormatter": "ms-python.black-formatter"
+  },
+  "[cpp]": {
+    "editor.tabSize": 4,
+    "editor.defaultFormatter": "ms-vscode.cpptools"
+  },
+  "[sql]": {
+    "editor.tabSize": 4,
+    "editor.defaultFormatter": "inferrinizzard.prettier-sql-vscode"
+  },
+  "[latex]": {
+    "editor.tabSize": 4,
+    "editor.defaultFormatter": "James-Yu.latex-workshop"
+  },
+  "[bibtex]": {
+    "editor.defaultFormatter": null
+  },
+  "cSpell.enabledSchemes": {
+    "chatSessionInput": true,
+    "comment": true,
+    "file": true,
+    "gist": true,
+    "repo": true,
+    "sftp": true,
+    "untitled": true,
+    "vscode-notebook-cell": true,
+    "vscode-scm": true,
+    "vscode-userdata": true,
+    "vscode-vfs": true,
+    "vsls": true,
+    "overleaf-workshop": true
+  }
 }

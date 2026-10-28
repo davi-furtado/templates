@@ -4,12 +4,10 @@ alexcvzz.vscode-sqlite
 anthropic.claude-code
 astro-build.astro-vscode
 aykutsarac.jsoncrack-vscode
-biomejs.biome
 bowlerr.sqlite-intelliview-vscode
 brandonfowler.exe-runner
 catppuccin.catppuccin-vsc
 catppuccin.catppuccin-vsc-icons
-charliermarsh.ruff
 christian-kohler.npm-intellisense
 christian-kohler.path-intellisense
 cweijan.vscode-office
@@ -67,7 +65,6 @@ mtxr.sqltools-driver-mysql
 mtxr.sqltools-driver-pg
 mtxr.sqltools-driver-sqlite
 naumovs.color-highlight
-oxc.oxc-vscode
 pkief.material-icon-theme
 plibither8.remove-comments
 pmndrs.pmndrs
