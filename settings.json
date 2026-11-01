@@ -143,7 +143,7 @@
   "indenticator.color.light": "#333",
   "indenticator.inner.color.dark": "#CCC",
   "indenticator.inner.color.light": "#444",
-  "markdownlint.configFile": "D:/.markdownlint.json",
+  "markdownlint.configFile": "C:\\.markdownlint.json",
   "cSpell.enabled": false,
   "cSpell.language": "en,pt-BR,es",
   "yaml.disableSchemaDetection": [
