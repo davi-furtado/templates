@@ -1,0 +1,15 @@
+Dark mode context menus
+
+Taskbar Volume Control
+
+Taskbar Clock Customization
+  Time format:
+    HH':'mm
+  Date format:
+    dddd, dd 'de' MMMM
+  Custom week day format:
+    Domingo, Segunda, Terça, Quarta, Quinta, Sexta, Sábado
+  Top line:
+    %time%
+  Bottom line:
+    %date%
