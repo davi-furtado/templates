@@ -1,6 +1,6 @@
 {
   // ==========================================
-  // 1. APARÊNCIA E INTERFACE DA WORKBENCH
+  // 1. APARÊNCIA E INTERFACE (WORKBENCH)
   // ==========================================
   "workbench.colorTheme": "Dracula Theme",
   "workbench.iconTheme": "flow-dim",
@@ -15,20 +15,34 @@
   // "workbench.tree.indent": 15,
   "window.commandCenter": false,
 
+  // Abrir certos arquivos com o editor/visualizador preferido
+  "workbench.editorAssociations": {
+    "*.copilotmd": "vscode.markdown.preview.editor",
+    "*.md": "default",
+    "*.pdf": "pdf.preview",
+    ".editorconfig": "default"
+  },
+
   // ==========================================
-  // 2. CONFIGURAÇÕES GERAIS DO EDITOR
+  // 2. EDITOR
   // ==========================================
+
+  // Fonte e cursor
   "editor.fontSize": 17,
   "editor.fontFamily": "'JetBrains Mono', Consolas, monospace",
   "editor.fontLigatures": true,
-  "editor.tabSize": 2,
-  "editor.wordWrap": "on",
-  "editor.mouseWheelZoom": true,
-  "editor.tabCompletion": "on",
   // "editor.cursorStyle": "block",
   "editor.cursorBlinking": "phase",
   "editor.cursorWidth": 3,
-  // "editor.lightbulb.enabled": "off",
+  "editor.mouseWheelZoom": true,
+
+  // Indentação e quebra de linha
+  "editor.tabSize": 2,
+  "editor.wordWrap": "on",
+  "editor.autoIndentOnPaste": true,
+  "editor.linkedEditing": true,
+
+  // Visual
   "editor.renderWhitespace": "none",
   "editor.renderLineHighlight": "none",
   "editor.renderControlCharacters": true,
@@ -36,14 +50,18 @@
   "editor.minimap.renderCharacters": false,
   "editor.guides.bracketPairs": "active",
   "editor.inlayHints.enabled": "offUnlessPressed",
-  // "editor.quickSuggestions": { "other": "off" },
-  // "editor.snippetSuggestions": "top",
-  "editor.linkedEditing": true,
-  "editor.autoIndentOnPaste": true,
-  "editor.largeFileOptimizations": false,
+  // "editor.lightbulb.enabled": "off",
   // "editor.stickyScroll.enabled": false,
 
-  // Formatadores e Ações ao Salvar
+  // Sugestões
+  "editor.tabCompletion": "on",
+  // "editor.quickSuggestions": { "other": "off" },
+  // "editor.snippetSuggestions": "top",
+
+  // Desempenho
+  "editor.largeFileOptimizations": false,
+
+  // Formatação ao salvar (padrão: Prettier; cada linguagem pode sobrescrever)
   "editor.defaultFormatter": "esbenp.prettier-vscode",
   "editor.formatOnSave": true,
 
@@ -58,12 +76,6 @@
   "explorer.confirmDelete": false,
   "explorer.confirmDragAndDrop": false,
   "explorer.compactFolders": false,
-  "workbench.editorAssociations": {
-    "*.copilotmd": "vscode.markdown.preview.editor",
-    "*.md": "default",
-    "*.pdf": "pdf.preview",
-    ".editorconfig": "default"
-  },
 
   // ==========================================
   // 4. TERMINAL E EXECUTORES DE CÓDIGO
@@ -82,11 +94,12 @@
   "code-runner.saveAllFilesBeforeRun": true,
 
   // ==========================================
-  // 5. FERRAMENTAS DE IA (GITHUB COPILOT & CHAT)
+  // 5. FERRAMENTAS DE IA (COPILOT E CHAT)
   // ==========================================
   "github.copilot.enable": {
     "*": true,
-    "*.md": true
+    "*.md": true,
+    "markdown": true
   },
   "github.copilot.nextEditSuggestions.enabled": true,
   "chat.editor.fontFamily": "'JetBrains Mono', Consolas, 'Courier New', monospace",
@@ -120,51 +133,39 @@
   },
 
   // ==========================================
-  // 8. CONFIGURAÇÕES DE EXTENSÕES E LINGUAGENS
+  // 8. LINGUAGENS E EXTENSÕES
+  //    (a configuração de cada linguagem fica junto do seu bloco "[linguagem]")
   // ==========================================
 
-  // Biome & Prettier
-  "biome.configurationPath": null,
-  "biome.enabled": true,
+  // ---------- Web: Prettier, Emmet e Live Server ----------
   "prettier.trailingComma": "none",
   "prettier.singleQuote": true,
   "prettier.arrowParens": "always",
   "prettier.semi": false,
-
-  // Emmet, LiveServer & Notebooks
   // "emmet.triggerExpansionOnTab": true,
-  "notebook.lineNumbers": "on",
+  "emmet.includeLanguages": {
+    "php": "html"
+  },
   "liveServer.settings.donotShowInfoMsg": true,
   "liveServer.settings.host": "0.0.0.0",
   "liveServer.settings.useLocalIp": true,
 
-  // Indenticator, Markdownlint, cSpell & YAML
-  "indenticator.color.dark": "#DDD",
-  "indenticator.color.light": "#333",
-  "indenticator.inner.color.dark": "#CCC",
-  "indenticator.inner.color.light": "#444",
-  "markdownlint.configFile": "C:\\.markdownlint.json",
-  "cSpell.enabled": false,
-  "cSpell.language": "en,pt-BR,es",
-  "yaml.disableSchemaDetection": [
-    "**/.github/workflows/*.yml",
-    "**/.github/workflows/*.yaml",
-    "**/.gitea/workflows/*.yml",
-    "**/.gitea/workflows/*.yaml",
-    "**/.forgejo/workflows/*.yml",
-    "**/.forgejo/workflows/*.yaml"
-  ],
+  // ---------- PHP (XAMPP + Intelephense) ----------
+  "php.validate.executablePath": "C:\\xampp\\php\\php.exe",
+  "php.suggest.basic": false,
+  "[php]": {
+    "editor.tabSize": 4,
+    "editor.defaultFormatter": "bmewburn.vscode-intelephense-client"
+  },
 
-  // C / C++
-  "C_Cpp.clang_format_style": "{ IndentWidth: 4, BreakBeforeBraces: Attach }",
-  "C_Cpp.default.compilerPath": "C:/msys64/mingw64/bin/g++.exe",
-  "C_Cpp.default.includePath": ["C:/msys64/mingw64/include/**"],
-  "C_Cpp.inlayHints.autoDeclarationTypes.showOnLeft": true,
-  "C_Cpp.inlayHints.referenceOperator.enabled": true,
-  "C_Cpp.inlayHints.parameterNames.enabled": true,
-
-  // Python & ESLint
+  // ---------- JavaScript / TypeScript ----------
+  "js/ts.inlayHints.enumMemberValues.enabled": true,
+  "js/ts.inlayHints.functionLikeReturnTypes.enabled": true,
+  "js/ts.inlayHints.parameterNames.enabled": "literals",
+  // "js/ts.inlayHints.parameterTypes.enabled": false,
   "eslint.enable": false,
+
+  // ---------- Python ----------
   "python.analysis.typeCheckingMode": "basic",
   "python.terminal.useEnvFile": true,
   "python.createEnvironment.contentButton": "show",
@@ -176,17 +177,37 @@
   "python.analysis.completeFunctionParens": true,
   // "python.analysis.inlayHints.callArgumentNames": "partial",
   // "python.analysis.autoImportCompletions": true,
+  "[python]": {
+    "editor.tabSize": 4,
+    "editor.defaultFormatter": "ms-python.black-formatter"
+  },
 
-  // JavaScript / TypeScript (Comentados)
-  "js/ts.inlayHints.enumMemberValues.enabled": true,
-  "js/ts.inlayHints.functionLikeReturnTypes.enabled": true,
-  "js/ts.inlayHints.parameterNames.enabled": "literals",
-  // "js/ts.inlayHints.parameterTypes.enabled": false,
+  // ---------- C / C++ ----------
+  "C_Cpp.clang_format_style": "{ IndentWidth: 4, BreakBeforeBraces: Attach }",
+  "C_Cpp.default.compilerPath": "C:/msys64/mingw64/bin/g++.exe",
+  "C_Cpp.default.includePath": ["C:/msys64/mingw64/include/**"],
+  "C_Cpp.inlayHints.autoDeclarationTypes.showOnLeft": true,
+  "C_Cpp.inlayHints.referenceOperator.enabled": true,
+  "C_Cpp.inlayHints.parameterNames.enabled": true,
+  "[cpp]": {
+    "editor.tabSize": 4,
+    "editor.defaultFormatter": "ms-vscode.cpptools"
+  },
 
-  // SQL
+  // ---------- SQL ----------
   "Prettier-SQL.keywordCase": "upper",
+  "[sql]": {
+    "editor.tabSize": 4,
+    "editor.defaultFormatter": "inferrinizzard.prettier-sql-vscode"
+  },
 
-  // LaTeX Workshop
+  // ---------- Markdown e YAML ----------
+  "markdownlint.configFile": "D:\\.markdownlint.json",
+  "[markdown]": {
+    "editor.defaultFormatter": "DavidAnson.vscode-markdownlint"
+  },
+
+  // ---------- LaTeX (LaTeX Workshop) ----------
   "latex-workshop.latex.tools": [
     {
       "name": "latexmk",
@@ -221,28 +242,6 @@
   "latex-workshop.view.pdf.color.light.pageColorsBackground": "#ffffff",
   "latex-workshop.view.pdf.color.light.backgroundColor": "#dddddd",
   "latex-workshop.view.pdf.color.light.pageBorderColor": "#444444",
-
-  // ==========================================
-  // 9. CONFIGURAÇÕES ESPECÍFICAS POR LINGUAGEM ([language])
-  // ==========================================
-  "[plaintext]": {
-    "editor.defaultFormatter": null
-  },
-  "[markdown]": {
-    "editor.defaultFormatter": "DavidAnson.vscode-markdownlint"
-  },
-  "[python]": {
-    "editor.tabSize": 4,
-    "editor.defaultFormatter": "ms-python.black-formatter"
-  },
-  "[cpp]": {
-    "editor.tabSize": 4,
-    "editor.defaultFormatter": "ms-vscode.cpptools"
-  },
-  "[sql]": {
-    "editor.tabSize": 4,
-    "editor.defaultFormatter": "inferrinizzard.prettier-sql-vscode"
-  },
   "[latex]": {
     "editor.tabSize": 4,
     "editor.defaultFormatter": "James-Yu.latex-workshop"
@@ -250,19 +249,14 @@
   "[bibtex]": {
     "editor.defaultFormatter": null
   },
-  "cSpell.enabledSchemes": {
-    "chatSessionInput": true,
-    "comment": true,
-    "file": true,
-    "gist": true,
-    "repo": true,
-    "sftp": true,
-    "untitled": true,
-    "vscode-notebook-cell": true,
-    "vscode-scm": true,
-    "vscode-userdata": true,
-    "vscode-vfs": true,
-    "vsls": true,
-    "overleaf-workshop": true
+
+  // ---------- Outros ----------
+  "notebook.lineNumbers": "on",
+  "indenticator.color.dark": "#DDD",
+  "indenticator.color.light": "#333",
+  "indenticator.inner.color.dark": "#CCC",
+  "indenticator.inner.color.light": "#444",
+  "[plaintext]": {
+    "editor.defaultFormatter": null
   }
 }
