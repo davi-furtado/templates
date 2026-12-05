@@ -14,13 +14,12 @@
   "workbench.browser.showInTitleBar": false,
   // "workbench.tree.indent": 15,
   "window.commandCenter": false,
+  "update.showReleaseNotes": false,
 
   // Abrir certos arquivos com o editor/visualizador preferido
   "workbench.editorAssociations": {
     "*.copilotmd": "vscode.markdown.preview.editor",
-    "*.md": "default",
-    "*.pdf": "pdf.preview",
-    ".editorconfig": "default"
+    "*.md": "vscode.markdown.editor"
   },
 
   // ==========================================
