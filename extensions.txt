@@ -79,7 +79,6 @@ sdras.night-owl
 sirtori.indenticator
 sissel.shopify-liquid
 thang-nm.flow-icons
-timheuer.econfigedit
 unifiedjs.vscode-mdx
 usernamehw.errorlens
 vitoravelino.mosaic
