@@ -16,47 +16,75 @@ $ErrorActionPreference = 'Continue'
 $script:Failed = New-Object System.Collections.Generic.List[string]
 
 # ---------------------------------------------------------------------------
-# Menu Interativo Inicial
+# Perguntas ao usuario
 # ---------------------------------------------------------------------------
+function Read-YesNo {
+    # Pergunta S/N ate receber uma resposta valida. Enter = valor padrao.
+    param(
+        [Parameter(Mandatory)][string]$Question,
+        [bool]$Default = $false
+    )
+    $hint = if ($Default) { 'S/n' } else { 's/N' }
+    while ($true) {
+        $ans = (Read-Host "$Question [$hint]").Trim()
+        if ($ans -eq '') { return $Default }
+        if ($ans -match '^(s|sim|y|yes)$') { return $true }
+        if ($ans -match '^(n|nao|no)$')    { return $false }
+        Write-Host "  Resposta invalida. Digite S (sim) ou N (nao)." -ForegroundColor Yellow
+    }
+}
+
 Clear-Host
 Write-Host "====================================================" -ForegroundColor Cyan
 Write-Host "        SCRIPT DE POS-INSTALACAO DO WINDOWS         " -ForegroundColor Cyan
 Write-Host "====================================================" -ForegroundColor Cyan
 Write-Host " Escolha o perfil de instalacao:"
-Write-Host "   [1] Windows Puro (So o essencial: Chrome, LibreOffice, etc.)"
-Write-Host "   [2] Windows Pessoal (Completo: Dev, IA, Estudo, Apps e PWAs)"
+Write-Host "   [1] Windows Puro    - so o essencial (Chrome, LibreOffice, WhatsApp, Spotify...)"
+Write-Host "   [2] Windows Pessoal - completo (Dev, IA, estudo, utilitarios, jogos e atalhos web)"
 Write-Host ""
-$opcao = Read-Host "Digite o numero da opcao desejada (1 ou 2)"
+do {
+    $opcao = (Read-Host "Digite 1 ou 2").Trim()
+    if ($opcao -ne '1' -and $opcao -ne '2') {
+        Write-Host "  Opcao invalida. Digite apenas 1 ou 2." -ForegroundColor Yellow
+    }
+} while ($opcao -ne '1' -and $opcao -ne '2')
 
-if ($opcao -ne '1' -and $opcao -ne '2') {
-    Write-Error "Opcao invalida. Execute o script novamente e escolha 1 ou 2."
-    exit 1
-}
-
-$silentAns = Read-Host "Deseja instalar os programas silenciosamente? (S/N) [S]"
-$script:Silent = -not ($silentAns -match '^[nN]')
+Write-Host ""
+Write-Host "--- Modo de instalacao ---" -ForegroundColor Cyan
+Write-Host "  Silencioso: instala tudo sem janelas, sem precisar de cliques."
+Write-Host "  Nao silencioso: abre o instalador de cada programa para voce acompanhar."
+$script:Silent = Read-YesNo -Question "Deseja instalar os programas silenciosamente?" -Default $true
 
 # ---------------------------------------------------------------------------
-# Captura de Nome e E-mail do Git (para o modo Pessoal)
+# Git e GitHub (somente no modo Pessoal)
 # ---------------------------------------------------------------------------
 $GitUserName  = 'Davi Reis Furtado'
 $GitUserEmail = 'davifurtado.r@gmail.com'
+$script:GenerateSshKey = $false
+$script:GhUseSsh       = $false
 
 if ($opcao -eq '2') {
     Write-Host ""
-    Write-Host "--- Configuracao do Git ---" -ForegroundColor Cyan
-    $inputName = Read-Host "Digite seu nome para o Git [$GitUserName]"
-    if (-not [string]::IsNullOrWhiteSpace($inputName)) { $GitUserName = $inputName }
+    Write-Host "--- Configuracao do Git (pressione Enter para manter o valor entre colchetes) ---" -ForegroundColor Cyan
+    $inputName = Read-Host "Nome para os commits do Git [$GitUserName]"
+    if (-not [string]::IsNullOrWhiteSpace($inputName)) { $GitUserName = $inputName.Trim() }
 
-    $inputEmail = Read-Host "Digite seu e-mail para o Git [$GitUserEmail]"
-    if (-not [string]::IsNullOrWhiteSpace($inputEmail)) { $GitUserEmail = $inputEmail }
+    do {
+        $inputEmail = (Read-Host "E-mail para os commits do Git [$GitUserEmail]").Trim()
+        if ($inputEmail -eq '') { break }
+        if ($inputEmail -match '^[^@\s]+@[^@\s]+\.[^@\s]+$') { $GitUserEmail = $inputEmail; break }
+        Write-Host "  E-mail invalido. Exemplo: nome@dominio.com" -ForegroundColor Yellow
+    } while ($true)
 
     Write-Host ""
-    Write-Host "--- GitHub / SSH ---" -ForegroundColor Cyan
-    $sshAns = Read-Host "Gerar chave ssh? (S/N) [N]"
-    $script:GenerateSshKey = ($sshAns -match '^[sSyY]')
-    $ghAns = Read-Host "Usar ssh por padrao no github cli/gh? (S/N) [N]"
-    $script:GhUseSsh = ($ghAns -match '^[sSyY]')
+    Write-Host "--- GitHub e SSH ---" -ForegroundColor Cyan
+    Write-Host "  A chave SSH permite usar o GitHub sem digitar senha a cada push."
+    Write-Host "  Se voce aceitar: o script cria a chave, entra no GitHub pelo navegador (gh),"
+    Write-Host "  cadastra a chave e testa a conexao. Voce define a senha da chave na hora."
+    $script:GenerateSshKey = Read-YesNo -Question "Gerar chave SSH e cadastrar no GitHub?" -Default $false
+    Write-Host ""
+    Write-Host "  O gh (GitHub CLI) clona e envia repositorios por HTTPS ou SSH."
+    $script:GhUseSsh = Read-YesNo -Question "Usar SSH como protocolo padrao no gh?" -Default $false
 }
 
 # ---------------------------------------------------------------------------
@@ -81,7 +109,7 @@ $script:DirectInstallers = @{
     'RamenSoftware.Windhawk'       = @{ Repo = 'ramensoftware/windhawk'; Match = '^windhawk_setup\.exe$'; Args = '/S' }
     'Git.Git'                      = @{ Repo = 'git-for-windows/git'; Match = '^Git-.*-64-bit\.exe$'; Args = '/VERYSILENT /NORESTART' }
     'GitHub.cli'                   = @{ Repo = 'cli/cli'; Match = '_windows_amd64\.msi$' }
-    'Obsidian.Obsidian'            = @{ Repo = 'obsidianmd/obsidian-releases'; Match = '^Obsidian\.[\d\.]+\.exe$'; Args = '/S' }
+    'Obsidian.Obsidian'            = @{ Repo = 'obsidianmd/obsidian-releases'; Match = '^Obsidian-[\d\.]+\.exe$'; Args = '/S' }
     'LocalSend.LocalSend'          = @{ Repo = 'localsend/localsend'; Match = 'windows-x86-64\.exe$'; Args = '/VERYSILENT /NORESTART' }
     'Docker.DockerDesktop'         = @{ Url = 'https://desktop.docker.com/win/main/amd64/Docker%20Desktop%20Installer.exe'; Args = 'install --quiet --accept-license'; FileName = 'DockerDesktopInstaller.exe' }
     'Google.GoogleDrive'           = @{ Url = 'https://dl.google.com/drive-file-stream/GoogleDriveSetup.exe'; Args = '--silent --desktop_shortcut' }
@@ -302,6 +330,10 @@ function Set-GitHubSsh {
                 Write-Host "Ja existe $key; mantendo a chave atual." -ForegroundColor Yellow
             } else {
                 $comment = "$env:USERNAME@$env:COMPUTERNAME"
+                Write-Host "Criando a chave SSH ($comment)." -ForegroundColor Cyan
+                Write-Host "O ssh-keygen vai pedir uma SENHA (frase secreta) para proteger a chave:" -ForegroundColor Cyan
+                Write-Host "  - O que voce digitar nao aparece na tela (e normal) e o script nao guarda a senha." -ForegroundColor Cyan
+                Write-Host "  - Enter em branco = chave SEM senha (qualquer pessoa com acesso ao arquivo a usa)." -ForegroundColor Yellow
                 ssh-keygen -t ed25519 -C $comment -f $key
                 if ($LASTEXITCODE -ne 0 -or -not (Test-Path $key)) {
                     Write-Warning "Falha ao gerar a chave SSH."
@@ -314,6 +346,7 @@ function Set-GitHubSsh {
                 try {
                     Set-Service -Name ssh-agent -StartupType Automatic -ErrorAction Stop
                     Start-Service -Name ssh-agent -ErrorAction Stop
+                    Write-Host "Adicionando a chave ao ssh-agent (se tiver senha, digite-a para nao precisar repetir)..." -ForegroundColor Cyan
                     ssh-add $key
                 } catch {
                     Write-Warning "Nao consegui iniciar o ssh-agent: $_"
@@ -326,7 +359,7 @@ function Set-GitHubSsh {
                 } else {
                     gh auth status *> $null
                     if ($LASTEXITCODE -ne 0) {
-                        Write-Host "Login no GitHub (siga as instrucoes na tela)..." -ForegroundColor Cyan
+                        Write-Host "Voce ainda nao esta logado no GitHub. Siga as instrucoes: copie o codigo mostrado e autorize no navegador." -ForegroundColor Cyan
                         gh auth login --hostname github.com --git-protocol ssh --web --scopes admin:public_key
                     } else {
                         gh auth refresh --hostname github.com --scopes admin:public_key
