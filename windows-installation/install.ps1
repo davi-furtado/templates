@@ -50,6 +50,13 @@ if ($opcao -eq '2') {
 
     $inputEmail = Read-Host "Digite seu e-mail para o Git [$GitUserEmail]"
     if (-not [string]::IsNullOrWhiteSpace($inputEmail)) { $GitUserEmail = $inputEmail }
+
+    Write-Host ""
+    Write-Host "--- GitHub / SSH ---" -ForegroundColor Cyan
+    $sshAns = Read-Host "Gerar chave ssh? (S/N) [N]"
+    $script:GenerateSshKey = ($sshAns -match '^[sSyY]')
+    $ghAns = Read-Host "Usar ssh por padrao no github cli/gh? (S/N) [N]"
+    $script:GhUseSsh = ($ghAns -match '^[sSyY]')
 }
 
 # ---------------------------------------------------------------------------
@@ -277,6 +284,83 @@ function Set-GitGlobalConfig {
     Write-Host "Git: $GitUserName <$GitUserEmail>, branch main, fim de linha LF." -ForegroundColor Green
 }
 
+function Set-GitHubSsh {
+    # Gera a chave SSH (comentario = usuario@NOME-DO-COMPUTADOR), registra no GitHub
+    # via gh e valida a conexao. Depois, se pedido, deixa o gh usando ssh por padrao.
+    Write-Host ">> GitHub: chave SSH" -ForegroundColor Cyan
+
+    if ($script:GenerateSshKey) {
+        if (-not (Get-Command ssh-keygen -ErrorAction SilentlyContinue)) {
+            Write-Warning "ssh-keygen nao encontrado; chave SSH pulada."
+            $script:Failed.Add('Chave SSH (ssh-keygen nao encontrado)')
+        } else {
+            $sshDir = Join-Path $env:USERPROFILE '.ssh'
+            $key    = Join-Path $sshDir 'id_ed25519'
+            New-Item -ItemType Directory -Path $sshDir -Force | Out-Null
+
+            if (Test-Path $key) {
+                Write-Host "Ja existe $key; mantendo a chave atual." -ForegroundColor Yellow
+            } else {
+                $comment = "$env:USERNAME@$env:COMPUTERNAME"
+                ssh-keygen -t ed25519 -C $comment -f $key
+                if ($LASTEXITCODE -ne 0 -or -not (Test-Path $key)) {
+                    Write-Warning "Falha ao gerar a chave SSH."
+                    $script:Failed.Add('Chave SSH (ssh-keygen)')
+                }
+            }
+
+            if (Test-Path $key) {
+                # ssh-agent (servico do Windows) para nao pedir a senha toda hora
+                try {
+                    Set-Service -Name ssh-agent -StartupType Automatic -ErrorAction Stop
+                    Start-Service -Name ssh-agent -ErrorAction Stop
+                    ssh-add $key
+                } catch {
+                    Write-Warning "Nao consegui iniciar o ssh-agent: $_"
+                }
+
+                # Registrar e validar no GitHub
+                if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {
+                    Write-Warning "gh nao encontrado; chave nao enviada ao GitHub."
+                    $script:Failed.Add('Chave SSH (gh nao encontrado)')
+                } else {
+                    gh auth status *> $null
+                    if ($LASTEXITCODE -ne 0) {
+                        Write-Host "Login no GitHub (siga as instrucoes na tela)..." -ForegroundColor Cyan
+                        gh auth login --hostname github.com --git-protocol ssh --web --scopes admin:public_key
+                    } else {
+                        gh auth refresh --hostname github.com --scopes admin:public_key
+                    }
+
+                    gh ssh-key add "$key.pub" --title $env:COMPUTERNAME
+                    if ($LASTEXITCODE -ne 0) {
+                        Write-Warning "Nao consegui enviar a chave ao GitHub (ou ela ja esta cadastrada)."
+                    }
+
+                    # Validacao: o GitHub responde "successfully authenticated" (codigo de saida 1 e normal)
+                    $out = ssh -T git@github.com -o StrictHostKeyChecking=accept-new 2>&1 | Out-String
+                    if ($out -match 'successfully authenticated') {
+                        Write-Host "Chave SSH validada no GitHub: $($out.Trim())" -ForegroundColor Green
+                    } else {
+                        Write-Warning "Chave SSH NAO validada no GitHub: $($out.Trim())"
+                        $script:Failed.Add('Chave SSH (validacao no GitHub)')
+                    }
+                }
+            }
+        }
+    }
+
+    if ($script:GhUseSsh) {
+        if (Get-Command gh -ErrorAction SilentlyContinue) {
+            gh config set git_protocol ssh --host github.com
+            Write-Host "gh configurado para usar ssh por padrao." -ForegroundColor Green
+        } else {
+            Write-Warning "gh nao encontrado; protocolo padrao nao alterado."
+            $script:Failed.Add('gh config git_protocol (gh nao encontrado)')
+        }
+    }
+}
+
 function Install-NpmGlobals {
     Write-Host ">> Pacotes globais do npm" -ForegroundColor Cyan
     if (-not (Get-Command npm -ErrorAction SilentlyContinue)) {
@@ -447,6 +531,7 @@ if ($opcao -eq '1') {
     # --- 6) Pos-configuracao ---
     Update-SessionPath
     Set-GitGlobalConfig
+    Set-GitHubSsh
     Install-NpmGlobals
     Install-RubyJekyll
     Install-Msys2Gcc
