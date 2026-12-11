@@ -13,3 +13,7 @@ Taskbar Clock Customization
     %time%
   Bottom line:
     %date%
+
+Better file sizes in Explorer details
+  Show folder sizes:
+    Enabled, calculated manually while holding the Shift key

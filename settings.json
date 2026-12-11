@@ -132,20 +132,9 @@
   "prettier.arrowParens": "always",
   "prettier.semi": false,
   // "emmet.triggerExpansionOnTab": true,
-  "emmet.includeLanguages": {
-    "php": "html"
-  },
   "liveServer.settings.donotShowInfoMsg": true,
   "liveServer.settings.host": "0.0.0.0",
   "liveServer.settings.useLocalIp": true,
-
-  // ---------- PHP (XAMPP + Intelephense) ----------
-  "php.validate.executablePath": "C:\\xampp\\php\\php.exe",
-  "php.suggest.basic": false,
-  "[php]": {
-    "editor.tabSize": 4,
-    "editor.defaultFormatter": "bmewburn.vscode-intelephense-client"
-  },
 
   // ---------- JavaScript / TypeScript ----------
   "js/ts.inlayHints.enumMemberValues.enabled": true,

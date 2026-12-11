@@ -8,8 +8,6 @@
 
   Obs: o arquivo e ASCII de proposito (sem acentos), para o PowerShell 5.1
   nao se confundir com a codificacao.
-#
-# Citação:[cite: 1]
 #>
 
 #Requires -RunAsAdministrator
@@ -34,6 +32,9 @@ if ($opcao -ne '1' -and $opcao -ne '2') {
     Write-Error "Opcao invalida. Execute o script novamente e escolha 1 ou 2."
     exit 1
 }
+
+$silentAns = Read-Host "Deseja instalar os programas silenciosamente? (S/N) [S]"
+$script:Silent = -not ($silentAns -match '^[nN]')
 
 # ---------------------------------------------------------------------------
 # Captura de Nome e E-mail do Git (para o modo Pessoal)
@@ -61,17 +62,91 @@ function Update-SessionPath {
     $env:Path = "$machine;$user"
 }
 
+# Instaladores diretos (usados quando o winget nao instala o app).
+# Chave = Id do winget. Campos:
+#   Url      = link fixo do instalador; OU
+#   Repo+Match = repositorio GitHub (ultima release) + regex do nome do arquivo
+#   Args     = argumentos de instalacao silenciosa (.exe), usados so se o usuario escolher modo silencioso
+$script:DirectInstallers = @{
+    'Valve.Steam'                  = @{ Url = 'https://cdn.fastly.steamstatic.com/client/installer/SteamSetup.exe'; Args = '/S' }
+    'Google.Chrome'                = @{ Url = 'https://dl.google.com/dl/chrome/install/googlechromestandaloneenterprise64.msi' }
+    'Microsoft.VisualStudioCode'   = @{ Url = 'https://code.visualstudio.com/sha/download?build=stable&os=win32-x64'; Args = '/VERYSILENT /NORESTART /MERGETASKS=!runcode'; FileName = 'VSCodeSetup.exe' }
+    'RamenSoftware.Windhawk'       = @{ Repo = 'ramensoftware/windhawk'; Match = '^windhawk_setup\.exe$'; Args = '/S' }
+    'Git.Git'                      = @{ Repo = 'git-for-windows/git'; Match = '^Git-.*-64-bit\.exe$'; Args = '/VERYSILENT /NORESTART' }
+    'GitHub.cli'                   = @{ Repo = 'cli/cli'; Match = '_windows_amd64\.msi$' }
+    'Obsidian.Obsidian'            = @{ Repo = 'obsidianmd/obsidian-releases'; Match = '^Obsidian\.[\d\.]+\.exe$'; Args = '/S' }
+    'LocalSend.LocalSend'          = @{ Repo = 'localsend/localsend'; Match = 'windows-x86-64\.exe$'; Args = '/VERYSILENT /NORESTART' }
+    'Docker.DockerDesktop'         = @{ Url = 'https://desktop.docker.com/win/main/amd64/Docker%20Desktop%20Installer.exe'; Args = 'install --quiet --accept-license'; FileName = 'DockerDesktopInstaller.exe' }
+    'Google.GoogleDrive'           = @{ Url = 'https://dl.google.com/drive-file-stream/GoogleDriveSetup.exe'; Args = '--silent --desktop_shortcut' }
+    'AnyDeskSoftwareGmbH.AnyDesk'  = @{ Url = 'https://download.anydesk.com/AnyDesk.exe'; Args = '--install "C:\Program Files (x86)\AnyDesk" --silent --create-shortcuts --create-desktop-icon' }
+}
+
+function Install-DirectDownload {
+    # Baixa e instala o app direto do site oficial (mesmo esquema da JetBrains Mono).
+    param([Parameter(Mandatory)][string]$Id)
+
+    $spec = $script:DirectInstallers[$Id]
+    if (-not $spec) { return $false }
+
+    Write-Host ">> $Id (download direto)" -ForegroundColor Cyan
+    $tmp = Join-Path $env:TEMP "direct-install-$($Id -replace '[^\w\.-]', '_')"
+    try {
+        if (Test-Path $tmp) { Remove-Item $tmp -Recurse -Force }
+        New-Item -ItemType Directory -Path $tmp -Force | Out-Null
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+
+        $url = $spec.Url
+        if ($spec.Repo) {
+            $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/$($spec.Repo)/releases/latest" `
+                -Headers @{ 'User-Agent' = 'install-ps1' } -UseBasicParsing
+            $asset = $rel.assets | Where-Object { $_.name -match $spec.Match } | Select-Object -First 1
+            if (-not $asset) { throw "Nenhum arquivo da release combina com '$($spec.Match)'" }
+            $url  = $asset.browser_download_url
+            $name = $asset.name
+        } elseif ($spec.FileName) {
+            $name = $spec.FileName
+        } else {
+            $name = [IO.Path]::GetFileName(([Uri]$url).AbsolutePath)
+        }
+
+        $file = Join-Path $tmp $name
+        Invoke-WebRequest -Uri $url -OutFile $file -UseBasicParsing
+
+        if ($file -like '*.msi') {
+            $msiMode = if ($script:Silent) { '/qn /norestart' } else { '' }
+            $p = Start-Process msiexec.exe -ArgumentList "/i `"$file`" $msiMode" -Wait -PassThru
+        } elseif ($script:Silent -and $spec.Args) {
+            $p = Start-Process $file -ArgumentList $spec.Args -Wait -PassThru
+        } else {
+            $p = Start-Process $file -Wait -PassThru
+        }
+        # 0 = ok ; 3010 = ok, requer reinicio
+        if ($p.ExitCode -ne 0 -and $p.ExitCode -ne 3010) { throw "instalador retornou codigo $($p.ExitCode)" }
+
+        Write-Host "$Id instalado via download direto." -ForegroundColor Green
+        return $true
+    } catch {
+        Write-Warning "Falha no download direto de ${Id}: $_"
+        return $false
+    } finally {
+        Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
 function Install-WingetApp {
     param(
         [Parameter(Mandatory)][string]$Id,
         [string]$Source = 'winget'
     )
     Write-Host ">> $Id ($Source)" -ForegroundColor Cyan
-    winget install --id $Id --exact --source $Source --silent `
+    $mode = if ($script:Silent) { '--silent' } else { '--interactive' }
+    winget install --id $Id --exact --source $Source $mode `
         --accept-package-agreements --accept-source-agreements
     # -1978335189 / -1978335135 = ja instalado ou sem atualizacao aplicavel
     if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne -1978335189 -and $LASTEXITCODE -ne -1978335135) {
-        Write-Warning "Falhou: $Id (codigo $LASTEXITCODE)"
+        Write-Warning "Falhou no winget: $Id (codigo $LASTEXITCODE)"
+        # Plano B: baixar e instalar direto do site oficial
+        if ($Source -eq 'winget' -and (Install-DirectDownload -Id $Id)) { return }
         $script:Failed.Add("$Id [$Source]")
     }
 }
@@ -167,6 +242,7 @@ function New-ChromeAppShortcuts {
         @{ Name = 'YouTube';     Url = 'https://www.youtube.com' },
         @{ Name = 'Google Meet'; Url = 'https://meet.google.com' },
         @{ Name = 'Padre Paulo Ricardo'; Url = 'https://padrepauloricardo.org' },
+        @{ Name = 'GitHub'; Url = 'https://github.com' },
         @{ Name = 'csTimer';     Url = 'https://cstimer.net' },
         @{ Name = 'HTTPie';      Url = 'https://httpie.io/app' },
         @{ Name = 'Schema3D';    Url = 'https://schema3d.com' },
@@ -210,8 +286,6 @@ function Install-NpmGlobals {
     }
 
     $npmPackages = @(
-        '@google/gemini-cli',
-        '@github/copilot',
         '@anthropic-ai/claude-code'
     )
 
@@ -290,7 +364,7 @@ if ($opcao -eq '1') {
     foreach ($id in $wingetApps) { Install-WingetApp -Id $id }
 
     Install-WingetApp -Id '9NKSQGP7F2NH' -Source 'msstore'   # WhatsApp
-    Install-WingetApp -Id '9NC082S61VL1' -Source 'msstore'   # Spotify
+    Install-WingetApp -Id '9NCBCSZSJRSB' -Source 'msstore'   # Spotify
 
     Install-JetBrainsMono
     Set-TerminalAutocomplete
@@ -303,16 +377,15 @@ if ($opcao -eq '1') {
     $devApps = @(
         'Google.Chrome',
         'Git.Git',
-        'GitHub.GitHubDesktop',
+        'GitHub.cli',
         'OpenJS.NodeJS.LTS',
-        'Python.Python.3',
+        'Python.PythonInstallManager',
         'astral-sh.uv',
         'Microsoft.VisualStudioCode',
         'SQLite.SQLite',
         'PostgreSQL.PostgreSQL.17',
         'Docker.DockerDesktop',
-        'Microsoft.WSL',               # <-- Adicionado WSL aqui
-        'Oracle.VirtualBox',           # <-- Adicionado VirtualBox aqui
+        'Microsoft.WSL',
         'RubyInstallerTeam.Ruby.4.0',
         'StrawberryPerl.StrawberryPerl',
         'MSYS2.MSYS2',
@@ -323,12 +396,11 @@ if ($opcao -eq '1') {
     foreach ($id in $devApps) { Install-WingetApp -Id $id }
     Update-SessionPath
 
-    # --- 2) Assistentes de IA e Ferramentas Cloud (Via Winget) ---
+    # --- 2) Assistentes de IA (via Winget) ---
     $aiApps = @(
         'Anthropic.Claude',
+        'OpenAI.Codex',
         'GitHub.Copilot',
-        'GitHub.CopilotApp',
-        'GitHub.cli',
         'Google.GeminiDesktop'
     )
     foreach ($id in $aiApps) { Install-WingetApp -Id $id }
@@ -341,10 +413,10 @@ if ($opcao -eq '1') {
         'Xournal++.Xournal++',
         'GeoGebra.CalculatorSuite',
         'OBSProject.OBSStudio',
-        'BlackmagicDesign.DaVinciResolve',
+        'BlackmagicDesign.DaVinciResolve', # nao publicado no winget nesta maquina; falha sera informada
         'Canva.Canva',
-        'Canva.Affinity',
-        'Mp3tag.Mp3tag',
+        'Canva.Affinity', # Affinity
+        'FlorianHeidenreich.Mp3tag',
         'RamenSoftware.Windhawk',
         'Wacom.WacomTabletDriver'
     )
@@ -356,6 +428,7 @@ if ($opcao -eq '1') {
         'Rufus.Rufus',
         'Ventoy.Ventoy',
         'Google.GoogleDrive',
+        'AnyDeskSoftwareGmbH.AnyDesk',
         'Valve.Steam'
     )
     foreach ($id in $utilApps) { Install-WingetApp -Id $id }
@@ -364,8 +437,8 @@ if ($opcao -eq '1') {
     $msstoreApps = @(
         '9NKSQGP7F2NH',    # WhatsApp
         '9PKTQ5699M62',    # iCloud
-        '9NT1R1C2HH7J',    # ChatGPT
-        '9NC082S61VL1'     # Spotify
+        '9PLM9XGG6VKS',    # ChatGPT
+        '9NCBCSZSJRSB'     # Spotify
     )
     foreach ($id in $msstoreApps) {
         Install-WingetApp -Id $id -Source 'msstore'
@@ -394,3 +467,13 @@ if ($script:Failed.Count -gt 0) {
 }
 Write-Host ""
 Write-Host "Reinicie o PC (ou feche e abra o terminal) para finalizar as alteracoes do PATH/Apps." -ForegroundColor Green
+
+# ---------------------------------------------------------------------------
+# Lembrete: tarefas manuais
+# ---------------------------------------------------------------------------
+Write-Host ""
+Write-Host "=== LEMBRETE: TAREFAS MANUAIS ===" -ForegroundColor Magenta
+Write-Host "1) Ative o Windows, caso nao tenha sido ativado automaticamente (Configuracoes > Sistema > Ativacao)." -ForegroundColor Yellow
+Write-Host "2) Configure o Windhawk com os mods e opcoes de windows-installation\windhawk-config.txt." -ForegroundColor Yellow
+Write-Host "3) Instale o DaVinci Resolve: https://www.blackmagicdesign.com/products/davinciresolve" -ForegroundColor Yellow
+Write-Host "4) Instale o Wireless Device Battery Monitor: https://github.com/krisgfx9/Wireless-Device-Battery-Monitor" -ForegroundColor Yellow
