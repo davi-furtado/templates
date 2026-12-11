@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Pos-instalacao do Windows unificada: escolhe entre modo "puro" ou "pessoal".
+  Pos-instalacao do Windows unificada: escolhe entre os modos "puro", "completo" ou "personalizado".
 
 .DESCRIPTION
   Como rodar (PowerShell como Administrador, depois do primeiro login):
@@ -16,7 +16,397 @@ $ErrorActionPreference = 'Continue'
 $script:Failed = New-Object System.Collections.Generic.List[string]
 
 # ---------------------------------------------------------------------------
-# Perguntas ao usuario
+# Catalogo: tudo o que o script sabe instalar/configurar
+#   G = grupo (como aparece na janela)   T = winget | msstore | task
+#   Id = id do pacote (ou nome da tarefa)   N = nome exibido
+#   P = perfis em que vem marcado por padrao: '1' = Puro, '2' = Completo
+# ---------------------------------------------------------------------------
+$script:Catalog = @(
+    @{ G='Essenciais'; T='winget';  Id='Google.Chrome';                      N='Google Chrome';                         P=@('1','2') }
+    @{ G='Essenciais'; T='winget';  Id='TheDocumentFoundation.LibreOffice';  N='LibreOffice';                           P=@('1','2') }
+    @{ G='Essenciais'; T='winget';  Id='FlorianHeidenreich.Mp3tag';          N='Mp3tag';                                P=@('1','2') }
+    @{ G='Essenciais'; T='winget';  Id='RamenSoftware.Windhawk';             N='Windhawk';                              P=@('1','2') }
+    @{ G='Essenciais'; T='msstore'; Id='9NKSQGP7F2NH';                       N='WhatsApp (Microsoft Store)';            P=@('1','2') }
+    @{ G='Essenciais'; T='msstore'; Id='9NCBCSZSJRSB';                       N='Spotify (Microsoft Store)';             P=@('1','2') }
+
+    @{ G='Desenvolvimento'; T='winget'; Id='Git.Git';                        N='Git';                                   P=@('2') }
+    @{ G='Desenvolvimento'; T='winget'; Id='GitHub.cli';                     N='GitHub CLI (gh)';                       P=@('2') }
+    @{ G='Desenvolvimento'; T='winget'; Id='OpenJS.NodeJS.LTS';              N='Node.js LTS';                           P=@('2') }
+    @{ G='Desenvolvimento'; T='winget'; Id='Python.PythonInstallManager';    N='Python (Install Manager)';              P=@('2') }
+    @{ G='Desenvolvimento'; T='winget'; Id='astral-sh.uv';                   N='uv (Python)';                           P=@('2') }
+    @{ G='Desenvolvimento'; T='winget'; Id='Microsoft.VisualStudioCode';     N='Visual Studio Code';                    P=@('2') }
+    @{ G='Desenvolvimento'; T='winget'; Id='SQLite.SQLite';                  N='SQLite';                                P=@('2') }
+    @{ G='Desenvolvimento'; T='winget'; Id='PostgreSQL.PostgreSQL.17';       N='PostgreSQL 17';                         P=@('2') }
+    @{ G='Desenvolvimento'; T='winget'; Id='Docker.DockerDesktop';           N='Docker Desktop';                        P=@('2') }
+    @{ G='Desenvolvimento'; T='winget'; Id='Microsoft.WSL';                  N='WSL';                                   P=@('2') }
+    @{ G='Desenvolvimento'; T='winget'; Id='RubyInstallerTeam.Ruby.4.0';     N='Ruby 4.0';                              P=@('2') }
+    @{ G='Desenvolvimento'; T='winget'; Id='StrawberryPerl.StrawberryPerl';  N='Strawberry Perl';                       P=@('2') }
+    @{ G='Desenvolvimento'; T='winget'; Id='MSYS2.MSYS2';                    N='MSYS2';                                 P=@('2') }
+    @{ G='Desenvolvimento'; T='winget'; Id='MiKTeX.MiKTeX';                  N='MiKTeX (LaTeX)';                        P=@('2') }
+    @{ G='Desenvolvimento'; T='winget'; Id='yt-dlp.yt-dlp';                  N='yt-dlp';                                P=@('2') }
+    @{ G='Desenvolvimento'; T='winget'; Id='Microsoft.PowerShell';           N='PowerShell 7';                          P=@('2') }
+
+    @{ G='Inteligencia artificial'; T='winget';  Id='Anthropic.Claude';      N='Claude (desktop)';                      P=@('2') }
+    @{ G='Inteligencia artificial'; T='winget';  Id='OpenAI.Codex';          N='Codex';                                 P=@('2') }
+    @{ G='Inteligencia artificial'; T='winget';  Id='GitHub.Copilot';        N='GitHub Copilot';                        P=@('2') }
+    @{ G='Inteligencia artificial'; T='winget';  Id='Google.GeminiDesktop';  N='Gemini (desktop)';                       P=@('2') }
+    @{ G='Inteligencia artificial'; T='msstore'; Id='9PLM9XGG6VKS';          N='ChatGPT (Microsoft Store)';             P=@('2') }
+
+    @{ G='Produtividade e criacao'; T='winget';  Id='Obsidian.Obsidian';             N='Obsidian';                      P=@('2') }
+    @{ G='Produtividade e criacao'; T='winget';  Id='Notion.Notion';                 N='Notion';                        P=@('2') }
+    @{ G='Produtividade e criacao'; T='winget';  Id='Xournal++.Xournal++';           N='Xournal++';                     P=@('2') }
+    @{ G='Produtividade e criacao'; T='winget';  Id='GeoGebra.CalculatorSuite';      N='GeoGebra';                      P=@('2') }
+    @{ G='Produtividade e criacao'; T='winget';  Id='OBSProject.OBSStudio';          N='OBS Studio';                    P=@('2') }
+    @{ G='Produtividade e criacao'; T='winget';  Id='BlackmagicDesign.DaVinciResolve'; N='DaVinci Resolve (pode nao existir no winget)'; P=@('2') }
+    @{ G='Produtividade e criacao'; T='winget';  Id='Canva.Canva';                   N='Canva';                         P=@('2') }
+    @{ G='Produtividade e criacao'; T='winget';  Id='Canva.Affinity';                N='Affinity';                      P=@('2') }
+    @{ G='Produtividade e criacao'; T='winget';  Id='Wacom.WacomTabletDriver';       N='Driver Wacom';                  P=@('2') }
+    @{ G='Produtividade e criacao'; T='msstore'; Id='9PKTQ5699M62';                  N='iCloud (Microsoft Store)';      P=@('2') }
+
+    @{ G='Utilitarios, nuvem e jogos'; T='winget'; Id='LocalSend.LocalSend';              N='LocalSend';                P=@('2') }
+    @{ G='Utilitarios, nuvem e jogos'; T='winget'; Id='Rufus.Rufus';                      N='Rufus';                    P=@('2') }
+    @{ G='Utilitarios, nuvem e jogos'; T='winget'; Id='Ventoy.Ventoy';                    N='Ventoy';                   P=@('2') }
+    @{ G='Utilitarios, nuvem e jogos'; T='winget'; Id='Google.GoogleDrive';               N='Google Drive';             P=@('2') }
+    @{ G='Utilitarios, nuvem e jogos'; T='winget'; Id='AnyDeskSoftwareGmbH.AnyDesk';      N='AnyDesk';                  P=@('2') }
+    @{ G='Utilitarios, nuvem e jogos'; T='winget'; Id='Valve.Steam';                      N='Steam';                    P=@('2') }
+
+    @{ G='Configuracao do sistema'; T='task'; Id='jetbrains';  N='Fonte JetBrains Mono';                                     P=@('1','2') }
+    @{ G='Configuracao do sistema'; T='task'; Id='autocomplete'; N='Autocomplete do terminal (PSReadLine)';                  P=@('1','2') }
+    @{ G='Configuracao do sistema'; T='task'; Id='git';        N='Configuracao global do Git (nome, e-mail, branch main, LF)'; P=@('2') }
+    @{ G='Configuracao do sistema'; T='task'; Id='ssh';        N='Gerar chave SSH e cadastrar no GitHub (precisa do Git e do gh)'; P=@() }
+    @{ G='Configuracao do sistema'; T='task'; Id='ghssh';      N='Usar SSH como protocolo padrao no gh (precisa do gh)'; P=@() }
+    @{ G='Configuracao do sistema'; T='task'; Id='npm';        N='Pacotes npm globais: Claude Code (precisa do Node.js)'; P=@('2') }
+    @{ G='Configuracao do sistema'; T='task'; Id='jekyll';     N='Jekyll e Bundler (precisa do Ruby)';                       P=@('2') }
+    @{ G='Configuracao do sistema'; T='task'; Id='gcc';        N='gcc, gdb e make via MSYS2 (precisa do MSYS2)';             P=@('2') }
+    @{ G='Configuracao do sistema'; T='task'; Id='shortcuts';  N='Atalhos de apps web do Chrome (precisa do Chrome)';        P=@('2') }
+)
+foreach ($c in $script:Catalog) { $c.Key = "$($c.T):$($c.Id)" }
+
+function Get-ProfileKeys {
+    # Chaves do catalogo que vem marcadas em um perfil ('1' = Puro, '2' = Completo).
+    param([Parameter(Mandatory)][string]$Profile)
+    return @($script:Catalog | Where-Object { $_.P -contains $Profile } | ForEach-Object { $_.Key })
+}
+
+# ---------------------------------------------------------------------------
+# Janela de selecao (perfil Personalizado)
+# ---------------------------------------------------------------------------
+$script:SelBusy = $false
+
+function Set-TreeChecks {
+    param($Tree, [string[]]$Keys)
+    $script:SelBusy = $true
+    try {
+        foreach ($g in $Tree.Nodes) {
+            foreach ($n in $g.Nodes) { $n.Checked = ($Keys -contains [string]$n.Tag) }
+            $g.Checked = ($g.Nodes.Count -gt 0 -and @($g.Nodes | Where-Object { -not $_.Checked }).Count -eq 0)
+        }
+    } finally { $script:SelBusy = $false }
+}
+
+function Get-TreeCheckedKeys {
+    param($Tree)
+    $keys = New-Object System.Collections.Generic.List[string]
+    foreach ($g in $Tree.Nodes) { foreach ($n in $g.Nodes) { if ($n.Checked) { $keys.Add([string]$n.Tag) } } }
+    return ,$keys.ToArray()
+}
+
+function Initialize-DarkNative {
+    if (-not ('DarkNative' -as [type])) {
+        Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class DarkNative {
+    [DllImport("dwmapi.dll")]
+    public static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
+    [DllImport("uxtheme.dll", CharSet = CharSet.Unicode)]
+    public static extern int SetWindowTheme(IntPtr hwnd, string subApp, string subIdList);
+}
+'@
+    }
+}
+
+function Set-DarkTheme {
+    # Pinta o controle e todos os filhos com o tema escuro.
+    param($Control)
+    $bg    = [System.Drawing.Color]::FromArgb(30, 30, 30)
+    $inputBg = [System.Drawing.Color]::FromArgb(51, 51, 55)
+    $text  = [System.Drawing.Color]::FromArgb(230, 230, 230)
+    $edge  = [System.Drawing.Color]::FromArgb(90, 90, 95)
+    $btn   = [System.Drawing.Color]::FromArgb(62, 62, 66)
+    $Control.ForeColor = $text
+    if ($Control -is [System.Windows.Forms.TextBox]) {
+        $Control.BackColor = $inputBg
+        $Control.BorderStyle = 'FixedSingle'
+    } elseif ($Control -is [System.Windows.Forms.Button]) {
+        $Control.FlatStyle = 'Flat'
+        $Control.BackColor = $btn
+        $Control.FlatAppearance.BorderColor = $edge
+        $Control.FlatAppearance.MouseOverBackColor = [System.Drawing.Color]::FromArgb(80, 80, 86)
+    } elseif ($Control -is [System.Windows.Forms.TreeView]) {
+        $Control.BackColor = $bg
+        $Control.LineColor = $edge
+        $Control.BorderStyle = 'None'
+    } else {
+        $Control.BackColor = $bg
+    }
+    foreach ($child in $Control.Controls) { Set-DarkTheme -Control $child }
+}
+
+function Enable-DarkWindow {
+    # Barra de titulo escura (Windows 10 1903+/11) e barras de rolagem/caixas escuras na lista.
+    param($Form, $Tree)
+    Initialize-DarkNative
+    $h = $Form.Handle
+    $one = 1
+    if ([DarkNative]::DwmSetWindowAttribute($h, 20, [ref]$one, 4) -ne 0) {
+        [void][DarkNative]::DwmSetWindowAttribute($h, 19, [ref]$one, 4)
+    }
+    [void][DarkNative]::SetWindowTheme($Tree.Handle, 'DarkMode_Explorer', $null)
+}
+
+function Set-WizardCustom {
+    # Marca "Personalizado" por codigo, sem refazer a selecao.
+    $script:WizAuto = $true
+    try { $script:Wiz.RbCust.Checked = $true } finally { $script:WizAuto = $false }
+}
+
+function Update-WizardState {
+    # Habilita/desabilita os campos conforme os itens marcados.
+    $w = $script:Wiz
+    $keys   = Get-TreeCheckedKeys -Tree $w.Tree
+    $gitOn  = $keys -contains 'task:git'
+    $sshOn  = $keys -contains 'task:ssh'
+    $w.TbName.Enabled    = $gitOn
+    $w.TbEmail.Enabled   = $gitOn
+    $w.ChkNoPass.Enabled = $sshOn
+    $w.TbPass.Enabled    = ($sshOn -and -not $w.ChkNoPass.Checked)
+    $w.TbPass2.Enabled   = $w.TbPass.Enabled
+}
+
+function Get-WizardError {
+    # Retorna a mensagem do primeiro problema no formulario, ou $null se estiver tudo certo.
+    $w = $script:Wiz
+    $keys = Get-TreeCheckedKeys -Tree $w.Tree
+    if ($keys.Count -eq 0) { return 'Marque pelo menos um item para instalar.' }
+    if ($keys -contains 'task:git') {
+        if ([string]::IsNullOrWhiteSpace($w.TbName.Text)) { return 'Informe o nome para os commits do Git.' }
+        if ($w.TbEmail.Text.Trim() -notmatch '^[^@\s]+@[^@\s]+\.[^@\s]+$') { return 'E-mail do Git invalido. Exemplo: nome@dominio.com' }
+    }
+    if (($keys -contains 'task:ssh') -and -not $w.ChkNoPass.Checked) {
+        if ($w.TbPass.Text.Length -lt 5) { return 'A senha da chave SSH precisa ter pelo menos 5 caracteres (ou marque "Chave sem senha").' }
+        if ($w.TbPass.Text -ne $w.TbPass2.Text) { return 'As senhas da chave SSH nao conferem.' }
+    }
+    return $null
+}
+
+function New-SetupWizard {
+    param([string]$DefaultName, [string]$DefaultEmail)
+    Add-Type -AssemblyName System.Windows.Forms
+    Add-Type -AssemblyName System.Drawing
+    [System.Windows.Forms.Application]::EnableVisualStyles()
+    $W = @{}
+    $script:Wiz = $W
+    $script:WizAuto = $false
+
+    $form = New-Object System.Windows.Forms.Form
+    $form.Text = 'Pos-instalacao do Windows'
+    $form.StartPosition = 'CenterScreen'
+    $form.ClientSize = New-Object System.Drawing.Size(700, 890)
+    $form.MinimumSize = New-Object System.Drawing.Size(640, 720)
+    $form.Font = New-Object System.Drawing.Font('Segoe UI', 10)
+    $W.Form = $form
+
+    # ----- Topo: explicacao + perfis -----
+    $top = New-Object System.Windows.Forms.Panel
+    $top.Dock = 'Top'
+    $top.Height = 112
+    $intro = New-Object System.Windows.Forms.Label
+    $intro.Text = "Preencha tudo aqui. Depois de clicar em Instalar, o script roda sozinho. A unica etapa manual e autorizar o login do GitHub no navegador (se voce marcar a chave SSH)."
+    $intro.SetBounds(10, 8, 680, 44)
+    $rbPuro = New-Object System.Windows.Forms.RadioButton
+    $rbPuro.Text = 'Perfil Puro (so o essencial)'
+    $rbPuro.SetBounds(14, 58, 210, 24)
+    $rbComp = New-Object System.Windows.Forms.RadioButton
+    $rbComp.Text = 'Perfil Completo (tudo)'
+    $rbComp.SetBounds(230, 58, 210, 24)
+    $rbCust = New-Object System.Windows.Forms.RadioButton
+    $rbCust.Text = 'Personalizado'
+    $rbCust.SetBounds(446, 58, 200, 24)
+    $hint = New-Object System.Windows.Forms.Label
+    $hint.Text = "Escolha um perfil e ajuste item por item abaixo. Clicar na caixa de um grupo marca tudo dentro dele."
+    $hint.SetBounds(10, 86, 680, 22)
+    foreach ($c in @($intro, $rbPuro, $rbComp, $rbCust, $hint)) { $top.Controls.Add($c) }
+    $W.RbPuro = $rbPuro; $W.RbComp = $rbComp; $W.RbCust = $rbCust
+
+    # ----- Lista de itens -----
+    $tree = New-Object System.Windows.Forms.TreeView
+    $tree.CheckBoxes = $true
+    $tree.Dock = 'Fill'
+    $tree.ItemHeight = 24
+    $W.Tree = $tree
+    foreach ($gName in @($script:Catalog | ForEach-Object { $_.G } | Select-Object -Unique)) {
+        $gNode = New-Object System.Windows.Forms.TreeNode($gName)
+        foreach ($c in ($script:Catalog | Where-Object { $_.G -eq $gName })) {
+            $n = New-Object System.Windows.Forms.TreeNode($c.N)
+            $n.Tag = $c.Key
+            [void]$gNode.Nodes.Add($n)
+        }
+        [void]$tree.Nodes.Add($gNode)
+    }
+    $tree.add_AfterCheck({
+        param($sender, $e)
+        if ($script:SelBusy) { return }
+        $script:SelBusy = $true
+        try {
+            $node = $e.Node
+            if ($node.Nodes.Count -gt 0) {
+                foreach ($child in $node.Nodes) { $child.Checked = $node.Checked }
+            } elseif ($node.Parent) {
+                $node.Parent.Checked = (@($node.Parent.Nodes | Where-Object { -not $_.Checked }).Count -eq 0)
+            }
+        } finally { $script:SelBusy = $false }
+        Set-WizardCustom      # editou na mao = Personalizado
+        Update-WizardState
+    })
+
+    # ----- Opcoes (modo, Git, senha SSH, mensagem de erro) -----
+    $opts = New-Object System.Windows.Forms.Panel
+    $opts.Dock = 'Bottom'
+    $opts.Height = 250
+    $chkSilent = New-Object System.Windows.Forms.CheckBox
+    $chkSilent.Text = 'Instalar tudo silenciosamente (recomendado: o script roda sem pedir cliques)'
+    $chkSilent.Checked = $true
+    $chkSilent.SetBounds(10, 8, 680, 24)
+
+    $gbGit = New-Object System.Windows.Forms.GroupBox
+    $gbGit.Text = 'Git (usado nos commits)'
+    $gbGit.SetBounds(10, 38, 680, 74)
+    $l1 = New-Object System.Windows.Forms.Label; $l1.Text = 'Nome:';   $l1.SetBounds(12, 28, 60, 24)
+    $tbName = New-Object System.Windows.Forms.TextBox; $tbName.Text = $DefaultName; $tbName.SetBounds(72, 25, 250, 26)
+    $l2 = New-Object System.Windows.Forms.Label; $l2.Text = 'E-mail:'; $l2.SetBounds(336, 28, 62, 24)
+    $tbEmail = New-Object System.Windows.Forms.TextBox; $tbEmail.Text = $DefaultEmail; $tbEmail.SetBounds(400, 25, 266, 26)
+    foreach ($c in @($l1, $tbName, $l2, $tbEmail)) { $gbGit.Controls.Add($c) }
+
+    $gbSsh = New-Object System.Windows.Forms.GroupBox
+    $gbSsh.Text = 'Senha da chave SSH (so se a chave SSH estiver marcada)'
+    $gbSsh.SetBounds(10, 118, 680, 94)
+    $chkNoPass = New-Object System.Windows.Forms.CheckBox
+    $chkNoPass.Text = 'Chave sem senha (menos segura: quem tiver o arquivo da chave consegue usa-la)'
+    $chkNoPass.SetBounds(12, 24, 650, 24)
+    $l3 = New-Object System.Windows.Forms.Label; $l3.Text = 'Senha:';    $l3.SetBounds(12, 58, 60, 24)
+    $tbPass = New-Object System.Windows.Forms.TextBox; $tbPass.UseSystemPasswordChar = $true; $tbPass.SetBounds(72, 55, 250, 26)
+    $l4 = New-Object System.Windows.Forms.Label; $l4.Text = 'Repita:';    $l4.SetBounds(336, 58, 62, 24)
+    $tbPass2 = New-Object System.Windows.Forms.TextBox; $tbPass2.UseSystemPasswordChar = $true; $tbPass2.SetBounds(400, 55, 266, 26)
+    foreach ($c in @($chkNoPass, $l3, $tbPass, $l4, $tbPass2)) { $gbSsh.Controls.Add($c) }
+    $chkNoPass.add_CheckedChanged({ Update-WizardState })
+
+    $lblErr = New-Object System.Windows.Forms.Label
+    $lblErr.SetBounds(10, 218, 680, 26)
+    $lblErr.Text = ''
+
+    foreach ($c in @($chkSilent, $gbGit, $gbSsh, $lblErr)) { $opts.Controls.Add($c) }
+    $W.ChkSilent = $chkSilent; $W.TbName = $tbName; $W.TbEmail = $tbEmail
+    $W.ChkNoPass = $chkNoPass; $W.TbPass = $tbPass; $W.TbPass2 = $tbPass2; $W.LblErr = $lblErr
+
+    # ----- Botoes -----
+    $panel = New-Object System.Windows.Forms.FlowLayoutPanel
+    $panel.Dock = 'Bottom'
+    $panel.Height = 56
+    $panel.Padding = New-Object System.Windows.Forms.Padding(6)
+    function New-FormButton([string]$Text, [int]$Width) {
+        $b = New-Object System.Windows.Forms.Button
+        $b.Text = $Text
+        $b.Size = New-Object System.Drawing.Size($Width, 36)
+        return $b
+    }
+    $bOk   = New-FormButton 'Instalar' 130
+    $bCanc = New-FormButton 'Cancelar' 110
+    $bTudo = New-FormButton 'Marcar tudo' 130
+    $bNada = New-FormButton 'Limpar' 100
+    $form.AcceptButton = $bOk
+    $form.CancelButton = $bCanc
+    $bCanc.DialogResult = [System.Windows.Forms.DialogResult]::Cancel
+    foreach ($b in @($bOk, $bCanc, $bTudo, $bNada)) { $panel.Controls.Add($b) }
+    $W.BtnOk = $bOk; $W.BtnAll = $bTudo; $W.BtnNone = $bNada
+
+    $bOk.add_Click({
+        $err = Get-WizardError
+        if ($err) {
+            $script:Wiz.LblErr.Text = $err
+            return
+        }
+        $script:Wiz.LblErr.Text = ''
+        $script:Wiz.Form.DialogResult = [System.Windows.Forms.DialogResult]::OK
+    })
+    $bTudo.add_Click({
+        Set-TreeChecks -Tree $script:Wiz.Tree -Keys @($script:Catalog | ForEach-Object { $_.Key })
+        Set-WizardCustom
+        Update-WizardState
+    })
+    $bNada.add_Click({
+        Set-TreeChecks -Tree $script:Wiz.Tree -Keys @()
+        Set-WizardCustom
+        Update-WizardState
+    })
+    $rbPuro.add_CheckedChanged({ if ($script:Wiz.RbPuro.Checked) { Set-TreeChecks -Tree $script:Wiz.Tree -Keys (Get-ProfileKeys '1'); Update-WizardState } })
+    $rbComp.add_CheckedChanged({ if ($script:Wiz.RbComp.Checked) { Set-TreeChecks -Tree $script:Wiz.Tree -Keys (Get-ProfileKeys '2'); Update-WizardState } })
+    # Personalizado (clicado pelo usuario): comeca com todos os programas marcados
+    $rbCust.add_CheckedChanged({
+        if ($script:Wiz.RbCust.Checked -and -not $script:WizAuto) {
+            Set-TreeChecks -Tree $script:Wiz.Tree -Keys @($script:Catalog | Where-Object { $_.P.Count -gt 0 } | ForEach-Object { $_.Key })
+            Update-WizardState
+        }
+    })
+
+    # ordem importa: o ultimo adicionado fica mais externo
+    $form.Controls.Add($tree)
+    $form.Controls.Add($opts)
+    $form.Controls.Add($panel)
+    $form.Controls.Add($top)
+
+    # tema escuro (depois de montar todos os controles)
+    Set-DarkTheme -Control $form
+    $bOk.BackColor = [System.Drawing.Color]::FromArgb(0, 102, 184)
+    $lblErr.ForeColor = [System.Drawing.Color]::FromArgb(255, 140, 110)
+
+    $rbComp.Checked = $true
+    Set-TreeChecks -Tree $tree -Keys (Get-ProfileKeys '2')
+    $tree.ExpandAll()
+    $tree.Nodes[0].EnsureVisible()
+    Update-WizardState
+    Enable-DarkWindow -Form $form -Tree $tree
+    return $form
+}
+
+function Show-SetupWizard {
+    # Mostra a janela unica de configuracao. Retorna um hashtable com as escolhas,
+    # ou $null se o usuario cancelar.
+    param([string]$DefaultName, [string]$DefaultEmail)
+    $form = New-SetupWizard -DefaultName $DefaultName -DefaultEmail $DefaultEmail
+    $result = $form.ShowDialog()
+    $cfg = $null
+    if ($result -eq [System.Windows.Forms.DialogResult]::OK) {
+        $w = $script:Wiz
+        $keys = Get-TreeCheckedKeys -Tree $w.Tree
+        $profile = if ($w.RbPuro.Checked) { '1' } elseif ($w.RbComp.Checked) { '2' } else { '3' }
+        $sshOn = $keys -contains 'task:ssh'
+        $cfg = @{
+            Profile    = $profile
+            Keys       = $keys
+            Silent     = [bool]$w.ChkSilent.Checked
+            GitName    = $w.TbName.Text.Trim()
+            GitEmail   = $w.TbEmail.Text.Trim()
+            NoPass     = ($sshOn -and [bool]$w.ChkNoPass.Checked)
+            Passphrase = $(if ($sshOn -and -not $w.ChkNoPass.Checked) { $w.TbPass.Text } else { $null })
+        }
+    }
+    $form.Dispose()
+    return $cfg
+}
+
+# ---------------------------------------------------------------------------
+# Perguntas no console (usadas so se a janela nao puder abrir)
 # ---------------------------------------------------------------------------
 function Read-YesNo {
     # Pergunta S/N ate receber uma resposta valida. Enter = valor padrao.
@@ -34,57 +424,92 @@ function Read-YesNo {
     }
 }
 
-Clear-Host
-Write-Host "====================================================" -ForegroundColor Cyan
-Write-Host "        SCRIPT DE POS-INSTALACAO DO WINDOWS         " -ForegroundColor Cyan
-Write-Host "====================================================" -ForegroundColor Cyan
-Write-Host " Escolha o perfil de instalacao:"
-Write-Host "   [1] Windows Puro    - so o essencial (Chrome, LibreOffice, WhatsApp, Spotify...)"
-Write-Host "   [2] Windows Pessoal - completo (Dev, IA, estudo, utilitarios, jogos e atalhos web)"
-Write-Host ""
-do {
-    $opcao = (Read-Host "Digite 1 ou 2").Trim()
-    if ($opcao -ne '1' -and $opcao -ne '2') {
-        Write-Host "  Opcao invalida. Digite apenas 1 ou 2." -ForegroundColor Yellow
-    }
-} while ($opcao -ne '1' -and $opcao -ne '2')
+function Get-ConsoleSetup {
+    param([string]$DefaultName, [string]$DefaultEmail)
+    Write-Host "Escolha o perfil de instalacao:"
+    Write-Host "   [1] Windows Puro    - so o essencial (Chrome, LibreOffice, WhatsApp, Spotify...)"
+    Write-Host "   [2] Windows Completo - tudo (Dev, IA, estudo, utilitarios, jogos e atalhos web)"
+    do {
+        $profile = (Read-Host "Digite 1 ou 2").Trim()
+        if ($profile -notin '1', '2') { Write-Host "  Opcao invalida. Digite apenas 1 ou 2." -ForegroundColor Yellow }
+    } while ($profile -notin '1', '2')
 
-Write-Host ""
-Write-Host "--- Modo de instalacao ---" -ForegroundColor Cyan
-Write-Host "  Silencioso: instala tudo sem janelas, sem precisar de cliques."
-Write-Host "  Nao silencioso: abre o instalador de cada programa para voce acompanhar."
-$script:Silent = Read-YesNo -Question "Deseja instalar os programas silenciosamente?" -Default $true
+    $keys = New-Object System.Collections.Generic.List[string]
+    foreach ($k in (Get-ProfileKeys $profile)) { $keys.Add($k) }
+
+    Write-Host ""
+    Write-Host "--- Modo de instalacao ---" -ForegroundColor Cyan
+    Write-Host "  Silencioso: instala tudo sem janelas, sem precisar de cliques."
+    Write-Host "  Nao silencioso: abre o instalador de cada programa para voce acompanhar."
+    $silent = Read-YesNo -Question "Deseja instalar os programas silenciosamente?" -Default $true
+
+    $name = $DefaultName; $email = $DefaultEmail
+    if ($profile -eq '2') {
+        Write-Host ""
+        Write-Host "--- Configuracao do Git (Enter mantem o valor entre colchetes) ---" -ForegroundColor Cyan
+        $inName = Read-Host "Nome para os commits do Git [$name]"
+        if (-not [string]::IsNullOrWhiteSpace($inName)) { $name = $inName.Trim() }
+        do {
+            $inEmail = (Read-Host "E-mail para os commits do Git [$email]").Trim()
+            if ($inEmail -eq '') { break }
+            if ($inEmail -match '^[^@\s]+@[^@\s]+\.[^@\s]+$') { $email = $inEmail; break }
+            Write-Host "  E-mail invalido. Exemplo: nome@dominio.com" -ForegroundColor Yellow
+        } while ($true)
+
+        Write-Host ""
+        Write-Host "--- GitHub e SSH ---" -ForegroundColor Cyan
+        Write-Host "  A chave SSH permite usar o GitHub sem digitar senha a cada push."
+        Write-Host "  Se voce aceitar: o script cria a chave, entra no GitHub pelo navegador (gh),"
+        Write-Host "  cadastra a chave e testa a conexao. Voce define a senha da chave na hora."
+        if (Read-YesNo -Question "Gerar chave SSH e cadastrar no GitHub?" -Default $false) { $keys.Add('task:ssh') }
+        Write-Host ""
+        Write-Host "  O gh (GitHub CLI) clona e envia repositorios por HTTPS ou SSH."
+        if (Read-YesNo -Question "Usar SSH como protocolo padrao no gh?" -Default $false) { $keys.Add('task:ghssh') }
+    }
+    return @{ Profile = $profile; Keys = $keys.ToArray(); Silent = $silent; GitName = $name; GitEmail = $email; NoPass = $false; Passphrase = $null }
+}
 
 # ---------------------------------------------------------------------------
-# Git e GitHub (somente no modo Pessoal)
+# Escolhas do usuario (janela; se nao abrir, perguntas no console)
 # ---------------------------------------------------------------------------
 $GitUserName  = 'Davi Reis Furtado'
 $GitUserEmail = 'davifurtado.r@gmail.com'
-$script:GenerateSshKey = $false
-$script:GhUseSsh       = $false
 
-if ($opcao -eq '2') {
-    Write-Host ""
-    Write-Host "--- Configuracao do Git (pressione Enter para manter o valor entre colchetes) ---" -ForegroundColor Cyan
-    $inputName = Read-Host "Nome para os commits do Git [$GitUserName]"
-    if (-not [string]::IsNullOrWhiteSpace($inputName)) { $GitUserName = $inputName.Trim() }
+$cfg = $null
+$wizardOk = $true
+try {
+    Write-Host "Abrindo a janela de configuracao..." -ForegroundColor Cyan
+    $cfg = Show-SetupWizard -DefaultName $GitUserName -DefaultEmail $GitUserEmail
+} catch {
+    $wizardOk = $false
+    Write-Warning "Nao consegui abrir a janela ($_). Usando perguntas no console."
+}
+if ($wizardOk -and $null -eq $cfg) {
+    Write-Host "Cancelado. Nada foi instalado." -ForegroundColor Yellow
+    exit 0
+}
+if (-not $wizardOk) {
+    Clear-Host
+    Write-Host "====================================================" -ForegroundColor Cyan
+    Write-Host "        SCRIPT DE POS-INSTALACAO DO WINDOWS         " -ForegroundColor Cyan
+    Write-Host "====================================================" -ForegroundColor Cyan
+    $cfg = Get-ConsoleSetup -DefaultName $GitUserName -DefaultEmail $GitUserEmail
+}
 
-    do {
-        $inputEmail = (Read-Host "E-mail para os commits do Git [$GitUserEmail]").Trim()
-        if ($inputEmail -eq '') { break }
-        if ($inputEmail -match '^[^@\s]+@[^@\s]+\.[^@\s]+$') { $GitUserEmail = $inputEmail; break }
-        Write-Host "  E-mail invalido. Exemplo: nome@dominio.com" -ForegroundColor Yellow
-    } while ($true)
+$opcao = $cfg.Profile
+$sel = New-Object 'System.Collections.Generic.HashSet[string]'
+foreach ($k in $cfg.Keys) { [void]$sel.Add($k) }
+$script:Silent         = [bool]$cfg.Silent
+$GitUserName           = $cfg.GitName
+$GitUserEmail          = $cfg.GitEmail
+$script:SshNoPass      = [bool]$cfg.NoPass
+$script:SshPassphrase  = $cfg.Passphrase
+$script:GenerateSshKey = $sel.Contains('task:ssh')
+$script:GhUseSsh       = $sel.Contains('task:ghssh')
 
-    Write-Host ""
-    Write-Host "--- GitHub e SSH ---" -ForegroundColor Cyan
-    Write-Host "  A chave SSH permite usar o GitHub sem digitar senha a cada push."
-    Write-Host "  Se voce aceitar: o script cria a chave, entra no GitHub pelo navegador (gh),"
-    Write-Host "  cadastra a chave e testa a conexao. Voce define a senha da chave na hora."
-    $script:GenerateSshKey = Read-YesNo -Question "Gerar chave SSH e cadastrar no GitHub?" -Default $false
-    Write-Host ""
-    Write-Host "  O gh (GitHub CLI) clona e envia repositorios por HTTPS ou SSH."
-    $script:GhUseSsh = Read-YesNo -Question "Usar SSH como protocolo padrao no gh?" -Default $false
+if ($sel.Count -eq 0) {
+    Write-Host "Nenhum item selecionado. Nada a fazer." -ForegroundColor Yellow
+    exit 0
 }
 
 # ---------------------------------------------------------------------------
@@ -312,6 +737,35 @@ function Set-GitGlobalConfig {
     Write-Host "Git: $GitUserName <$GitUserEmail>, branch main, fim de linha LF." -ForegroundColor Green
 }
 
+function Invoke-WithAskpass {
+    # Executa um bloco com SSH_ASKPASS apontando para um helper que le a senha de uma
+    # variavel de ambiente. Assim a senha nunca aparece na linha de comando de nenhum
+    # processo, e o helper (PowerShell) nao reinterpreta caracteres especiais da senha.
+    param(
+        [Parameter(Mandatory)][string]$Passphrase,
+        [Parameter(Mandatory)][scriptblock]$Block
+    )
+    $dir = Join-Path $env:TEMP ('askpass-' + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path $dir -Force | Out-Null
+    $helper = Join-Path $dir 'askpass.cmd'
+    Set-Content -Path $helper -Encoding Ascii -Value @(
+        '@echo off',
+        'powershell -NoProfile -NonInteractive -Command "Write-Output $env:SETUP_SSH_PW"'
+    )
+    $old = @{ A = $env:SSH_ASKPASS; R = $env:SSH_ASKPASS_REQUIRE; P = $env:SETUP_SSH_PW }
+    try {
+        $env:SSH_ASKPASS         = $helper
+        $env:SSH_ASKPASS_REQUIRE = 'force'
+        $env:SETUP_SSH_PW        = $Passphrase
+        & $Block
+    } finally {
+        $env:SSH_ASKPASS         = $old.A
+        $env:SSH_ASKPASS_REQUIRE = $old.R
+        $env:SETUP_SSH_PW        = $old.P
+        Remove-Item -Path $dir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
 function Set-GitHubSsh {
     # Gera a chave SSH (comentario = usuario@NOME-DO-COMPUTADOR), registra no GitHub
     # via gh e valida a conexao. Depois, se pedido, deixa o gh usando ssh por padrao.
@@ -331,10 +785,18 @@ function Set-GitHubSsh {
             } else {
                 $comment = "$env:USERNAME@$env:COMPUTERNAME"
                 Write-Host "Criando a chave SSH ($comment)." -ForegroundColor Cyan
-                Write-Host "O ssh-keygen vai pedir uma SENHA (frase secreta) para proteger a chave:" -ForegroundColor Cyan
-                Write-Host "  - O que voce digitar nao aparece na tela (e normal) e o script nao guarda a senha." -ForegroundColor Cyan
-                Write-Host "  - Enter em branco = chave SEM senha (qualquer pessoa com acesso ao arquivo a usa)." -ForegroundColor Yellow
-                ssh-keygen -t ed25519 -C $comment -f $key
+                if ($script:SshPassphrase) {
+                    Write-Host "Usando a senha informada na janela (nao aparece na linha de comando)." -ForegroundColor Cyan
+                    Invoke-WithAskpass -Passphrase $script:SshPassphrase -Block { ssh-keygen -t ed25519 -C $comment -f $key }
+                } elseif ($script:SshNoPass) {
+                    Write-Host "Chave sem senha, como escolhido na janela." -ForegroundColor Yellow
+                    ssh-keygen -t ed25519 -C $comment -f $key -N '""'
+                } else {
+                    Write-Host "O ssh-keygen vai pedir uma SENHA (frase secreta) para proteger a chave:" -ForegroundColor Cyan
+                    Write-Host "  - O que voce digitar nao aparece na tela (e normal) e o script nao guarda a senha." -ForegroundColor Cyan
+                    Write-Host "  - Enter em branco = chave SEM senha (qualquer pessoa com acesso ao arquivo a usa)." -ForegroundColor Yellow
+                    ssh-keygen -t ed25519 -C $comment -f $key
+                }
                 if ($LASTEXITCODE -ne 0 -or -not (Test-Path $key)) {
                     Write-Warning "Falha ao gerar a chave SSH."
                     $script:Failed.Add('Chave SSH (ssh-keygen)')
@@ -346,8 +808,14 @@ function Set-GitHubSsh {
                 try {
                     Set-Service -Name ssh-agent -StartupType Automatic -ErrorAction Stop
                     Start-Service -Name ssh-agent -ErrorAction Stop
-                    Write-Host "Adicionando a chave ao ssh-agent (se tiver senha, digite-a para nao precisar repetir)..." -ForegroundColor Cyan
-                    ssh-add $key
+                    if ($script:SshPassphrase) {
+                        Invoke-WithAskpass -Passphrase $script:SshPassphrase -Block { ssh-add $key }
+                    } elseif ($script:SshNoPass) {
+                        ssh-add $key
+                    } else {
+                        Write-Host "Adicionando a chave ao ssh-agent (se tiver senha, digite-a para nao precisar repetir)..." -ForegroundColor Cyan
+                        ssh-add $key
+                    }
                 } catch {
                     Write-Warning "Nao consegui iniciar o ssh-agent: $_"
                 }
@@ -468,111 +936,31 @@ Write-Host "Atualizando fontes do winget..." -ForegroundColor Green
 winget source update
 
 # ---------------------------------------------------------------------------
-# Execucao Conforme Escolha do Usuario
+# Execucao conforme a selecao
 # ---------------------------------------------------------------------------
-if ($opcao -eq '1') {
-    Write-Host "`n[Modo Selecionado] Windows Puro" -ForegroundColor Yellow
+$perfilNome = @{ '1' = 'Windows Puro'; '2' = 'Windows Completo'; '3' = 'Personalizado' }[$opcao]
+Write-Host "`n[Modo Selecionado] $perfilNome - $($sel.Count) item(ns)" -ForegroundColor Yellow
 
-    $wingetApps = @(
-        'Google.Chrome',
-        'TheDocumentFoundation.LibreOffice',
-        'FlorianHeidenreich.Mp3tag',
-        'RamenSoftware.Windhawk'
-    )
-    foreach ($id in $wingetApps) { Install-WingetApp -Id $id }
-
-    Install-WingetApp -Id '9NKSQGP7F2NH' -Source 'msstore'   # WhatsApp
-    Install-WingetApp -Id '9NCBCSZSJRSB' -Source 'msstore'   # Spotify
-
-    Install-JetBrainsMono
-    Set-TerminalAutocomplete
-    Update-SessionPath
-
-} else {
-    Write-Host "`n[Modo Selecionado] Windows Pessoal (Completo)" -ForegroundColor Yellow
-
-    # --- 1) Base de desenvolvimento ---
-    $devApps = @(
-        'Google.Chrome',
-        'Git.Git',
-        'GitHub.cli',
-        'OpenJS.NodeJS.LTS',
-        'Python.PythonInstallManager',
-        'astral-sh.uv',
-        'Microsoft.VisualStudioCode',
-        'SQLite.SQLite',
-        'PostgreSQL.PostgreSQL.17',
-        'Docker.DockerDesktop',
-        'Microsoft.WSL',
-        'RubyInstallerTeam.Ruby.4.0',
-        'StrawberryPerl.StrawberryPerl',
-        'MSYS2.MSYS2',
-        'MiKTeX.MiKTeX',
-        'yt-dlp.yt-dlp',
-        'Microsoft.PowerShell'
-    )
-    foreach ($id in $devApps) { Install-WingetApp -Id $id }
-    Update-SessionPath
-
-    # --- 2) Assistentes de IA (via Winget) ---
-    $aiApps = @(
-        'Anthropic.Claude',
-        'OpenAI.Codex',
-        'GitHub.Copilot',
-        'Google.GeminiDesktop'
-    )
-    foreach ($id in $aiApps) { Install-WingetApp -Id $id }
-
-    # --- 3) Produtividade, estudo e criacao ---
-    $productivityApps = @(
-        'Obsidian.Obsidian',
-        'Notion.Notion',
-        'TheDocumentFoundation.LibreOffice',
-        'Xournal++.Xournal++',
-        'GeoGebra.CalculatorSuite',
-        'OBSProject.OBSStudio',
-        'BlackmagicDesign.DaVinciResolve', # nao publicado no winget nesta maquina; falha sera informada
-        'Canva.Canva',
-        'Canva.Affinity', # Affinity
-        'FlorianHeidenreich.Mp3tag',
-        'RamenSoftware.Windhawk',
-        'Wacom.WacomTabletDriver'
-    )
-    foreach ($id in $productivityApps) { Install-WingetApp -Id $id }
-
-    # --- 4) Utilitarios, nuvem e jogos ---
-    $utilApps = @(
-        'LocalSend.LocalSend',
-        'Rufus.Rufus',
-        'Ventoy.Ventoy',
-        'Google.GoogleDrive',
-        'AnyDeskSoftwareGmbH.AnyDesk',
-        'Valve.Steam'
-    )
-    foreach ($id in $utilApps) { Install-WingetApp -Id $id }
-
-    # --- 5) Aplicativos via Microsoft Store (msstore) ---
-    $msstoreApps = @(
-        '9NKSQGP7F2NH',    # WhatsApp
-        '9PKTQ5699M62',    # iCloud
-        '9PLM9XGG6VKS',    # ChatGPT
-        '9NCBCSZSJRSB'     # Spotify
-    )
-    foreach ($id in $msstoreApps) {
-        Install-WingetApp -Id $id -Source 'msstore'
+# 1) Programas: primeiro os do winget, depois os da Microsoft Store
+foreach ($type in 'winget', 'msstore') {
+    foreach ($item in ($script:Catalog | Where-Object { $_.T -eq $type -and $sel.Contains($_.Key) })) {
+        Install-WingetApp -Id $item.Id -Source $type
     }
-
-    # --- 6) Pos-configuracao ---
-    Update-SessionPath
-    Set-GitGlobalConfig
-    Set-GitHubSsh
-    Install-NpmGlobals
-    Install-RubyJekyll
-    Install-Msys2Gcc
-    Install-JetBrainsMono
-    Set-TerminalAutocomplete
-    New-ChromeAppShortcuts
+    if ($type -eq 'winget') { Update-SessionPath }
 }
+
+# 2) Pos-configuracao
+Update-SessionPath
+if ($sel.Contains('task:git'))          { Set-GitGlobalConfig }
+if ($script:GenerateSshKey -or $script:GhUseSsh) { Set-GitHubSsh }
+$script:SshPassphrase = $null
+if ($sel.Contains('task:npm'))          { Install-NpmGlobals }
+if ($sel.Contains('task:jekyll'))       { Install-RubyJekyll }
+if ($sel.Contains('task:gcc'))          { Install-Msys2Gcc }
+if ($sel.Contains('task:jetbrains'))    { Install-JetBrainsMono }
+if ($sel.Contains('task:autocomplete')) { Set-TerminalAutocomplete }
+if ($sel.Contains('task:shortcuts'))    { New-ChromeAppShortcuts }
+Update-SessionPath
 
 # ---------------------------------------------------------------------------
 # Resumo Final
@@ -600,7 +988,7 @@ Write-Host "4) Instale o Wireless Device Battery Monitor: https://github.com/kri
 # Lembrete: chave SSH (copia a chave publica para o clipboard)
 # ---------------------------------------------------------------------------
 $sshPub = Join-Path $env:USERPROFILE '.ssh\id_ed25519.pub'
-if ($opcao -eq '2' -and $script:GenerateSshKey -and (Test-Path $sshPub)) {
+if ($script:GenerateSshKey -and (Test-Path $sshPub)) {
     Get-Content $sshPub -Raw | Set-Clipboard
     Write-Host ""
     Write-Host "=== CHAVE SSH ===" -ForegroundColor Magenta
