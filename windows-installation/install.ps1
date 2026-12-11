@@ -340,6 +340,7 @@ function Set-GitHubSsh {
                     # Validacao: o GitHub responde "successfully authenticated" (codigo de saida 1 e normal)
                     $out = ssh -T git@github.com -o StrictHostKeyChecking=accept-new 2>&1 | Out-String
                     if ($out -match 'successfully authenticated') {
+                        $script:SshValidated = $true
                         Write-Host "Chave SSH validada no GitHub: $($out.Trim())" -ForegroundColor Green
                     } else {
                         Write-Warning "Chave SSH NAO validada no GitHub: $($out.Trim())"
@@ -562,3 +563,21 @@ Write-Host "1) Ative o Windows, caso nao tenha sido ativado automaticamente (Con
 Write-Host "2) Configure o Windhawk com os mods e opcoes de windows-installation\windhawk-config.txt." -ForegroundColor Yellow
 Write-Host "3) Instale o DaVinci Resolve: https://www.blackmagicdesign.com/products/davinciresolve" -ForegroundColor Yellow
 Write-Host "4) Instale o Wireless Device Battery Monitor: https://github.com/krisgfx9/Wireless-Device-Battery-Monitor" -ForegroundColor Yellow
+# ---------------------------------------------------------------------------
+# Lembrete: chave SSH (copia a chave publica para o clipboard)
+# ---------------------------------------------------------------------------
+$sshPub = Join-Path $env:USERPROFILE '.ssh\id_ed25519.pub'
+if ($opcao -eq '2' -and $script:GenerateSshKey -and (Test-Path $sshPub)) {
+    Get-Content $sshPub -Raw | Set-Clipboard
+    Write-Host ""
+    Write-Host "=== CHAVE SSH ===" -ForegroundColor Magenta
+    Write-Host "Sua chave publica ja esta no clipboard (Ctrl+V)." -ForegroundColor Green
+    if ($script:SshValidated) {
+        Write-Host "A chave ja foi cadastrada e validada no GitHub." -ForegroundColor Green
+    } else {
+        Write-Host "5) LEMBRE-SE de criar a chave no GitHub: https://github.com/settings/ssh/new" -ForegroundColor Yellow
+        Write-Host "   (titulo sugerido: $env:COMPUTERNAME ; tipo: Authentication Key)" -ForegroundColor Yellow
+        Write-Host "6) Depois valide a chave com o comando abaixo (a resposta deve conter 'successfully authenticated'):" -ForegroundColor Yellow
+        Write-Host "   ssh -T git@github.com" -ForegroundColor Cyan
+    }
+}
