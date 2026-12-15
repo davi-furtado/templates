@@ -68,6 +68,8 @@
   // ==========================================
   "files.eol": "\n",
   "files.trimTrailingWhitespace": true,
+  "files.insertFinalNewline": true,
+  "files.trimFinalNewlines": true,
   "files.autoSave": "onFocusChange",
   "files.autoSaveWhenNoErrors": true,
   "files.dialog.defaultPath": "D:\\",
