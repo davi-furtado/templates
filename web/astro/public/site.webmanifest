@@ -1,0 +1,14 @@
+{
+  "name": "Nome do projeto",
+  "short_name": "Projeto",
+  "description": "Descrição curta do projeto.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "browser",
+  "theme_color": "#1d4ed8",
+  "background_color": "#ffffff",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

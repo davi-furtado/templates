@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Troque pelo endereço real do site (e gere um sitemap.xml se precisar)
+# Sitemap: https://seu-usuario.github.io/nome-do-repositorio/sitemap.xml

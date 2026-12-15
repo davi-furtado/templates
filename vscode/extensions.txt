@@ -69,6 +69,7 @@ openai.codex-audio
 pkief.material-icon-theme
 plibither8.remove-comments
 pmndrs.pmndrs
+printfn.jpeg-xl
 pyxel.min-darkest
 rangav.vscode-thunder-client
 raunofreiberg.vesper

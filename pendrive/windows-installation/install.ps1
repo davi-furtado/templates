@@ -732,9 +732,8 @@ function Set-GitGlobalConfig {
     git config --global user.name  $GitUserName
     git config --global user.email $GitUserEmail
     git config --global init.defaultBranch main
-    git config --global core.autocrlf input
-    git config --global core.eol lf
-    Write-Host "Git: $GitUserName <$GitUserEmail>, branch main, fim de linha LF." -ForegroundColor Green
+    git config --global core.autocrlf input   # padrao open source: LF no repositorio e no disco
+    Write-Host "Git: $GitUserName <$GitUserEmail>, branch main, fim de linha LF (padrao open source)." -ForegroundColor Green
 }
 
 function Invoke-WithAskpass {

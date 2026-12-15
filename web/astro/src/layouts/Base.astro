@@ -1,0 +1,61 @@
+---
+/* =========================================================
+   BASE — o que se repete em todas as páginas: <head> (SEO, ícones, CSS) e <body>.
+
+   Props:
+     titulo, descricao   texto da aba e do Google (também vão para o Open Graph)
+     caminho             endereço da página sem barra ('' = início); gera o canonical e o og:url
+     indexar             false → <meta robots noindex>, sem canonical/Open Graph (página 404)
+     corTema             cor da barra do navegador no celular
+   Slot: head (extras no <head>).
+   ========================================================= */
+import '../styles/site.css'
+
+interface Props {
+  titulo: string
+  descricao: string
+  caminho?: string
+  indexar?: boolean
+  corTema?: string
+}
+
+const {
+  titulo,
+  descricao,
+  caminho = '',
+  indexar = true,
+  corTema = '#1d4ed8'
+} = Astro.props
+
+/* base = '/' no astro dev e '/nome-do-repositorio/' no build */
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/')
+const url = new URL(base + caminho, Astro.site).href
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descricao} />
+    <meta name="theme-color" content={corTema} />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <link rel="manifest" href={`${base}site.webmanifest`} />
+    {indexar ? (
+      <>
+        <link rel="canonical" href={url} />
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content={titulo} />
+        <meta property="og:description" content={descricao} />
+        <meta property="og:url" content={url} />
+      </>
+    ) : (
+      <meta name="robots" content="noindex" />
+    )}
+    <slot name="head" />
+  </head>
+  <body class="min-h-screen bg-white text-tinta antialiased">
+    <slot />
+  </body>
+</html>

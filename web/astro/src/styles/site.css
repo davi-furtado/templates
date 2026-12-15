@@ -1,0 +1,26 @@
+/* Entrada do Tailwind v4 (importada por src/layouts/Base.astro; o plugin @tailwindcss/vite compila no build). */
+@import 'tailwindcss';
+
+/* Identidade do projeto: vira classes como bg-marca, text-tinta, border-linha */
+@theme {
+  --color-marca: #1d4ed8;
+  --color-marca-escura: #1e3a8a;
+  --color-tinta: #0f172a;
+  --color-tinta-suave: #475569;
+  --color-linha: #e2e8f0;
+
+  --font-texto: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-texto);
+    color: var(--color-tinta);
+    scroll-behavior: smooth;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-marca);
+    outline-offset: 2px;
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "nome-do-projeto",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "Descrição do projeto",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "format": "prettier --write \"**/*.{js,mjs,cjs,astro,json,css}\"",
+    "format:check": "prettier --check \"**/*.{js,mjs,cjs,astro,json,css}\""
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.1",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3",
+    "prettier-plugin-astro": "^1.1.2"
+  }
+}

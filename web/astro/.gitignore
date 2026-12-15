@@ -1,0 +1,10 @@
+node_modules/
+.claude/
+.vscode/
+Thumbs.db
+.DS_Store
+*.log
+
+# Gerados pelo Astro
+dist/
+.astro/

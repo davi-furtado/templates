@@ -1,0 +1,10 @@
+# Fim de linha LF em todo o repositorio (padrao open source), independente do sistema
+* text=auto eol=lf
+
+# Arquivos binarios
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff2 binary
