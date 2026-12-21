@@ -1,15 +1,18 @@
 {
     "control":[
-        { "VTOY_DEFAULT_MENU_MODE": "1" },
+        { "VTOY_SECONDARY_BOOT_MENU": "0" },
+        { "VTOY_MENU_TIMEOUT": "10" },
+        { "VTOY_DEFAULT_KBD_LAYOUT": "PORTU_BRAZIL" },
         { "VTOY_MENU_LANGUAGE": "pt_BR" },
-        { "VTOY_DEFAULT_SEARCH_ROOT": "/ISOs" }
+        { "VTOY_DEFAULT_SEARCH_ROOT": "/ISOs" },
+        { "VTOY_DEFAULT_IMAGE": "/ISOs/linuxmint-22.3-cinnamon-64bit.iso" }
     ],
     "theme":{
         "display_mode": "CLI"
     },
     "auto_install":[
         {
-            "image": "/ISOs/Windows11_Client_x64_pt-br_26300_9457.iso",
+            "image": "/ISOs/Windows11_Client_x64_pt-br.iso",
             "template":[
                 "/windows-installation/autounattend.xml"
             ]
