@@ -1,12 +1,68 @@
-Dark mode context menus
+CONFIGURAÇÃO DO WINDHAWK
+Estado copiado do PC atual em 21/12/2026. Os nomes das opções são os mesmos da tela
+de cada mod no Windhawk. O que não estiver citado fica no padrão do mod.
 
-Taskbar Volume Control
+============================================================
+1) MODS PARA DEIXAR ATIVADOS
+============================================================
 
-Taskbar Clock Customization
+MacOS Style Dock  (id: macos-style-dock)  -> ATIVADO
+  Dock Background Color:
+    System
+  Dock Background Opacity (0-100):
+    60
+  Keep File Explorer First:
+    Desligado
+  Hide Windows Start Button:
+    Desligado
+  Keep Recycle Bin in Dock:
+    Desligado
+  Auto-Hide:
+    None (dock sempre visível)
+  Bottom Left (canto da tela):
+    Off
+  Control Start Menu:
+    Desligado
+  Control System Tray Menus:
+    Desligado
+  Squircle Color:
+    Prefer Dark
+  Tray Background Color:
+    System
+
+StartPad  (id: startpad)  -> ATIVADO
+  Visual style:
+    Windows 11 Fluent
+  Icon size (%):
+    125
+  App name text size:
+    175
+  Search bar text size:
+    150
+
+MacOS Minimize Animation  (id: macos-minimize-animation)  -> ATIVADO
+  Animate apps that hide to the tray on close:
+    Ligado
+  Multi-monitor support (experimental):
+    Ligado
+
+Windows 11 Notification Center Styler  (id: windows-11-notification-center-styler)  -> ATIVADO
+  Theme:
+    WindowGlass
+
+Dark mode context menus  (id: dark-menus)  -> ATIVADO
+  When do you want context menus in dark mode?:
+    Only when Windows is in dark mode
+  TranslucentFlyouts fix:
+    Ligado
+
+Taskbar Clock Customization  (id: taskbar-clock-customization)  -> ATIVADO
   Time format:
     HH':'mm
   Date format:
     dddd, dd 'de' MMMM
+  Week day format:
+    Custom, specified below
   Custom week day format:
     Domingo, Segunda, Terça, Quarta, Quinta, Sexta, Sábado
   Top line:
@@ -14,6 +70,39 @@ Taskbar Clock Customization
   Bottom line:
     %date%
 
-Better file sizes in Explorer details
+Taskbar Volume Control  (id: taskbar-volume-control)  -> ATIVADO
+  (tudo no padrão)
+
+Better file sizes in Explorer details  (id: explorer-details-better-file-sizes)  -> ATIVADO
   Show folder sizes:
     Enabled, calculated manually while holding the Shift key
+
+Taskbar auto-hide when maximized  (id: taskbar-auto-hide-when-maximized)  -> ATIVADO
+  (tudo no padrão)
+
+Middle click to close on the taskbar  (id: taskbar-button-click)  -> ATIVADO
+  (tudo no padrão)
+
+============================================================
+2) MODS PARA INSTALAR, MAS DEIXAR DESATIVADOS
+============================================================
+Instalados no PC atual e desligados.
+
+Taskbar height and icon size  (id: taskbar-icon-size)  -> DESATIVADO
+  Taskbar height:
+    (vazio)
+  Icon size:
+    (vazio)
+  Taskbar button width:
+    (vazio)
+
+Taskbar Dock Animation Plus  (id: taskbar-dock-animation-plus)  -> DESATIVADO
+  (tudo no padrão)
+
+Windows 11 Taskbar Styler  (id: windows-11-taskbar-styler)  -> DESATIVADO
+  Theme:
+    OS26_Liquid_Glass_variant_DarkMacDock
+
+Windows 11 Start Menu Styler  (id: windows-11-start-menu-styler)  -> DESATIVADO
+  Theme:
+    LiquidGlass2
