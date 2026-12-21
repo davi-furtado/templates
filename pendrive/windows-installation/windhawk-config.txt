@@ -23,8 +23,6 @@ MacOS Style Dock  (id: macos-style-dock)  -> ATIVADO
     Off
   Control Start Menu:
     Desligado
-  Control System Tray Menus:
-    Desligado
   Squircle Color:
     Prefer Dark
   Tray Background Color:
