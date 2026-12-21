@@ -17,6 +17,8 @@ MacOS Style Dock  (id: macos-style-dock)  -> ATIVADO
     Desligado
   Keep Recycle Bin in Dock:
     Desligado
+  Auto-Hide:
+    None (dock sempre visível)
   Bottom Left (canto da tela):
     Off
   Control Start Menu:
@@ -46,7 +48,7 @@ MacOS Minimize Animation  (id: macos-minimize-animation)  -> ATIVADO
 
 Windows 11 Notification Center Styler  (id: windows-11-notification-center-styler)  -> ATIVADO
   Theme:
-    WindowGlass
+    LiquidGlass
 
 Dark mode context menus  (id: dark-menus)  -> ATIVADO
   When do you want context menus in dark mode?:
@@ -75,6 +77,9 @@ Better file sizes in Explorer details  (id: explorer-details-better-file-sizes) 
   Show folder sizes:
     Enabled, calculated manually while holding the Shift key
 
+Taskbar auto-hide when maximized  (id: taskbar-auto-hide-when-maximized)  -> ATIVADO
+  (tudo no padrão)
+
 Middle click to close on the taskbar  (id: taskbar-button-click)  -> ATIVADO
   (tudo no padrão)
 
@@ -92,9 +97,6 @@ Taskbar height and icon size  (id: taskbar-icon-size)  -> DESATIVADO
     (vazio)
 
 Taskbar Dock Animation Plus  (id: taskbar-dock-animation-plus)  -> DESATIVADO
-  (tudo no padrão)
-
-Taskbar auto-hide when maximized  (id: taskbar-auto-hide-when-maximized)  -> DESATIVADO
   (tudo no padrão)
 
 Windows 11 Taskbar Styler  (id: windows-11-taskbar-styler)  -> DESATIVADO
