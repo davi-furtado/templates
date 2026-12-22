@@ -1,9 +1,57 @@
 ---
 name: atualizar-pendrive
-description: Atualiza o pendrive em E:\ - clona os repositórios listados em repos.txt e atualiza os repositórios Git do pendrive, sincroniza os arquivos de D:\pendrive e copia só as ISOs listadas em ISOs.txt. Use quando o usuário pedir para atualizar, sincronizar ou dar pull nos repos/arquivos do pendrive ou de E:\.
+description: Use quando o usuário pedir para atualizar, sincronizar ou salvar o pendrive (E:\) ou o D:\templates - repos e arquivos do pendrive, ISOs, settings.json e extensões do VS Code, skills.
 ---
 
-# Atualizar o pendrive (E:\)
+# Atualizar templates e pendrive
+
+Primeiro o `D:\templates` (parte A), depois o pendrive (parte B). Se o usuário pedir só um dos dois, faça só aquela parte.
+
+## Parte A: D:\templates
+
+Repo `davi-furtado/templates`, branch `main`.
+
+### A1. VS Code: settings.json
+
+1. Compare `%APPDATA%\Code\User\settings.json` com `D:\templates\vscode\settings.json` ignorando CRLF: `diff --strip-trailing-cr`.
+2. Leia o template inteiro antes de editar. As mudanças do usuário são a verdade: traga-as para o template, **reorganizadas**. Alterações que o VS Code grava soltas no fim do arquivo vão para a seção/bloco certo do template (seções numeradas 1-8; configuração de linguagem junto do seu bloco `[linguagem]`), mantendo os comentários e o estilo (2 espaços, LF).
+3. Se o usuário removeu entradas existentes, mantenha a remoção, mas **avise** quais saíram.
+4. Depois de editar, copie o template para `%APPDATA%\Code\User\settings.json` (guarde antes um backup em `/tmp/settings.bak`) para que os dois fiquem idênticos.
+
+### A2. VS Code: extensions.txt
+
+```bash
+code --list-extensions | tr -d '\r' | sort -f > /tmp/new.txt
+diff <(tr -d '\r' < /d/templates/vscode/extensions.txt) /tmp/new.txt   # mostre o que entrou/saiu
+cp /tmp/new.txt /d/templates/vscode/extensions.txt
+```
+
+Um id por linha, ordem alfabética sem diferenciar maiúsculas, LF, sem versões.
+
+### A3. Arquivos do pendrive
+
+`D:\templates\pendrive\` espelha `D:\pendrive`, que é a fonte. Para cada arquivo de `git -C D:\templates ls-files pendrive`, compare com o correspondente em `D:\pendrive` ignorando CRLF e copie o que diferir. Se o último commit do arquivo no templates for mais novo que a data do arquivo em `D:\pendrive`, mostre o diff e pergunte qual vale (o de `E:\` ajuda a decidir).
+
+### A4. Skills
+
+A fonte é `~/.claude/skills`. Copie `atualizar-pendrive` e `criar-projeto` para `D:\templates\skills\` e `D:\pendrive\skills\` (a parte B leva para `E:\skills`):
+
+```powershell
+foreach ($s in 'atualizar-pendrive', 'criar-projeto') {
+  foreach ($destino in 'D:\templates\skills', 'D:\pendrive\skills') {
+    robocopy "$HOME\.claude\skills\$s" "$destino\$s" /E /NJH /NJS /NDL /NP
+  }
+}
+```
+
+### A5. Commit e push
+
+- Se `git status` mostrar alterações que não vieram de A1-A4, avise antes de incluí-las.
+- Commit em português, mensagem curta dizendo o que mudou, com a linha de coautoria padrão.
+- `git push`. Só use `--amend` + `push --force-with-lease` se o usuário pedir.
+- Informe o que mudou e o hash do commit.
+
+## Parte B: pendrive (E:\)
 
 Quatro partes: (1) repositórios Git: os listados em `repos.txt` são clonados se faltarem e todos os que estiverem no pendrive são atualizados; (2) arquivos de `D:\pendrive` copiados para `E:\`, mais as ISOs listadas em `ISOs.txt`; (3) o executável `E:\youtube-downloader.exe`, gerado a partir do repo em `D:\youtube-downloader`; (4) `E:\trindade-santa`, só o `dist` do site. Se `E:\` não existir, avise que o pendrive pode não estar conectado e pare.
 
