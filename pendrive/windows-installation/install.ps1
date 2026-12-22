@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Pos-instalacao do Windows unificada: escolhe entre os modos "puro", "completo" ou "personalizado".
+  Pos-instalacao do Windows: abre direto a janela de selecao, onde voce marca o que instalar.
 
 .DESCRIPTION
   Como rodar (PowerShell como Administrador, depois do primeiro login):
@@ -19,77 +19,77 @@ $script:Failed = New-Object System.Collections.Generic.List[string]
 # Catalogo: tudo o que o script sabe instalar/configurar
 #   G = grupo (como aparece na janela)   T = winget | msstore | task
 #   Id = id do pacote (ou nome da tarefa)   N = nome exibido
-#   P = perfis em que vem marcado por padrao: '1' = Puro, '2' = Completo
+#   D = $true se o item ja vem marcado na janela de selecao
 # ---------------------------------------------------------------------------
 $script:Catalog = @(
-    @{ G='Essenciais'; T='winget';  Id='Google.Chrome';                      N='Google Chrome';                         P=@('1','2') }
-    @{ G='Essenciais'; T='winget';  Id='TheDocumentFoundation.LibreOffice';  N='LibreOffice';                           P=@('1','2') }
-    @{ G='Essenciais'; T='winget';  Id='FlorianHeidenreich.Mp3tag';          N='Mp3tag';                                P=@('1','2') }
-    @{ G='Essenciais'; T='winget';  Id='RamenSoftware.Windhawk';             N='Windhawk';                              P=@('1','2') }
-    @{ G='Essenciais'; T='msstore'; Id='9NKSQGP7F2NH';                       N='WhatsApp (Microsoft Store)';            P=@('1','2') }
-    @{ G='Essenciais'; T='msstore'; Id='9NCBCSZSJRSB';                       N='Spotify (Microsoft Store)';             P=@('1','2') }
+    @{ G='Essenciais'; T='winget';  Id='Google.Chrome';                      N='Google Chrome';                         D=$true }
+    @{ G='Essenciais'; T='winget';  Id='TheDocumentFoundation.LibreOffice';  N='LibreOffice';                           D=$true }
+    @{ G='Essenciais'; T='winget';  Id='FlorianHeidenreich.Mp3tag';          N='Mp3tag';                                D=$true }
+    @{ G='Essenciais'; T='winget';  Id='RamenSoftware.Windhawk';             N='Windhawk';                              D=$true }
+    @{ G='Essenciais'; T='msstore'; Id='9NKSQGP7F2NH';                       N='WhatsApp (Microsoft Store)';            D=$true }
+    @{ G='Essenciais'; T='msstore'; Id='9NCBCSZSJRSB';                       N='Spotify (Microsoft Store)';             D=$true }
 
-    @{ G='Desenvolvimento'; T='winget'; Id='Git.Git';                        N='Git';                                   P=@('2') }
-    @{ G='Desenvolvimento'; T='winget'; Id='GitHub.cli';                     N='GitHub CLI (gh)';                       P=@('2') }
-    @{ G='Desenvolvimento'; T='winget'; Id='OpenJS.NodeJS.LTS';              N='Node.js LTS';                           P=@('2') }
-    @{ G='Desenvolvimento'; T='winget'; Id='Python.PythonInstallManager';    N='Python (Install Manager)';              P=@('2') }
-    @{ G='Desenvolvimento'; T='winget'; Id='astral-sh.uv';                   N='uv (Python)';                           P=@('2') }
-    @{ G='Desenvolvimento'; T='winget'; Id='Microsoft.VisualStudioCode';     N='Visual Studio Code';                    P=@('2') }
-    @{ G='Desenvolvimento'; T='winget'; Id='SQLite.SQLite';                  N='SQLite';                                P=@('2') }
-    @{ G='Desenvolvimento'; T='winget'; Id='PostgreSQL.PostgreSQL.17';       N='PostgreSQL 17';                         P=@('2') }
-    @{ G='Desenvolvimento'; T='winget'; Id='Docker.DockerDesktop';           N='Docker Desktop';                        P=@('2') }
-    @{ G='Desenvolvimento'; T='winget'; Id='Microsoft.WSL';                  N='WSL';                                   P=@('2') }
-    @{ G='Desenvolvimento'; T='winget'; Id='RubyInstallerTeam.Ruby.4.0';     N='Ruby 4.0';                              P=@('2') }
-    @{ G='Desenvolvimento'; T='winget'; Id='StrawberryPerl.StrawberryPerl';  N='Strawberry Perl';                       P=@('2') }
-    @{ G='Desenvolvimento'; T='winget'; Id='MSYS2.MSYS2';                    N='MSYS2';                                 P=@('2') }
-    @{ G='Desenvolvimento'; T='winget'; Id='MiKTeX.MiKTeX';                  N='MiKTeX (LaTeX)';                        P=@('2') }
-    @{ G='Desenvolvimento'; T='winget'; Id='yt-dlp.yt-dlp';                  N='yt-dlp';                                P=@('2') }
-    @{ G='Desenvolvimento'; T='winget'; Id='Microsoft.PowerShell';           N='PowerShell 7';                          P=@('2') }
+    @{ G='Desenvolvimento'; T='winget'; Id='Git.Git';                        N='Git';                                   D=$true }
+    @{ G='Desenvolvimento'; T='winget'; Id='GitHub.cli';                     N='GitHub CLI (gh)';                       D=$true }
+    @{ G='Desenvolvimento'; T='winget'; Id='OpenJS.NodeJS.LTS';              N='Node.js LTS';                           D=$true }
+    @{ G='Desenvolvimento'; T='winget'; Id='Python.PythonInstallManager';    N='Python (Install Manager)';              D=$true }
+    @{ G='Desenvolvimento'; T='winget'; Id='astral-sh.uv';                   N='uv (Python)';                           D=$true }
+    @{ G='Desenvolvimento'; T='winget'; Id='Microsoft.VisualStudioCode';     N='Visual Studio Code';                    D=$true }
+    @{ G='Desenvolvimento'; T='winget'; Id='SQLite.SQLite';                  N='SQLite';                                D=$true }
+    @{ G='Desenvolvimento'; T='winget'; Id='PostgreSQL.PostgreSQL.17';       N='PostgreSQL 17';                         D=$true }
+    @{ G='Desenvolvimento'; T='winget'; Id='Docker.DockerDesktop';           N='Docker Desktop';                        D=$true }
+    @{ G='Desenvolvimento'; T='winget'; Id='Microsoft.WSL';                  N='WSL';                                   D=$true }
+    @{ G='Desenvolvimento'; T='winget'; Id='RubyInstallerTeam.Ruby.4.0';     N='Ruby 4.0';                              D=$true }
+    @{ G='Desenvolvimento'; T='winget'; Id='StrawberryPerl.StrawberryPerl';  N='Strawberry Perl';                       D=$true }
+    @{ G='Desenvolvimento'; T='winget'; Id='MSYS2.MSYS2';                    N='MSYS2';                                 D=$true }
+    @{ G='Desenvolvimento'; T='winget'; Id='MiKTeX.MiKTeX';                  N='MiKTeX (LaTeX)';                        D=$true }
+    @{ G='Desenvolvimento'; T='winget'; Id='yt-dlp.yt-dlp';                  N='yt-dlp';                                D=$true }
+    @{ G='Desenvolvimento'; T='winget'; Id='Microsoft.PowerShell';           N='PowerShell 7';                          D=$true }
 
-    @{ G='Inteligencia artificial'; T='winget';  Id='Anthropic.Claude';      N='Claude (desktop)';                      P=@('2') }
-    @{ G='Inteligencia artificial'; T='winget';  Id='OpenAI.Codex';          N='Codex';                                 P=@('2') }
-    @{ G='Inteligencia artificial'; T='winget';  Id='GitHub.Copilot';        N='GitHub Copilot';                        P=@('2') }
-    @{ G='Inteligencia artificial'; T='winget';  Id='Google.GeminiDesktop';  N='Gemini (desktop)';                       P=@('2') }
-    @{ G='Inteligencia artificial'; T='msstore'; Id='9PLM9XGG6VKS';          N='ChatGPT (Microsoft Store)';             P=@('2') }
+    @{ G='Inteligencia artificial'; T='winget';  Id='Anthropic.Claude';      N='Claude (desktop)';                      D=$true }
+    @{ G='Inteligencia artificial'; T='winget';  Id='OpenAI.Codex';          N='Codex';                                 D=$true }
+    @{ G='Inteligencia artificial'; T='winget';  Id='Google.GeminiDesktop';  N='Gemini (desktop)';                       D=$true }
+    @{ G='Inteligencia artificial'; T='msstore'; Id='9PLM9XGG6VKS';          N='ChatGPT (Microsoft Store)';             D=$true }
 
-    @{ G='Produtividade e criacao'; T='winget';  Id='Obsidian.Obsidian';             N='Obsidian';                      P=@('2') }
-    @{ G='Produtividade e criacao'; T='winget';  Id='Notion.Notion';                 N='Notion';                        P=@('2') }
-    @{ G='Produtividade e criacao'; T='winget';  Id='Xournal++.Xournal++';           N='Xournal++';                     P=@('2') }
-    @{ G='Produtividade e criacao'; T='winget';  Id='GeoGebra.CalculatorSuite';      N='GeoGebra';                      P=@('2') }
-    @{ G='Produtividade e criacao'; T='winget';  Id='OBSProject.OBSStudio';          N='OBS Studio';                    P=@('2') }
-    @{ G='Produtividade e criacao'; T='winget';  Id='BlackmagicDesign.DaVinciResolve'; N='DaVinci Resolve (pode nao existir no winget)'; P=@('2') }
-    @{ G='Produtividade e criacao'; T='winget';  Id='Canva.Canva';                   N='Canva';                         P=@('2') }
-    @{ G='Produtividade e criacao'; T='winget';  Id='Canva.Affinity';                N='Affinity';                      P=@('2') }
-    @{ G='Produtividade e criacao'; T='winget';  Id='Wacom.WacomTabletDriver';       N='Driver Wacom';                  P=@('2') }
-    @{ G='Produtividade e criacao'; T='msstore'; Id='9PKTQ5699M62';                  N='iCloud (Microsoft Store)';      P=@('2') }
+    @{ G='Produtividade e criacao'; T='winget';  Id='Obsidian.Obsidian';             N='Obsidian';                      D=$true }
+    @{ G='Produtividade e criacao'; T='winget';  Id='Notion.Notion';                 N='Notion';                        D=$true }
+    @{ G='Produtividade e criacao'; T='winget';  Id='Xournal++.Xournal++';           N='Xournal++';                     D=$true }
+    @{ G='Produtividade e criacao'; T='winget';  Id='GeoGebra.CalculatorSuite';      N='GeoGebra';                      D=$true }
+    @{ G='Produtividade e criacao'; T='winget';  Id='OBSProject.OBSStudio';          N='OBS Studio';                    D=$true }
+    @{ G='Produtividade e criacao'; T='winget';  Id='BlackmagicDesign.DaVinciResolve'; N='DaVinci Resolve (pode nao existir no winget)'; D=$true }
+    @{ G='Produtividade e criacao'; T='winget';  Id='Canva.Canva';                   N='Canva';                         D=$true }
+    @{ G='Produtividade e criacao'; T='winget';  Id='Canva.Affinity';                N='Affinity';                      D=$true }
+    @{ G='Produtividade e criacao'; T='winget';  Id='Audacity.Audacity';             N='Audacity (edicao de audio)';    D=$true }
+    @{ G='Produtividade e criacao'; T='winget';  Id='BlenderFoundation.Blender';     N='Blender (modelagem e edicao 3D)'; D=$true }
+    @{ G='Produtividade e criacao'; T='winget';  Id='Wacom.WacomTabletDriver';       N='Driver Wacom';                  D=$true }
+    @{ G='Produtividade e criacao'; T='msstore'; Id='9PKTQ5699M62';                  N='iCloud (Microsoft Store)';      D=$true }
 
-    @{ G='Utilitarios, nuvem e jogos'; T='winget'; Id='LocalSend.LocalSend';              N='LocalSend';                P=@('2') }
-    @{ G='Utilitarios, nuvem e jogos'; T='winget'; Id='Rufus.Rufus';                      N='Rufus';                    P=@('2') }
-    @{ G='Utilitarios, nuvem e jogos'; T='winget'; Id='Ventoy.Ventoy';                    N='Ventoy';                   P=@('2') }
-    @{ G='Utilitarios, nuvem e jogos'; T='winget'; Id='Google.GoogleDrive';               N='Google Drive';             P=@('2') }
-    @{ G='Utilitarios, nuvem e jogos'; T='winget'; Id='AnyDeskSoftwareGmbH.AnyDesk';      N='AnyDesk';                  P=@('2') }
-    @{ G='Utilitarios, nuvem e jogos'; T='winget'; Id='Valve.Steam';                      N='Steam';                    P=@('2') }
+    @{ G='Utilitarios, nuvem e jogos'; T='winget'; Id='LocalSend.LocalSend';              N='LocalSend';                D=$true }
+    @{ G='Utilitarios, nuvem e jogos'; T='winget'; Id='Rufus.Rufus';                      N='Rufus';                    D=$true }
+    @{ G='Utilitarios, nuvem e jogos'; T='winget'; Id='Ventoy.Ventoy';                    N='Ventoy';                   D=$true }
+    @{ G='Utilitarios, nuvem e jogos'; T='winget'; Id='Google.GoogleDrive';               N='Google Drive';             D=$true }
+    @{ G='Utilitarios, nuvem e jogos'; T='winget'; Id='AnyDeskSoftwareGmbH.AnyDesk';      N='AnyDesk';                  D=$true }
+    @{ G='Utilitarios, nuvem e jogos'; T='winget'; Id='Valve.Steam';                      N='Steam';                    D=$true }
 
-    @{ G='Configuracao do sistema'; T='task'; Id='jetbrains';  N='Fonte JetBrains Mono';                                     P=@('1','2') }
-    @{ G='Configuracao do sistema'; T='task'; Id='autocomplete'; N='Autocomplete do terminal (PSReadLine)';                  P=@('1','2') }
-    @{ G='Configuracao do sistema'; T='task'; Id='git';        N='Configuracao global do Git (nome, e-mail, branch main, LF)'; P=@('2') }
-    @{ G='Configuracao do sistema'; T='task'; Id='ssh';        N='Gerar chave SSH e cadastrar no GitHub (precisa do Git e do gh)'; P=@() }
-    @{ G='Configuracao do sistema'; T='task'; Id='ghssh';      N='Usar SSH como protocolo padrao no gh (precisa do gh)'; P=@() }
-    @{ G='Configuracao do sistema'; T='task'; Id='npm';        N='Pacotes npm globais: Claude Code (precisa do Node.js)'; P=@('2') }
-    @{ G='Configuracao do sistema'; T='task'; Id='jekyll';     N='Jekyll e Bundler (precisa do Ruby)';                       P=@('2') }
-    @{ G='Configuracao do sistema'; T='task'; Id='gcc';        N='gcc, gdb e make via MSYS2 (precisa do MSYS2)';             P=@('2') }
-    @{ G='Configuracao do sistema'; T='task'; Id='shortcuts';  N='Atalhos de apps web do Chrome (precisa do Chrome)';        P=@('2') }
+    @{ G='Configuracao do sistema'; T='task'; Id='jetbrains';  N='Fonte JetBrains Mono';                                     D=$true }
+    @{ G='Configuracao do sistema'; T='task'; Id='autocomplete'; N='Autocomplete do terminal (PSReadLine)';                  D=$true }
+    @{ G='Configuracao do sistema'; T='task'; Id='git';        N='Configuracao global do Git (nome, e-mail, branch main, LF)'; D=$true }
+    @{ G='Configuracao do sistema'; T='task'; Id='ssh';        N='Gerar chave SSH e cadastrar no GitHub (precisa do Git e do gh)'; D=$false }
+    @{ G='Configuracao do sistema'; T='task'; Id='ghssh';      N='Usar SSH como protocolo padrao no gh (precisa do gh)'; D=$false }
+    @{ G='Configuracao do sistema'; T='task'; Id='npm';        N='Pacotes npm globais: Claude Code (precisa do Node.js)'; D=$true }
+    @{ G='Configuracao do sistema'; T='task'; Id='jekyll';     N='Jekyll e Bundler (precisa do Ruby)';                       D=$true }
+    @{ G='Configuracao do sistema'; T='task'; Id='gcc';        N='gcc, gdb e make via MSYS2 (precisa do MSYS2)';             D=$true }
+    @{ G='Configuracao do sistema'; T='task'; Id='shortcuts';  N='Atalhos de apps web do Chrome (precisa do Chrome)';        D=$true }
 )
 foreach ($c in $script:Catalog) { $c.Key = "$($c.T):$($c.Id)" }
 
-function Get-ProfileKeys {
-    # Chaves do catalogo que vem marcadas em um perfil ('1' = Puro, '2' = Completo).
-    param([Parameter(Mandatory)][string]$Profile)
-    return @($script:Catalog | Where-Object { $_.P -contains $Profile } | ForEach-Object { $_.Key })
+function Get-DefaultKeys {
+    # Chaves do catalogo que ja vem marcadas na janela de selecao (D=$true).
+    return @($script:Catalog | Where-Object { $_.D } | ForEach-Object { $_.Key })
 }
 
 # ---------------------------------------------------------------------------
-# Janela de selecao (perfil Personalizado)
+# Janela de selecao
 # ---------------------------------------------------------------------------
 $script:SelBusy = $false
 
@@ -165,12 +165,6 @@ function Enable-DarkWindow {
     [void][DarkNative]::SetWindowTheme($Tree.Handle, 'DarkMode_Explorer', $null)
 }
 
-function Set-WizardCustom {
-    # Marca "Personalizado" por codigo, sem refazer a selecao.
-    $script:WizAuto = $true
-    try { $script:Wiz.RbCust.Checked = $true } finally { $script:WizAuto = $false }
-}
-
 function Update-WizardState {
     # Habilita/desabilita os campos conforme os itens marcados.
     $w = $script:Wiz
@@ -207,7 +201,6 @@ function New-SetupWizard {
     [System.Windows.Forms.Application]::EnableVisualStyles()
     $W = @{}
     $script:Wiz = $W
-    $script:WizAuto = $false
 
     $form = New-Object System.Windows.Forms.Form
     $form.Text = 'Pos-instalacao do Windows'
@@ -217,27 +210,17 @@ function New-SetupWizard {
     $form.Font = New-Object System.Drawing.Font('Segoe UI', 10)
     $W.Form = $form
 
-    # ----- Topo: explicacao + perfis -----
+    # ----- Topo: explicacao -----
     $top = New-Object System.Windows.Forms.Panel
     $top.Dock = 'Top'
-    $top.Height = 112
+    $top.Height = 82
     $intro = New-Object System.Windows.Forms.Label
     $intro.Text = "Preencha tudo aqui. Depois de clicar em Instalar, o script roda sozinho. A unica etapa manual e autorizar o login do GitHub no navegador (se voce marcar a chave SSH)."
     $intro.SetBounds(10, 8, 680, 44)
-    $rbPuro = New-Object System.Windows.Forms.RadioButton
-    $rbPuro.Text = 'Perfil Puro (so o essencial)'
-    $rbPuro.SetBounds(14, 58, 210, 24)
-    $rbComp = New-Object System.Windows.Forms.RadioButton
-    $rbComp.Text = 'Perfil Completo (tudo)'
-    $rbComp.SetBounds(230, 58, 210, 24)
-    $rbCust = New-Object System.Windows.Forms.RadioButton
-    $rbCust.Text = 'Personalizado'
-    $rbCust.SetBounds(446, 58, 200, 24)
     $hint = New-Object System.Windows.Forms.Label
-    $hint.Text = "Escolha um perfil e ajuste item por item abaixo. Clicar na caixa de um grupo marca tudo dentro dele."
-    $hint.SetBounds(10, 86, 680, 22)
-    foreach ($c in @($intro, $rbPuro, $rbComp, $rbCust, $hint)) { $top.Controls.Add($c) }
-    $W.RbPuro = $rbPuro; $W.RbComp = $rbComp; $W.RbCust = $rbCust
+    $hint.Text = "Marque ou desmarque item por item abaixo. Clicar na caixa de um grupo marca tudo dentro dele."
+    $hint.SetBounds(10, 56, 680, 22)
+    foreach ($c in @($intro, $hint)) { $top.Controls.Add($c) }
 
     # ----- Lista de itens -----
     $tree = New-Object System.Windows.Forms.TreeView
@@ -266,7 +249,6 @@ function New-SetupWizard {
                 $node.Parent.Checked = (@($node.Parent.Nodes | Where-Object { -not $_.Checked }).Count -eq 0)
             }
         } finally { $script:SelBusy = $false }
-        Set-WizardCustom      # editou na mao = Personalizado
         Update-WizardState
     })
 
@@ -341,22 +323,11 @@ function New-SetupWizard {
     })
     $bTudo.add_Click({
         Set-TreeChecks -Tree $script:Wiz.Tree -Keys @($script:Catalog | ForEach-Object { $_.Key })
-        Set-WizardCustom
         Update-WizardState
     })
     $bNada.add_Click({
         Set-TreeChecks -Tree $script:Wiz.Tree -Keys @()
-        Set-WizardCustom
         Update-WizardState
-    })
-    $rbPuro.add_CheckedChanged({ if ($script:Wiz.RbPuro.Checked) { Set-TreeChecks -Tree $script:Wiz.Tree -Keys (Get-ProfileKeys '1'); Update-WizardState } })
-    $rbComp.add_CheckedChanged({ if ($script:Wiz.RbComp.Checked) { Set-TreeChecks -Tree $script:Wiz.Tree -Keys (Get-ProfileKeys '2'); Update-WizardState } })
-    # Personalizado (clicado pelo usuario): comeca com todos os programas marcados
-    $rbCust.add_CheckedChanged({
-        if ($script:Wiz.RbCust.Checked -and -not $script:WizAuto) {
-            Set-TreeChecks -Tree $script:Wiz.Tree -Keys @($script:Catalog | Where-Object { $_.P.Count -gt 0 } | ForEach-Object { $_.Key })
-            Update-WizardState
-        }
     })
 
     # ordem importa: o ultimo adicionado fica mais externo
@@ -370,8 +341,7 @@ function New-SetupWizard {
     $bOk.BackColor = [System.Drawing.Color]::FromArgb(0, 102, 184)
     $lblErr.ForeColor = [System.Drawing.Color]::FromArgb(255, 140, 110)
 
-    $rbComp.Checked = $true
-    Set-TreeChecks -Tree $tree -Keys (Get-ProfileKeys '2')
+    Set-TreeChecks -Tree $tree -Keys (Get-DefaultKeys)
     $tree.ExpandAll()
     $tree.Nodes[0].EnsureVisible()
     Update-WizardState
@@ -389,10 +359,8 @@ function Show-SetupWizard {
     if ($result -eq [System.Windows.Forms.DialogResult]::OK) {
         $w = $script:Wiz
         $keys = Get-TreeCheckedKeys -Tree $w.Tree
-        $profile = if ($w.RbPuro.Checked) { '1' } elseif ($w.RbComp.Checked) { '2' } else { '3' }
         $sshOn = $keys -contains 'task:ssh'
         $cfg = @{
-            Profile    = $profile
             Keys       = $keys
             Silent     = [bool]$w.ChkSilent.Checked
             GitName    = $w.TbName.Text.Trim()
@@ -426,16 +394,10 @@ function Read-YesNo {
 
 function Get-ConsoleSetup {
     param([string]$DefaultName, [string]$DefaultEmail)
-    Write-Host "Escolha o perfil de instalacao:"
-    Write-Host "   [1] Windows Puro    - so o essencial (Chrome, LibreOffice, WhatsApp, Spotify...)"
-    Write-Host "   [2] Windows Completo - tudo (Dev, IA, estudo, utilitarios, jogos e atalhos web)"
-    do {
-        $profile = (Read-Host "Digite 1 ou 2").Trim()
-        if ($profile -notin '1', '2') { Write-Host "  Opcao invalida. Digite apenas 1 ou 2." -ForegroundColor Yellow }
-    } while ($profile -notin '1', '2')
+    Write-Host "Sem a janela, vou instalar a selecao padrao (todos os itens que vem marcados nela)."
 
     $keys = New-Object System.Collections.Generic.List[string]
-    foreach ($k in (Get-ProfileKeys $profile)) { $keys.Add($k) }
+    foreach ($k in (Get-DefaultKeys)) { $keys.Add($k) }
 
     Write-Host ""
     Write-Host "--- Modo de instalacao ---" -ForegroundColor Cyan
@@ -444,7 +406,7 @@ function Get-ConsoleSetup {
     $silent = Read-YesNo -Question "Deseja instalar os programas silenciosamente?" -Default $true
 
     $name = $DefaultName; $email = $DefaultEmail
-    if ($profile -eq '2') {
+    if ($keys -contains 'task:git') {
         Write-Host ""
         Write-Host "--- Configuracao do Git (Enter mantem o valor entre colchetes) ---" -ForegroundColor Cyan
         $inName = Read-Host "Nome para os commits do Git [$name]"
@@ -458,7 +420,7 @@ function Get-ConsoleSetup {
 
         Write-Host ""
         Write-Host "--- GitHub e SSH ---" -ForegroundColor Cyan
-        Write-Host "  A chave SSH permite usar o GitHub sem digitar senha a cada push."
+        Write-Host "  A chave SSH permite usar o GitHub sem digitar senha a cada push. (precisa do Git e do gh)"
         Write-Host "  Se voce aceitar: o script cria a chave, entra no GitHub pelo navegador (gh),"
         Write-Host "  cadastra a chave e testa a conexao. Voce define a senha da chave na hora."
         if (Read-YesNo -Question "Gerar chave SSH e cadastrar no GitHub?" -Default $false) { $keys.Add('task:ssh') }
@@ -466,7 +428,7 @@ function Get-ConsoleSetup {
         Write-Host "  O gh (GitHub CLI) clona e envia repositorios por HTTPS ou SSH."
         if (Read-YesNo -Question "Usar SSH como protocolo padrao no gh?" -Default $false) { $keys.Add('task:ghssh') }
     }
-    return @{ Profile = $profile; Keys = $keys.ToArray(); Silent = $silent; GitName = $name; GitEmail = $email; NoPass = $false; Passphrase = $null }
+    return @{ Keys = $keys.ToArray(); Silent = $silent; GitName = $name; GitEmail = $email; NoPass = $false; Passphrase = $null }
 }
 
 # ---------------------------------------------------------------------------
@@ -496,7 +458,6 @@ if (-not $wizardOk) {
     $cfg = Get-ConsoleSetup -DefaultName $GitUserName -DefaultEmail $GitUserEmail
 }
 
-$opcao = $cfg.Profile
 $sel = New-Object 'System.Collections.Generic.HashSet[string]'
 foreach ($k in $cfg.Keys) { [void]$sel.Add($k) }
 $script:Silent         = [bool]$cfg.Silent
@@ -937,8 +898,7 @@ winget source update
 # ---------------------------------------------------------------------------
 # Execucao conforme a selecao
 # ---------------------------------------------------------------------------
-$perfilNome = @{ '1' = 'Windows Puro'; '2' = 'Windows Completo'; '3' = 'Personalizado' }[$opcao]
-Write-Host "`n[Modo Selecionado] $perfilNome - $($sel.Count) item(ns)" -ForegroundColor Yellow
+Write-Host "`n[Instalacao] $($sel.Count) item(ns) selecionado(s)" -ForegroundColor Yellow
 
 # 1) Programas: primeiro os do winget, depois os da Microsoft Store
 foreach ($type in 'winget', 'msstore') {
