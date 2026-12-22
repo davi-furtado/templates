@@ -1,0 +1,154 @@
+---
+name: atualizar-pendrive
+description: Atualiza o pendrive em E:\ - clona os repositórios listados em repos.txt e atualiza os repositórios Git do pendrive, sincroniza os arquivos de D:\pendrive e copia só as ISOs listadas em ISOs.txt. Use quando o usuário pedir para atualizar, sincronizar ou dar pull nos repos/arquivos do pendrive ou de E:\.
+---
+
+# Atualizar o pendrive (E:\)
+
+Quatro partes: (1) repositórios Git: os listados em `repos.txt` são clonados se faltarem e todos os que estiverem no pendrive são atualizados; (2) arquivos de `D:\pendrive` copiados para `E:\`, mais as ISOs listadas em `ISOs.txt`; (3) o executável `E:\youtube-downloader.exe`, gerado a partir do repo em `D:\youtube-downloader`; (4) `E:\trindade-santa`, só o `dist` do site. Se `E:\` não existir, avise que o pendrive pode não estar conectado e pare.
+
+## As duas listas: repos.txt e ISOs.txt
+
+São arquivos de texto que o usuário edita no PC; a cópia mestre fica em `D:\pendrive` e segue para o pendrive pela Parte 2. Em ambas: uma entrada por linha, `#` começa comentário (a linha inteira ou o resto dela), linhas em branco são ignoradas e `\r` é descartado. Mantêm-se os nomes `.txt` (abrem com duplo clique no Bloco de Notas e `repos.txt` já existia no pendrive); nomes como `.repos` e `.isos` não trazem vantagem. Se uma lista não existir, avise no relatório e pule só a parte que depende dela.
+
+- `D:\pendrive\repos\repos.txt` (vai para `E:\repos\repos.txt`): um repositório do GitHub por linha, no formato `dono/repo` (ex.: `davi-furtado/musicaliapp`). Cada um é clonado em `E:\repos\<repo>` se ainda não existir (Parte 1).
+- `D:\pendrive\ISOs\ISOs.txt` (vai para `E:\ISOs\ISOs.txt`): um **nome exato de arquivo** de `D:\pendrive\ISOs` por linha. Só as ISOs listadas são copiadas para `E:\ISOs` (Parte 2). O arquivo é criado com todas as ISOs comentadas: o usuário escolhe tirando o `#`.
+
+## Parte 1: repositórios Git no pendrive
+
+Primeiro, **clone os que faltam** segundo `repos.txt`. Ignore linha fora do formato `dono/repo` (reporte). O repo completo `E:\repos\trindade-santa` é mantido normalmente (independe do `E:\trindade-santa` da Parte 4, que é só o build). Clone pelo endereço HTTPS, sem alterar nada do que já existe:
+
+```bash
+while IFS= read -r linha || [ -n "$linha" ]; do   # o "|| [ -n ... ]" pega a última linha sem quebra final
+  linha=$(printf '%s' "${linha%%#*}" | tr -d '\r' | xargs)
+  [ -z "$linha" ] && continue
+  case "$linha" in */*) ;; *) echo "IGNORADO (formato inválido): $linha"; continue;; esac
+  nome="${linha##*/}"
+  [ -e "/e/repos/$nome/.git" ] && continue
+  echo "== clonando $linha"
+  git clone "https://github.com/$linha.git" "/e/repos/$nome" 2>&1 | tail -3
+done < /d/pendrive/repos/repos.txt
+```
+
+Depois, **descubra** os repositórios a cada execução (não há outra lista fixa). É repositório toda pasta que contenha `.git` em `E:\repos\*`, em `E:\*` (primeiro nível) ou em `E:\*\*` (segundo nível), ignorando `ISOs`, `System Volume Information` e `E:\trindade-santa` (essa é tratada na Parte 4). Atualize **sem perder trabalho** (Bash, sintaxe POSIX):
+
+```bash
+for g in /e/*/.git /e/*/*/.git; do
+  [ -e "$g" ] || continue
+  d=$(dirname "$g")
+  case "$d" in /e/ISOs*|/e/System\ Volume\ Information*|"/e/trindade-santa"*) continue;; esac
+  echo "== ${d#/e/} [$(git -C "$d" branch --show-current)]"
+  if [ -n "$(git -C "$d" status --porcelain)" ]; then
+    echo "PULADO: há alterações locais não commitadas"
+    continue
+  fi
+  git -C "$d" pull --ff-only 2>&1 | tail -3
+done
+```
+
+Por fim, garanta em cada repo de `E:\repos\` o remote `local`, apontando para o repo de mesmo nome no PC (PowerShell):
+
+```powershell
+Get-ChildItem E:\repos -Directory | Where-Object { Test-Path "$($_.FullName)\.git" } | ForEach-Object {
+  $alvo = "D:\$($_.Name)\"
+  if (-not (Test-Path "${alvo}.git")) { "sem repo em $alvo : $($_.Name)"; return }
+  $verbo = if ((git -c safe.directory=* -C $_.FullName remote) -contains 'local') { 'set-url' } else { 'add' }
+  git -c safe.directory=* -C $_.FullName remote $verbo local $alvo
+}
+```
+
+O `origin` continua como está e o `pull` continua vindo dele.
+
+- Use só `pull --ff-only`: nunca `reset --hard`, `stash`, `merge`, `rebase` nem `--force`.
+- Repositório com alterações locais, sem upstream ou sem fast-forward é **pulado e reportado**.
+- Se aparecer "dubious ownership", use `-c safe.directory=<pasta>` só naquela chamada, sem mexer na configuração global.
+- Nos repos do pendrive, não faça commit nem push. Só clone o que estiver em `repos.txt`; nunca por conta própria. Repositório que está no pendrive mas **não** está na lista continua sendo atualizado; apenas cite "fora da lista" no relatório. Nunca apague pasta por não estar na lista.
+- Se um clone falhar (rede, repo privado, inexistente), reporte e siga com os demais.
+- Se não achar nenhum repositório, diga isso no relatório.
+
+## Parte 2: arquivos de D:\pendrive para E:\
+
+Cada pasta de `D:\pendrive` vai para a pasta de mesmo nome em `E:\`, **exceto**:
+
+- `ISOs`: **não** entra nessa cópia em bloco; é tratada à parte, só pelo que está em `ISOs.txt` (seção "ISOs" abaixo).
+
+Use PowerShell. Primeiro uma simulação (`/L`), mostre o que mudaria e só então copie:
+
+```powershell
+$excluir = 'ISOs'
+Get-ChildItem D:\pendrive -Directory | Where-Object { $_.Name -notin $excluir } | ForEach-Object {
+  robocopy $_.FullName "E:\$($_.Name)" /E /XO /L /NJH /NJS /NDL /NP   # simulação
+}
+```
+
+Depois, sem `/L`, a mesma linha de fato copia. Regras:
+
+- `/E /XO`: copia arquivos novos e mais recentes, **sem apagar** nada do destino (nunca use `/MIR` nem `/PURGE`) e sem sobrescrever arquivo mais novo em `E:\`.
+- Arquivos soltos na raiz de `D:\pendrive` (se houver) são copiados do mesmo jeito para a raiz de `E:\`.
+- **Qualquer arquivo ou pasta que esteja em `E:\` e não exista em `D:\pendrive` não deve ser alterado** (nem apagado, movido, renomeado ou sobrescrito), ex.: `repos`. As únicas exceções são o `youtube-downloader.exe` (Parte 3) e a pasta `Trindade Santa` (Parte 4), regenerados de propósito.
+- Se `D:\pendrive` tiver uma pasta nova, ela é criada no pendrive; mencione isso no relatório.
+
+### ISOs (só as de ISOs.txt)
+
+Depois da cópia em bloco, trate as ISOs, também com simulação antes (nada é copiado nesta etapa).
+
+```powershell
+$lista = 'D:\pendrive\ISOs\ISOs.txt'
+$nomes = Get-Content $lista | ForEach-Object { ($_ -split '#')[0].Trim() } | Where-Object { $_ }
+New-Item -ItemType Directory -Force E:\ISOs | Out-Null
+$falta = 0
+foreach ($n in $nomes) {
+  $o = Join-Path D:\pendrive\ISOs $n; $d = Join-Path E:\ISOs $n
+  if (-not (Test-Path -LiteralPath $o)) { "NÃO ENCONTRADA em D:\pendrive\ISOs: $n"; continue }
+  $fo = Get-Item -LiteralPath $o
+  if (-not (Test-Path -LiteralPath $d) -or (Get-Item -LiteralPath $d).LastWriteTime -lt $fo.LastWriteTime -or (Get-Item -LiteralPath $d).Length -ne $fo.Length) { $falta += $fo.Length; "COPIAR: $n ({0:N1} GB)" -f ($fo.Length/1GB) }
+}
+"Total a copiar: {0:N1} GB; livre em E: {1:N1} GB" -f ($falta/1GB), ((Get-PSDrive E).Free/1GB)
+```
+
+- Se o total a copiar não couber no espaço livre de `E:`, **não copie nenhuma ISO**: mostre a conta e peça ao usuário para enxugar a lista (ou liberar espaço).
+- Cabendo, copie uma a uma com `robocopy D:\pendrive\ISOs E:\ISOs "<nome>" /XO /NJH /NJS /NP` (cópias grandes: rode em segundo plano se passarem do limite do shell) e depois copie também o `ISOs.txt` (`robocopy D:\pendrive\ISOs E:\ISOs ISOs.txt /XO`).
+- **Nunca apague, renomeie nem sobrescreva por versão mais antiga** nada em `E:\ISOs`. Uma ISO que está em `E:\ISOs` e **não** consta em `ISOs.txt` não é tocada: só liste no relatório como "fora da lista" (o usuário decide se apaga).
+- Linha da lista sem arquivo correspondente em `D:\pendrive\ISOs` é reportada, sem erro fatal.
+- Ao final, se `D:\pendrive\ventoy\ventoy.json` apontar (em `auto_install`) para uma ISO que não existe em `E:\ISOs`, avise no relatório.
+
+## Parte 3: youtube-downloader.exe
+
+O `E:\youtube-downloader.exe` é o `dist\interface.exe` do repo `D:\youtube-downloader`, gerado com PyInstaller. Use PowerShell:
+
+```powershell
+cd D:\youtube-downloader
+git pull --ff-only                      # se houver alterações locais, avise e use o código como está
+$ffmpeg = (Get-Command ffmpeg).Source   # ffmpeg do winget; sem ele, pare e avise
+uv run pyinstaller --noconsole --onefile --clean --collect-all customtkinter --add-binary "$ffmpeg;." interface.py
+```
+
+Se o build der certo:
+
+1. Copie `D:\youtube-downloader\dist\interface.exe` para `E:\youtube-downloader.exe` (sobrescreve). Se o build falhar, **não** toque no exe antigo do pendrive e mostre o erro.
+2. Limpe os artefatos em `D:\youtube-downloader`: apague `build\`, todo `__pycache__\` (fora de `.venv\`) e os arquivos `*.spec`. **Mantenha `dist\`** (e `.venv\`, `cookies.txt`, `links.txt`).
+3. Confira com `Get-Item` o tamanho e a data do `E:\youtube-downloader.exe`.
+
+O build leva alguns minutos; rode em segundo plano se passar do limite do shell.
+
+## Parte 4: site Trindade Santa (só o dist)
+
+No pendrive o site fica **somente como build**: `E:\trindade-santa` contém o conteúdo da pasta `dist` gerada pela branch `dominio-proprio` do repo `D:\trindade-santa` (domínio próprio, base `/`). Nunca copie o repositório em si para `E:\trindade-santa` (o repo completo fica em `E:\repos`, via `repos.txt`). Use a branch `dominio-proprio` da `origin` (já publicada); só o que está commitado e enviado entra no build. Não mexa na árvore de trabalho de `D:\trindade-santa` (pode ter alterações não commitadas): construa num worktree temporário.
+
+```powershell
+$repo = 'D:\trindade-santa'; $branch = 'dominio-proprio'; $tmp = Join-Path $env:TEMP 'ts-build'
+git -C $repo fetch origin $branch 2>&1           # origin via SSH; deixa o commit em FETCH_HEAD
+$ref = (git -C $repo rev-parse --verify --quiet FETCH_HEAD)   # vazio = branch inexistente no remote: PULE esta parte e avise
+if (Test-Path $tmp) { git -C $repo worktree remove --force $tmp }
+git -C $repo worktree add --detach $tmp $ref
+cd $tmp; npm ci; npm run build
+```
+
+- Se a branch não existir (não existe no remote) ou o build falhar, **não toque** em `E:\trindade-santa` e reporte.
+- Se o build der certo, espelhe: `robocopy "$tmp\dist" "E:\trindade-santa" /MIR /NJH /NJS /NDL /NP`. Esta é a **única** pasta onde `/MIR` é permitido, porque é 100% gerada.
+- Depois remova o worktree (`git -C $repo worktree remove --force $tmp`) e confira que `E:\trindade-santa\index.html` existe.
+- `E:\repos\trindade-santa` (repo completo, vindo de `repos.txt`) convive com `E:\trindade-santa` (só o build): são coisas diferentes, não avise nem apague nenhum dos dois.
+
+## Relatório final
+
+Uma tabela curta. Repositórios descobertos: caminho, branch, resultado (já atualizado / N commits / pulado + motivo / erro de rede). Arquivos: pasta, quantos arquivos copiados ou "já em dia". Inclua o resultado do exe (tamanho, data, build ok/falhou) e do site Trindade Santa (commit da branch usada, build ok/falhou/branch inexistente). Inclua o resultado dos clones de `repos.txt` (clonado / já existia / falhou) e das ISOs de `ISOs.txt` (copiada / já em dia / não encontrada em D: / sem espaço), mais as ISOs de `E:\ISOs` fora da lista e os repos fora da lista, só citados.
