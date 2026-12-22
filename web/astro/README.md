@@ -4,7 +4,7 @@ Site estático com [Astro](https://astro.build) e [Tailwind CSS](https://tailwin
 
 ## Começando
 
-Precisa do [Node.js](https://nodejs.org) 22.23 ou mais novo (o deploy usa o 24).
+Precisa do [Node.js](https://nodejs.org) 22.23 ou mais novo (o deploy usa o 26).
 
 1. Copie esta pasta para o novo projeto.
 2. Em `astro.config.mjs`, troque `USUARIO` e `REPO` pelo seu usuário e pelo nome do repositório no GitHub.
