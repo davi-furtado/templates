@@ -70,6 +70,7 @@ $script:Catalog = @(
     @{ G='Utilitarios, nuvem e jogos'; T='winget'; Id='Google.GoogleDrive';               N='Google Drive';             D=$true }
     @{ G='Utilitarios, nuvem e jogos'; T='winget'; Id='AnyDeskSoftwareGmbH.AnyDesk';      N='AnyDesk';                  D=$true }
     @{ G='Utilitarios, nuvem e jogos'; T='winget'; Id='Valve.Steam';                      N='Steam';                    D=$true }
+    @{ G='Utilitarios, nuvem e jogos'; T='task';   Id='qcyx';                             N='QCYx (controle dos fones QCY)'; D=$true }
 
     @{ G='Configuracao do sistema'; T='task'; Id='jetbrains';  N='Fonte JetBrains Mono';                                     D=$true }
     @{ G='Configuracao do sistema'; T='task'; Id='autocomplete'; N='Autocomplete do terminal (PSReadLine)';                  D=$true }
@@ -500,6 +501,7 @@ $script:DirectInstallers = @{
     'Docker.DockerDesktop'         = @{ Url = 'https://desktop.docker.com/win/main/amd64/Docker%20Desktop%20Installer.exe'; Args = 'install --quiet --accept-license'; FileName = 'DockerDesktopInstaller.exe' }
     'Google.GoogleDrive'           = @{ Url = 'https://dl.google.com/drive-file-stream/GoogleDriveSetup.exe'; Args = '--silent --desktop_shortcut' }
     'AnyDeskSoftwareGmbH.AnyDesk'  = @{ Url = 'https://download.anydesk.com/AnyDesk.exe'; Args = '--install "C:\Program Files (x86)\AnyDesk" --silent --create-shortcuts --create-desktop-icon' }
+    'qcyx'                         = @{ Repo = 'allansomensi/qcyx'; Match = 'x86_64-pc-windows-msvc\.msi$' }
 }
 
 function Install-DirectDownload {
@@ -681,6 +683,26 @@ function New-ChromeAppShortcuts {
         }
     }
     Write-Host "Atalhos criados na Area de Trabalho e no Menu Iniciar." -ForegroundColor Green
+}
+
+function Install-Qcyx {
+    # Nao esta no winget: MSI da ultima release no GitHub. O MSI nao cria atalhos.
+    if (-not (Install-DirectDownload -Id 'qcyx')) {
+        $script:Failed.Add('QCYx (download/instalacao)')
+        return
+    }
+    $exe = Join-Path $env:ProgramFiles 'qcyx\bin\qcyx.exe'
+    if (-not (Test-Path $exe)) {
+        Write-Warning "qcyx.exe nao encontrado; atalhos nao criados."
+        $script:Failed.Add('QCYx (atalhos)')
+        return
+    }
+    $shell = New-Object -ComObject WScript.Shell
+    foreach ($folder in @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs'))) {
+        $lnk = $shell.CreateShortcut((Join-Path $folder 'QCYx.lnk'))
+        $lnk.TargetPath = $exe
+        $lnk.Save()
+    }
 }
 
 function Set-GitGlobalConfig {
@@ -910,6 +932,7 @@ foreach ($type in 'winget', 'msstore') {
 
 # 2) Pos-configuracao
 Update-SessionPath
+if ($sel.Contains('task:qcyx'))         { Install-Qcyx }
 if ($sel.Contains('task:git'))          { Set-GitGlobalConfig }
 if ($script:GenerateSshKey -or $script:GhUseSsh) { Set-GitHubSsh }
 $script:SshPassphrase = $null
