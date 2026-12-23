@@ -54,6 +54,7 @@ $script:Catalog = @(
 
     @{ G='Produtividade e criacao'; T='winget';  Id='Obsidian.Obsidian';             N='Obsidian';                      D=$true }
     @{ G='Produtividade e criacao'; T='winget';  Id='Xournal++.Xournal++';           N='Xournal++';                     D=$true }
+    @{ G='Produtividade e criacao'; T='msstore'; Id='9NR60GQ66FCD';                  N='PDF4QT (Microsoft Store)';      D=$true }
     @{ G='Produtividade e criacao'; T='winget';  Id='GeoGebra.CalculatorSuite';      N='GeoGebra';                      D=$true }
     @{ G='Produtividade e criacao'; T='winget';  Id='OBSProject.OBSStudio';          N='OBS Studio';                    D=$true }
     @{ G='Produtividade e criacao'; T='winget';  Id='BlackmagicDesign.DaVinciResolve'; N='DaVinci Resolve (pode nao existir no winget)'; D=$true }
