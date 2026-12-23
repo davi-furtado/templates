@@ -14,7 +14,7 @@ Antes de recomendar, veja o que há em `D:\templates` (comece pelo `README.md`).
 Converse sobre os itens abaixo, um assunto por mensagem. Em cada um, recomende uma opção, diga o motivo e a principal alternativa. Não pergunte de novo o que o usuário já respondeu.
 
 1. **Objetivo:** o que o projeto faz, para quem, o que entra na primeira versão e o que fica de fora.
-2. **Stack:** linguagem, framework, versão do runtime e gerenciador de pacotes.
+2. **Stack:** parta das [stacks padrão](#stacks-padrão). Defina linguagem (JS ou TS), framework, estilos, versão do runtime, gerenciador de pacotes e se é monorepo. Fora da lista também pode, se o projeto pedir.
 3. **Libs:** cada dependência e para que serve. Confira na documentação atual se ainda é mantida.
 4. **Dados e integrações:** banco, autenticação, APIs externas, segredos.
 5. **Deploy:** onde roda (Vercel, Cloudflare, GitHub Pages, VPS, executável, nenhum), como publica, domínio, custo, variáveis de ambiente.
@@ -23,6 +23,47 @@ Converse sobre os itens abaixo, um assunto por mensagem. Em cada um, recomende u
 
 Termine com um resumo de todas as decisões e peça aprovação.
 
+## Stacks padrão
+
+`<dir>` é a pasta do projeto (`D:\<nome>`) ou, em monorepo, a subpasta da parte. Rode os comandos de dentro da pasta-pai de `<dir>`.
+
+| Stack | Como criar |
+|---|---|
+| Python com uv (padrão para Python) | `uv init <dir> --vcs none`, `uv add --directory <dir> <lib>`, `uv add --directory <dir> --dev pytest ruff`. Versione `uv.lock` e `.python-version`; outra versão com `--python` |
+| Python só com pip | `python -m venv <dir>\.venv`, depois `<dir>\.venv\Scripts\python -m pip install <lib> pytest ruff`. Dependências com versão fixa em `requirements.txt` (execução) e `requirements-dev.txt` (começa com `-r requirements.txt`). Sem `uv` |
+| HTML, CSS, JS estático | copie `D:\templates\web\html-estatico` |
+| Astro | copie `D:\templates\web\astro`. Sem o template: `npm create astro@latest <dir> -- --template minimal --no-git --yes` |
+| Vite com React | `npm create vite@latest <dir> -- --template react-ts --no-interactive` (JS: `react`). Aproveite `D:\templates\web\vite` (`vite.config.js`, `router.js`) no que couber |
+| Next | `npx create-next-app@latest <dir> --ts --eslint --app --src-dir --use-npm --disable-git --yes` (JS: `--js`; com Tailwind: `--tailwind`, sem: `--no-tailwind`) |
+| React Native | Expo: `npx create-expo-app@latest <dir>` (TS; JS: `--template blank`) |
+| Electron | Electron Forge: `npx create-electron-app@latest <dir> --template=vite --typescript --skip-git` (JS: sem `--typescript`) |
+
+Comando que falhar por opção desconhecida: veja o `--help` da ferramenta, não chute.
+
+Os geradores costumam trazer `AGENTS.md` próprio (Astro, Next, Expo): mantenha o conteúdo e junte o do modelo de agentes, sem sobrescrever. O Expo também cria `.git` e `.claude\`: use o `.git` dele com `git branch -M main` (em monorepo, apague esse `.git` recém-criado).
+
+### Estilos
+
+Podem ser combinados; instale só os aprovados. Siga o guia oficial de instalação para a stack.
+
+| Estilo | Onde serve | Instalação |
+|---|---|---|
+| Tailwind CSS | todas as web e Electron | Vite: `npm install tailwindcss @tailwindcss/vite`, plugin no `vite.config` e `@import "tailwindcss";` no CSS. Astro: `npx astro add tailwind`. HTML estático: `@tailwindcss/cli`. React Native: NativeWind, conferindo a versão do Tailwind que ele aceita |
+| shadcn ui | React (Vite, Next, Astro com React) | exige Tailwind e o alias `@/`: `npx shadcn@latest init` |
+| MUI | React (Vite, Next, Astro com React, Electron com React) | `npm install @mui/material @emotion/react @emotion/styled` |
+| Bootstrap | todas as web e Electron | `npm install bootstrap` (em React, também `react-bootstrap`) |
+
+MUI e shadcn não servem para HTML estático nem React Native; avise e ofereça alternativa. No Electron, adicione o React antes se o estilo exigir. Ao juntar Bootstrap e Tailwind (ou MUI e Tailwind), avise do conflito de reset e de classes e diga qual manda em quê.
+
+### Monorepo
+
+Combina stacks, por exemplo Vite com React + Python com uv, ou Astro + Python com pip:
+
+- `apps\web` e `apps\api` (mais partes, mais pastas em `apps\`), cada uma criada pela sua linha da tabela, com as próprias dependências.
+- Um só repositório, com `README.md`, `.editorconfig`, `.gitignore`, `LICENSE` e arquivos de agentes na raiz; o `.git` e os arquivos duplicados que o gerador criar nas subpastas saem.
+- No `README.md`, como rodar cada parte e as duas juntas. Em desenvolvimento, ligue o front à API pelo proxy do servidor de desenvolvimento.
+- CI e deploy por parte (`working-directory`). GitHub Pages não roda a API Python: escolha onde ela vai.
+
 ## 2. Criar os arquivos
 
 Se `D:\<nome>` já existir com conteúdo, pare e pergunte.
@@ -30,15 +71,8 @@ Se `D:\<nome>` já existir com conteúdo, pare e pergunte.
 ### Esqueleto
 
 1. **Há template em `D:\templates`** (ex.: `web/astro`, `web/html-estatico`, `web/vite`): copie os arquivos, inclusive os ocultos, sem `node_modules`, `dist` nem caches, e siga o `README.md` do template, se houver. Arquivo de workflow solto vai para `.github/workflows/`. Atualize versões antigas de dependências e actions. Não altere o `D:\templates`.
-2. **Python** (com ou sem template): sempre `uv` e `pyproject.toml`, nunca `pip` nem `requirements.txt`.
-   ```powershell
-   uv init D:\<nome> --vcs none
-   uv add --directory D:\<nome> <lib>
-   uv add --directory D:\<nome> --dev pytest ruff
-   uv run --directory D:\<nome> <nome>
-   ```
-   Versione o `uv.lock` e o `.python-version`. Para escolher outra versão do Python, use `--python`.
-3. **Demais casos:** use a ferramenta oficial da stack, quando houver.
+2. **Sem template:** use a linha da stack em [Stacks padrão](#stacks-padrão). Python é com `uv`; `pip` só se o usuário escolher.
+3. **Fora da lista:** use a ferramenta oficial da stack, quando houver.
 
 ### Arquivos obrigatórios
 
