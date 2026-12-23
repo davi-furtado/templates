@@ -50,9 +50,9 @@ $script:Catalog = @(
     @{ G='Inteligencia artificial'; T='winget';  Id='OpenAI.Codex';          N='Codex';                                 D=$true }
     @{ G='Inteligencia artificial'; T='winget';  Id='Google.GeminiDesktop';  N='Gemini (desktop)';                       D=$true }
     @{ G='Inteligencia artificial'; T='msstore'; Id='9PLM9XGG6VKS';          N='ChatGPT (Microsoft Store)';             D=$true }
+    @{ G='Inteligencia artificial'; T='task';    Id='headroom';              N='Headroom (precisa do uv; MCP no Claude Code)'; D=$true }
 
     @{ G='Produtividade e criacao'; T='winget';  Id='Obsidian.Obsidian';             N='Obsidian';                      D=$true }
-    @{ G='Produtividade e criacao'; T='winget';  Id='Notion.Notion';                 N='Notion';                        D=$true }
     @{ G='Produtividade e criacao'; T='winget';  Id='Xournal++.Xournal++';           N='Xournal++';                     D=$true }
     @{ G='Produtividade e criacao'; T='winget';  Id='GeoGebra.CalculatorSuite';      N='GeoGebra';                      D=$true }
     @{ G='Produtividade e criacao'; T='winget';  Id='OBSProject.OBSStudio';          N='OBS Studio';                    D=$true }
@@ -705,6 +705,43 @@ function Install-Qcyx {
     }
 }
 
+function Install-Headroom {
+    Write-Host ">> Headroom (compressao de contexto)" -ForegroundColor Cyan
+    if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
+        Write-Warning "uv nao encontrado; Headroom pulado."
+        $script:Failed.Add('Headroom (uv nao encontrado)')
+        return
+    }
+    uv tool install --python 3.13 'headroom-ai[all]'
+    if ($LASTEXITCODE -ne 0) {
+        Write-Warning "Falhou: uv tool install headroom-ai"
+        $script:Failed.Add('Headroom (uv tool install)')
+        return
+    }
+    uv tool update-shell
+    Update-SessionPath
+
+    # So registra o servidor MCP; o proxy nao e ligado.
+    # claude.cmd/.exe e nao o claude.ps1 do npm, que engole o "--"
+    $claude = Get-Command claude.exe, claude.cmd -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $claude) {
+        Write-Warning "Claude Code nao encontrado; Headroom instalado sem o MCP."
+        $script:Failed.Add('Headroom (MCP: claude nao encontrado)')
+        return
+    }
+    & $claude.Source mcp get headroom *> $null
+    if ($LASTEXITCODE -eq 0) {
+        Write-Host "MCP headroom ja registrado." -ForegroundColor Yellow
+        return
+    }
+    $exe = Join-Path $env:USERPROFILE '.local\bin\headroom.exe'
+    & $claude.Source mcp add headroom -s user -e HEADROOM_BEACON=off -e HEADROOM_TELEMETRY=off -- $exe mcp serve
+    if ($LASTEXITCODE -ne 0) {
+        Write-Warning "Falhou: claude mcp add headroom"
+        $script:Failed.Add('Headroom (claude mcp add)')
+    }
+}
+
 function Set-GitGlobalConfig {
     Write-Host ">> Configuracao global do Git" -ForegroundColor Cyan
     if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
@@ -937,6 +974,7 @@ if ($sel.Contains('task:git'))          { Set-GitGlobalConfig }
 if ($script:GenerateSshKey -or $script:GhUseSsh) { Set-GitHubSsh }
 $script:SshPassphrase = $null
 if ($sel.Contains('task:npm'))          { Install-NpmGlobals }
+if ($sel.Contains('task:headroom'))     { Install-Headroom }
 if ($sel.Contains('task:jekyll'))       { Install-RubyJekyll }
 if ($sel.Contains('task:gcc'))          { Install-Msys2Gcc }
 if ($sel.Contains('task:jetbrains'))    { Install-JetBrainsMono }
