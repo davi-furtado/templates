@@ -11,15 +11,26 @@ Discuta primeiro, crie depois. Nenhuma pasta, arquivo, instalação ou repositó
 
 Antes de recomendar, veja o que há em `D:\templates` (comece pelo `README.md`). Se houver template para a tecnologia, ele é a sua recomendação e o ponto de partida.
 
-Converse sobre os itens abaixo, um assunto por mensagem. Em cada um, recomende uma opção, diga o motivo e a principal alternativa. Não pergunte de novo o que o usuário já respondeu.
+### Como perguntar
 
-1. **Objetivo:** o que o projeto faz, para quem, o que entra na primeira versão e o que fica de fora.
-2. **Stack:** parta das [stacks padrão](#stacks-padrão). Defina linguagem (JS ou TS), framework, estilos, versão do runtime, gerenciador de pacotes e se é monorepo. Fora da lista também pode, se o projeto pedir.
-3. **Libs:** cada dependência e para que serve. Confira na documentação atual se ainda é mantida.
-4. **Dados e integrações:** banco, autenticação, APIs externas, segredos.
-5. **Deploy:** onde roda (Vercel, Cloudflare, GitHub Pages, VPS, executável, nenhum), como publica, domínio, custo, variáveis de ambiente.
-6. **Qualidade:** testes, lint, formatação, CI.
-7. **Repositório:** nome, descrição, público ou privado, pasta (padrão `D:\<nome>`), licença (padrão MIT).
+- **Uma pergunta por vez**, sempre com respostas sugeridas. Use a ferramenta `AskUserQuestion`, se houver: de 2 a 4 opções, a recomendada primeiro, marcada como "(Recomendada)", com o motivo na descrição. O usuário sempre pode responder outra coisa. Havendo mais de 4 possibilidades, cite as demais no texto da pergunta.
+- Sem a ferramenta, liste as opções numeradas na mensagem e espere a resposta.
+- As sugestões saem das respostas anteriores: depois de saber o que será feito, não ofereça opção que não serve ao projeto.
+- Não pergunte de novo o que o usuário já respondeu; pule o que não se aplica.
+
+### Fluxo
+
+1. **O que você vai desenvolver?** Sugira tipos: site ou landing page; aplicação web; API, bot ou CLI; app de celular ou desktop. Depois, pergunte o que ele faz, para quem, e o que entra na primeira versão, sugerindo um escopo com base no que foi dito.
+2. **Estrutura:** repositório único (uma parte só), monorepo (front e back juntos) ou 2 repositórios (front e back separados, com deploys ou históricos independentes).
+3. **Stack**, a partir das [stacks padrão](#stacks-padrão):
+   - repositório único: a stack e a linguagem (JS ou TS);
+   - monorepo ou 2 repositórios: primeiro o **front** (stack e linguagem), depois o **back** (linguagem, framework e, em Python, `uv` ou `pip`). Se o back não for Python, sugira a opção que combina com o front.
+4. **Estilos**, se houver interface: veja [Estilos](#estilos).
+5. **Libs:** cada dependência e para que serve, por parte. Confira na documentação atual se ainda é mantida.
+6. **Dados e integrações:** banco, autenticação, APIs externas, segredos.
+7. **Deploy:** onde roda cada parte (Vercel, Cloudflare, GitHub Pages, VPS, executável, nenhum), como publica, domínio, custo, variáveis de ambiente.
+8. **Qualidade:** testes, lint, formatação, CI.
+9. **Repositório:** nome (em 2 repositórios, `<nome>-web` e `<nome>-api`), descrição, público ou privado, pasta (padrão `D:\<nome>`), licença (padrão MIT).
 
 Termine com um resumo de todas as decisões e peça aprovação.
 
@@ -54,6 +65,10 @@ Podem ser combinados; instale só os aprovados. Siga o guia oficial de instalaç
 | Bootstrap | todas as web e Electron | `npm install bootstrap` (em React, também `react-bootstrap`) |
 
 MUI e shadcn não servem para HTML estático nem React Native; avise e ofereça alternativa. No Electron, adicione o React antes se o estilo exigir. Ao juntar Bootstrap e Tailwind (ou MUI e Tailwind), avise do conflito de reset e de classes e diga qual manda em quê.
+
+### 2 repositórios
+
+`D:\<nome>-web` e `D:\<nome>-api`, cada um um projeto completo: repita as etapas 2 a 4 em cada um. No `README.md` e no `AGENTS.md` de cada um, ligue ao outro e diga como rodar os dois juntos (URL da API em variável de ambiente, com `.env.example`, e CORS no back).
 
 ### Monorepo
 
