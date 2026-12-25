@@ -4,6 +4,7 @@ alexcvzz.vscode-sqlite
 anthropic.claude-code
 astro-build.astro-vscode
 aykutsarac.jsoncrack-vscode
+bmewburn.vscode-intelephense-client
 bowlerr.sqlite-intelliview-vscode
 brandonfowler.exe-runner
 catppuccin.catppuccin-vsc

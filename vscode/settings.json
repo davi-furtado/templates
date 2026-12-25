@@ -97,9 +97,11 @@
   // 5. FERRAMENTAS DE IA (COPILOT E CHAT)
   // ==========================================
   "github.copilot.enable": {
-    "*": true,
-    "*.md": true,
-    "markdown": true
+    "*": false,
+    "plaintext": false,
+    "markdown": true,
+    "scminput": false,
+    "*.md": true
   },
   "github.copilot.nextEditSuggestions.enabled": true,
   "chat.editor.fontFamily": "'JetBrains Mono', Consolas, 'Courier New', monospace",
@@ -134,6 +136,9 @@
   "prettier.arrowParens": "always",
   "prettier.semi": false,
   // "emmet.triggerExpansionOnTab": true,
+  "emmet.includeLanguages": {
+    "php": "html"
+  },
   "liveServer.settings.donotShowInfoMsg": true,
   "liveServer.settings.host": "0.0.0.0",
   "liveServer.settings.useLocalIp": true,
@@ -172,6 +177,14 @@
   "[cpp]": {
     "editor.tabSize": 4,
     "editor.defaultFormatter": "ms-vscode.cpptools"
+  },
+
+  // ---------- PHP (XAMPP + Intelephense) ----------
+  "php.validate.executablePath": "C:\\xampp\\php\\php.exe",
+  "php.suggest.basic": false,
+  "[php]": {
+    "editor.tabSize": 4,
+    "editor.defaultFormatter": "bmewburn.vscode-intelephense-client"
   },
 
   // ---------- SQL ----------
