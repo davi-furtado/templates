@@ -15,7 +15,6 @@ cweijan.vscode-office
 davidanson.vscode-markdownlint
 dbaeumer.vscode-eslint
 dracula-theme.theme-dracula
-dsznajder.es7-react-js-snippets
 editorconfig.editorconfig
 enkia.tokyo-night
 esbenp.prettier-vscode
@@ -38,6 +37,7 @@ kisstkondoros.vscode-gutter-preview
 leveluptutorials.theme-levelup
 mechatroner.rainbow-csv
 mhutchie.git-graph
+midudev.better-svg
 miguelsolorio.min-theme
 miguelsolorio.symbols
 mileskies.docusaurus-mdx-previewer
@@ -72,6 +72,7 @@ plibither8.remove-comments
 pmndrs.pmndrs
 printfn.jpeg-xl
 pyxel.min-darkest
+r5n.es-js-snippets
 rangav.vscode-thunder-client
 raunofreiberg.vesper
 redhat.vscode-yaml

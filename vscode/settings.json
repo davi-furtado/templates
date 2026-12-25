@@ -18,6 +18,8 @@
 
   // Abrir certos arquivos com o editor/visualizador preferido
   "workbench.editorAssociations": {
+    "*.copilotmd": "vscode.markdown.preview.editor",
+    "*.svg": "imagePreview.previewEditor",
     "*.md": "vscode.markdown.editor"
   },
 
