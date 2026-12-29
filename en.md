@@ -21,7 +21,7 @@ Keeps in one place what I would otherwise repeat for every new project or freshl
 ## Features
 
 - Website templates with Astro, Vite and plain HTML, ready for GitHub Pages.
-- Docker for websites, Python, and PHP with MySQL.
+- Docker for websites and Python projects.
 - `.gitignore`, `.editorconfig` and CI for Python projects.
 - README template in Portuguese and English.
 - Instructions for coding agents and global Claude Code skills.
@@ -44,7 +44,6 @@ git clone https://github.com/davi-furtado/templates.git
 - **Astro website:** copy `web/astro/` to the new project and follow the `README.md` in that folder.
 - **Plain HTML website:** copy `web/html-estatico/`, list the libraries in `copy-assets.js` and move `deploy-pages.yml` to `.github/workflows/`. The `Dockerfile` expects the `css/` and `js/` folders.
 - **Python project:** copy `python/` to a project created with `uv init` and move `ci.yml` to `.github/workflows/`. The `Dockerfile` runs `main.py`; for an API, change the `CMD`.
-- **PHP website with MySQL:** copy `php/`, replace `projeto` with the database name and put the tables in `banco/banco.sql`. The passwords in `compose.yaml` are only for testing on your computer.
 - **Xournal++:** in `apps/xournalpp/settings.xml`, replace `SEU_USUARIO` with your Windows user name.
 - **New Windows:** run `pendrive/windows-installation/install.ps1` as administrator (see the header of the file).
 - **New README:** copy `readme/README.md` and `readme/en.md` to the project and follow the `LEIAME.md` in that folder.
@@ -65,7 +64,6 @@ skills/       global Claude Code skills
 readme/       README template, in Portuguese and English
 vscode/       VS Code settings, extensions and markdownlint rules
 python/       Docker, .gitignore, .editorconfig and CI for uv projects
-php/          Docker with Apache and MySQL, and the PDO connection
 web/          website templates: astro, html-estatico and vite
 pendrive/     what goes on the USB drive: Windows installation and Ventoy
 apps/         app settings: Xournal++

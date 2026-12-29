@@ -21,7 +21,7 @@ Guarda num lugar só o que eu repetiria a cada projeto novo ou computador format
 ## Funcionalidades
 
 - Modelos de site com Astro, Vite e HTML puro, prontos para o GitHub Pages.
-- Docker para sites, Python e PHP com MySQL.
+- Docker para sites e projetos Python.
 - `.gitignore`, `.editorconfig` e CI para projetos Python.
 - Modelo de README em português e inglês.
 - Instruções para agentes de código e skills globais do Claude Code.
@@ -44,7 +44,6 @@ git clone https://github.com/davi-furtado/templates.git
 - **Site com Astro:** copie `web/astro/` para o novo projeto e siga o `README.md` dessa pasta.
 - **Site em HTML puro:** copie `web/html-estatico/`, ponha as bibliotecas em `copy-assets.js` e leve o `deploy-pages.yml` para `.github/workflows/`. O `Dockerfile` espera as pastas `css/` e `js/`.
 - **Projeto Python:** copie `python/` para um projeto criado com `uv init` e leve o `ci.yml` para `.github/workflows/`. O `Dockerfile` roda o `main.py`; para uma API, troque o `CMD`.
-- **Site em PHP com MySQL:** copie `php/`, troque `projeto` pelo nome do banco e ponha as tabelas em `banco/banco.sql`. As senhas do `compose.yaml` são só para testar no computador.
 - **Xournal++:** em `apps/xournalpp/settings.xml`, troque `SEU_USUARIO` pelo seu usuário do Windows.
 - **Windows novo:** rode `pendrive/windows-installation/install.ps1` como administrador (veja o cabeçalho do arquivo).
 - **README novo:** copie `readme/README.md` e `readme/en.md` para o projeto e siga o `LEIAME.md` dessa pasta.
@@ -73,7 +72,6 @@ vscode/                       configuração do VS Code
   extensions.txt              extensões instaladas, uma por linha (code --install-extension)
   .markdownlint.json          regras do markdownlint
 python/                       Docker, .gitignore, .editorconfig e CI de projetos com uv
-php/                          Docker com Apache e MySQL, e a conexão PDO
 web/                          modelos de sites
   astro/                      Astro + Tailwind v4, ESLint, Docker e deploy no GitHub Pages
   html-estatico/              HTML/CSS/JS puro, com Docker e deploy no GitHub Pages
