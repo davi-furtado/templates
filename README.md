@@ -58,7 +58,7 @@ O `--copy-assets` copia o Bootstrap do npm para o site e o carrega com `<link>` 
 
 O CI já vem ligado no Astro, no Vite e no HTML com `--copy-assets`. Ele roda lint, formatação, testes e build no GitHub Actions; desligue com `--no-ci`.
 
-Todo projeto já vem com `.editorconfig`, `.gitignore`, READMEs em português e inglês, arquivos para agentes, licença MIT e Git iniciado. Para criar sem perguntas:
+Todo projeto já vem com `.editorconfig`, `.gitattributes` (fim de linha LF), `.gitignore`, READMEs em português e inglês, arquivos para agentes, licença MIT e Git iniciado. Para criar sem perguntas:
 
 ```bash
 npx github:davi-furtado/templates meu-site --stack astro --react --docker --descricao "O que o site faz"

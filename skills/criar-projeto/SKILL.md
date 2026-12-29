@@ -108,6 +108,8 @@ Com o script, eles já existem: complete a seção "Funcionalidades" dos READMEs
 
 **README.md e en.md:** copie `D:\templates\readme\` e siga o `LEIAME.md` dessa pasta (seções, badges e versão em inglês). Só comandos que você executou e funcionaram; os não testados, marque como não testados.
 
+**.gitattributes:** uma linha, `* text=auto eol=lf`, para o git baixar tudo em LF em qualquer computador.
+
 **.editorconfig:**
 
 ```ini
@@ -119,7 +121,7 @@ indent_style = space
 indent_size = 2
 insert_final_newline = true
 trim_trailing_whitespace = true
-end_of_line = crlf
+end_of_line = lf
 
 [*.{py,sql,c,h,cpp,cc,hpp,rs,rb,java,kt,cs,php,swift}]
 indent_size = 4
