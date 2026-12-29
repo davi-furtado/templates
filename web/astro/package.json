@@ -9,8 +9,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "lint": "eslint .",
-    "format": "prettier --write \"**/*.{js,mjs,cjs,astro,json,css}\"",
-    "format:check": "prettier --check \"**/*.{js,mjs,cjs,astro,json,css}\""
+    "format": "prettier --write \"**/*.{js,jsx,mjs,cjs,astro,json,css}\"",
+    "format:check": "prettier --check \"**/*.{js,jsx,mjs,cjs,astro,json,css}\""
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",

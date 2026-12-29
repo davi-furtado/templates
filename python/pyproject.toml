@@ -1,0 +1,17 @@
+[project]
+name = "nome-do-projeto"
+version = "0.1.0"
+description = "Descrição do projeto"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=9",
+    "ruff>=0.14",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

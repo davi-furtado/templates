@@ -1,19 +1,17 @@
-import { cp, mkdir } from 'node:fs/promises'
+// Copia para src/ (ignorada pelo Git) os arquivos usados das dependências npm.
+import { cp, rm } from 'node:fs/promises'
 
-await mkdir('src/css/fonts', { recursive: true })
-await mkdir('src/js', { recursive: true })
-await cp(
-  'node_modules/bootstrap/dist/css/bootstrap.min.css',
-  'src/css/bootstrap.min.css',
-)
-await cp(
-  'node_modules/bootstrap-icons/font/bootstrap-icons.min.css',
-  'src/css/bootstrap-icons.min.css',
-)
-await cp('node_modules/bootstrap-icons/font/fonts', 'src/css/fonts', {
-  recursive: true,
-})
-await cp(
-  'node_modules/html2pdf.js/dist/html2pdf.bundle.min.js',
-  'src/js/html2pdf.bundle.min.js',
-)
+const files = [
+  ['bootstrap/dist/css/bootstrap.min.css', 'css/bootstrap.min.css'],
+  ['bootstrap/dist/js/bootstrap.bundle.min.js', 'js/bootstrap.bundle.min.js'],
+  [
+    'bootstrap-icons/font/bootstrap-icons.min.css',
+    'css/bootstrap-icons.min.css'
+  ],
+  ['bootstrap-icons/font/fonts', 'css/fonts']
+]
+
+await rm('src', { recursive: true, force: true })
+for (const [source, target] of files) {
+  await cp(`node_modules/${source}`, `src/${target}`, { recursive: true })
+}

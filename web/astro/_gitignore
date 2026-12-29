@@ -8,3 +8,8 @@ Thumbs.db
 # Gerados pelo Astro
 dist/
 .astro/
+
+# Segredos
+.env
+.env.*
+!.env.example

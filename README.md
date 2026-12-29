@@ -20,6 +20,7 @@ Guarda num lugar só o que eu repetiria a cada projeto novo ou computador format
 
 ## Funcionalidades
 
+- Um comando que pergunta a stack e monta o projeto.
 - Modelos de site com Astro, Vite e HTML puro, prontos para o GitHub Pages.
 - Docker para sites e projetos Python.
 - `.gitignore`, `.editorconfig` e CI para projetos Python.
@@ -30,7 +31,7 @@ Guarda num lugar só o que eu repetiria a cada projeto novo ou computador format
 
 ## Instalação
 
-Não há nada para instalar: clone o repositório e copie o que precisar.
+Para criar projetos, basta ter o [Node.js](https://nodejs.org) 22.12 ou mais novo e o Git. Para o resto, clone o repositório e copie o que precisar.
 
 ```bash
 git clone https://github.com/davi-furtado/templates.git
@@ -38,12 +39,34 @@ git clone https://github.com/davi-furtado/templates.git
 
 ## Como usar
 
+### Criar um projeto
+
+```bash
+npx github:davi-furtado/templates
+```
+
+O script pergunta o nome, a stack e o que incluir. Ele nunca escreve em uma pasta que já tem arquivos.
+
+| Stack | Para quê | Extras |
+| --- | --- | --- |
+| `astro` | sites, landing pages e wikis | `--react`, `--docker`, `--pages` |
+| `vite` | aplicativos em React, quase todos interativos | `--ts`, `--docker`, `--pages` |
+| `html` | páginas simples, com Bootstrap | `--docker`, `--pages` |
+| `python` | scripts, bots e APIs, com [uv](https://docs.astral.sh/uv/) | `--docker`, `--ci` |
+
+Todo projeto já vem com `.editorconfig`, `.gitignore`, READMEs em português e inglês, arquivos para agentes, licença MIT e Git iniciado. Para criar sem perguntas:
+
+```bash
+npx github:davi-furtado/templates meu-site --stack astro --react --docker --descricao "O que o site faz"
+```
+
+Veja todas as opções com `npx github:davi-furtado/templates --help`.
+
+### Outros arquivos
+
 - **Agentes:** copie o conteúdo de `agentes/` para a raiz do projeto, ponha `.claude/` no `.gitignore` e rode `ligar-claude.ps1`.
 - **Skills:** copie o conteúdo de `skills/` para `%USERPROFILE%\.claude\skills\`.
 - **VS Code:** copie `vscode/settings.json` para `%APPDATA%\Code\User\settings.json` e instale as extensões com `Get-Content vscode\extensions.txt | ForEach-Object { code --install-extension $_ }`.
-- **Site com Astro:** copie `web/astro/` para o novo projeto e siga o `README.md` dessa pasta.
-- **Site em HTML puro:** copie `web/html-estatico/`, ponha as bibliotecas em `copy-assets.js` e leve o `deploy-pages.yml` para `.github/workflows/`. O `Dockerfile` espera as pastas `css/` e `js/`.
-- **Projeto Python:** copie `python/` para um projeto criado com `uv init` e leve o `ci.yml` para `.github/workflows/`. O `Dockerfile` roda o `main.py`; para uma API, troque o `CMD`.
 - **Xournal++:** em `apps/xournalpp/settings.xml`, troque `SEU_USUARIO` pelo seu usuário do Windows.
 - **Windows novo:** rode `pendrive/windows-installation/install.ps1` como administrador (veja o cabeçalho do arquivo).
 - **README novo:** copie `readme/README.md` e `readme/en.md` para o projeto e siga o `LEIAME.md` dessa pasta.
@@ -72,9 +95,13 @@ vscode/                       configuração do VS Code
   extensions.txt              extensões instaladas, uma por linha (code --install-extension)
   .markdownlint.json          regras do markdownlint
 python/                       Docker, .gitignore, .editorconfig e CI de projetos com uv
+cli/                          script que cria os projetos
+  stacks.js                   stacks e extras oferecidos
 web/                          modelos de sites
+  astro-react/                o que entra a mais com --react
   astro/                      Astro + Tailwind v4, ESLint, Docker e deploy no GitHub Pages
   html-estatico/              HTML/CSS/JS puro, com Docker e deploy no GitHub Pages
+  vite-react/                 configuração aplicada sobre o gerador oficial do Vite
   vite/                       configuração do Vite e roteador para o servidor de desenvolvimento
 pendrive/                     o que fica no pendrive (espelha D:\pendrive)
   windows-installation/       install.ps1 (pós-instalação), autounattend.xml, Windhawk
@@ -82,6 +109,13 @@ pendrive/                     o que fica no pendrive (espelha D:\pendrive)
 apps/                         configuração de programas
   xournalpp/                  paletas, barra de ferramentas e configurações
 .editorconfig                 padrão de formatação deste repositório
+```
+
+Nos modelos, o `.gitignore` se chama `_gitignore`, porque o npm não empacota arquivos com o nome original; o script renomeia. Ao mudar um modelo ou o script, rode os testes, que criam um projeto de cada stack:
+
+```bash
+npm install
+npm test
 ```
 
 ## Histórico de versões

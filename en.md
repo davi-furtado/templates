@@ -20,6 +20,7 @@ Keeps in one place what I would otherwise repeat for every new project or freshl
 
 ## Features
 
+- A command that asks for the stack and builds the project.
 - Website templates with Astro, Vite and plain HTML, ready for GitHub Pages.
 - Docker for websites and Python projects.
 - `.gitignore`, `.editorconfig` and CI for Python projects.
@@ -30,7 +31,7 @@ Keeps in one place what I would otherwise repeat for every new project or freshl
 
 ## Installation
 
-There is nothing to install: clone the repository and copy what you need.
+To create projects you only need [Node.js](https://nodejs.org) 22.12 or later and Git. For the rest, clone the repository and copy what you need.
 
 ```bash
 git clone https://github.com/davi-furtado/templates.git
@@ -38,12 +39,34 @@ git clone https://github.com/davi-furtado/templates.git
 
 ## Usage
 
+### Creating a project
+
+```bash
+npx github:davi-furtado/templates
+```
+
+The script asks for the name, the stack and what to include (the questions are in Portuguese). It never writes to a folder that already has files.
+
+| Stack | For | Extras |
+| --- | --- | --- |
+| `astro` | websites, landing pages and wikis | `--react`, `--docker`, `--pages` |
+| `vite` | React apps that are mostly interactive | `--ts`, `--docker`, `--pages` |
+| `html` | simple pages, with Bootstrap | `--docker`, `--pages` |
+| `python` | scripts, bots and APIs, with [uv](https://docs.astral.sh/uv/) | `--docker`, `--ci` |
+
+Every project comes with `.editorconfig`, `.gitignore`, READMEs in Portuguese and English, files for agents, the MIT license and Git started. To create one without questions:
+
+```bash
+npx github:davi-furtado/templates my-site --stack astro --react --docker --descricao "O que o site faz" --descricao-en "What the site does"
+```
+
+See every option with `npx github:davi-furtado/templates --help`.
+
+### Other files
+
 - **Agents:** copy the contents of `agentes/` to the project root, add `.claude/` to `.gitignore` and run `ligar-claude.ps1`.
 - **Skills:** copy the contents of `skills/` to `%USERPROFILE%\.claude\skills\`.
 - **VS Code:** copy `vscode/settings.json` to `%APPDATA%\Code\User\settings.json` and install the extensions with `Get-Content vscode\extensions.txt | ForEach-Object { code --install-extension $_ }`.
-- **Astro website:** copy `web/astro/` to the new project and follow the `README.md` in that folder.
-- **Plain HTML website:** copy `web/html-estatico/`, list the libraries in `copy-assets.js` and move `deploy-pages.yml` to `.github/workflows/`. The `Dockerfile` expects the `css/` and `js/` folders.
-- **Python project:** copy `python/` to a project created with `uv init` and move `ci.yml` to `.github/workflows/`. The `Dockerfile` runs `main.py`; for an API, change the `CMD`.
 - **Xournal++:** in `apps/xournalpp/settings.xml`, replace `SEU_USUARIO` with your Windows user name.
 - **New Windows:** run `pendrive/windows-installation/install.ps1` as administrator (see the header of the file).
 - **New README:** copy `readme/README.md` and `readme/en.md` to the project and follow the `LEIAME.md` in that folder.
@@ -64,9 +87,17 @@ skills/       global Claude Code skills
 readme/       README template, in Portuguese and English
 vscode/       VS Code settings, extensions and markdownlint rules
 python/       Docker, .gitignore, .editorconfig and CI for uv projects
-web/          website templates: astro, html-estatico and vite
+cli/          script that creates the projects
+web/          website templates: astro, astro-react, html-estatico, vite and vite-react
 pendrive/     what goes on the USB drive: Windows installation and Ventoy
 apps/         app settings: Xournal++
+```
+
+In the templates, `.gitignore` is called `_gitignore`, because npm does not pack files with the original name; the script renames it. After changing a template or the script, run the tests, which create one project of each stack:
+
+```bash
+npm install
+npm test
 ```
 
 ## Release history
