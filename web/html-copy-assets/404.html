@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // O GitHub Pages mostra esta página em qualquer endereço, então os
+      // caminhos partem da raiz do site: /REPO/ no Pages e / nos outros lugares.
+      const base = document.createElement('base')
+      base.href = location.hostname.endsWith('.github.io') ? '/REPO/' : '/'
+      document.head.append(base)
+    </script>
+    <meta name="robots" content="noindex" />
+    <title>Página não encontrada | {{NOME}}</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="src/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="src/css/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="css/style.css" />
+    <script src="js/tema.js"></script>
+    <script src="src/js/bootstrap.bundle.min.js" defer></script>
+  </head>
+  <body>
+    <header class="container d-flex justify-content-between py-3">
+      <a class="navbar-brand fw-bold" href="./">{{NOME}}</a>
+      <button
+        class="btn btn-outline-secondary bi"
+        id="tema"
+        type="button"
+        aria-label="Mudar o tema"
+      ></button>
+    </header>
+    <main class="container py-5">
+      <p class="text-body-secondary mb-1">Erro 404</p>
+      <h1>Página não encontrada</h1>
+      <p>O endereço acessado não existe ou foi movido.</p>
+      <a class="btn btn-primary" href="./">Voltar para o início</a>
+    </main>
+  </body>
+</html>

@@ -24,32 +24,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: 26
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Prepare static assets
-        run: npm run prepare-assets
-
       - name: Prepare Pages artifact
         run: |
           rsync -a \
             --exclude='.git' \
             --exclude='.github' \
-            --exclude='node_modules' \
             --exclude='_site' \
             ./ _site/
-          rm -rf _site/src
-          cp -R src _site/
-          find _site/src -type f -print
-
-      - name: Remove dependencies from artifact
-        run: rm -rf node_modules
 
       - name: Configure Pages
         uses: actions/configure-pages@v6

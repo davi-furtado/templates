@@ -42,7 +42,7 @@ Termine com um resumo de todas as decisões e peça aprovação.
 |---|---|
 | Python com uv (padrão para Python) | script com `--stack python`, depois `uv add --directory <dir> <lib>`. Outra versão: `uv python pin <versão>` e o `requires-python` do `pyproject.toml` |
 | Python só com pip | `python -m venv <dir>\.venv`, depois `<dir>\.venv\Scripts\python -m pip install <lib> pytest ruff`. Dependências com versão fixa em `requirements.txt` (execução) e `requirements-dev.txt` (começa com `-r requirements.txt`). Sem `uv` |
-| HTML, CSS, JS estático | script com `--stack html` |
+| HTML, CSS, JS estático | script com `--stack html` (sem npm; Bootstrap com `--copy-assets`) |
 | Astro | script com `--stack astro` (mais `--react` se houver componentes interativos) |
 | Vite com React | script com `--stack vite` (TypeScript: `--ts`). Prefira Astro para sites; use Vite quando quase tudo for interativo |
 | Next | `npx create-next-app@latest <dir> --ts --eslint --app --src-dir --use-npm --disable-git --yes` (JS: `--js`; com Tailwind: `--tailwind`, sem: `--no-tailwind`) |
@@ -55,8 +55,8 @@ Termine com um resumo de todas as decisões e peça aprovação.
 npx --yes github:davi-furtado/templates <dir> --stack <astro|vite|html|python> --descricao "<frase>" --descricao-en "<frase em inglês>"
 ```
 
-- Extras desligados por padrão: `--docker`, `--pages` (sites), `--react` (Astro), `--ts` (Vite), `--ci` (Python).
-- Ligado por padrão nos sites: CI com lint, formatação, testes e build. Desligue com `--no-ci`.
+- Extras desligados por padrão: `--copy-assets` (sites; copia o Bootstrap do npm e, no Astro, tira o Tailwind), `--docker`, `--pages` (sites), `--react` (Astro), `--ts` (Vite), `--ci` (Python).
+- Ligado por padrão no Astro, no Vite e no HTML com `--copy-assets`: CI com lint, formatação, testes e build. Desligue com `--no-ci`.
 - Ligados por padrão: READMEs, arquivos para agentes, licença MIT, `git init` e instalação. Desligue com `--no-readme`, `--no-agentes`, `--no-licenca`, `--no-git` e `--no-instalar`.
 - `--help` mostra todas as opções. Ele nunca escreve em pasta que já tem arquivos.
 
@@ -73,7 +73,7 @@ Podem ser combinados; instale só os aprovados. Siga o guia oficial de instalaç
 | Tailwind CSS | todas as web e Electron | Vite: `npm install tailwindcss @tailwindcss/vite`, plugin no `vite.config` e `@import "tailwindcss";` no CSS. Astro: `npx astro add tailwind`. HTML estático: `@tailwindcss/cli`. React Native: NativeWind, conferindo a versão do Tailwind que ele aceita |
 | shadcn ui | React (Vite, Next, Astro com React) | exige Tailwind e o alias `@/`: `npx shadcn@latest init` |
 | MUI | React (Vite, Next, Astro com React, Electron com React) | `npm install @mui/material @emotion/react @emotion/styled` |
-| Bootstrap | todas as web e Electron | `npm install bootstrap` (em React, também `react-bootstrap`) |
+| Bootstrap | todas as web e Electron | Astro, Vite e HTML: `--copy-assets` no script. Nas outras: `npm install bootstrap` (em React, também `react-bootstrap`) |
 
 MUI e shadcn não servem para HTML estático nem React Native; avise e ofereça alternativa. No Electron, adicione o React antes se o estilo exigir. Ao juntar Bootstrap e Tailwind (ou MUI e Tailwind), avise do conflito de reset e de classes e diga qual manda em quê.
 

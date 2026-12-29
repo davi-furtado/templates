@@ -6,25 +6,17 @@
     <meta name="description" content="{{DESCRICAO}}" />
     <title>{{NOME}}</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="src/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="src/css/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="css/style.css" />
     <script src="js/tema.js"></script>
-    <script src="src/js/bootstrap.bundle.min.js" defer></script>
   </head>
   <body>
-    <header class="container d-flex justify-content-between py-3">
-      <a class="navbar-brand fw-bold" href="./">{{NOME}}</a>
-      <button
-        class="btn btn-outline-secondary bi"
-        id="tema"
-        type="button"
-        aria-label="Mudar o tema"
-      ></button>
+    <header>
+      <a href="./">{{NOME}}</a>
+      <button id="tema" type="button" aria-label="Mudar o tema"></button>
     </header>
-    <main class="container py-5">
+    <main>
       <h1>{{NOME}}</h1>
-      <p class="lead">{{DESCRICAO}}</p>
+      <p>{{DESCRICAO}}</p>
     </main>
   </body>
 </html>

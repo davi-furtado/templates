@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro'
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/')
+---
+
+<Base
+  titulo="Nome do projeto"
+  descricao="Descrição curta do projeto, usada pelo Google e pelas redes sociais."
+>
+  <main id="conteudo" class="container py-5">
+    <h1 class="fw-bold">
+      Nome do projeto
+    </h1>
+    <p class="lead">
+      Comece editando{' '}
+      <code>
+        src/pages/index.astro
+      </code>
+      . Cada arquivo de{' '}
+      <code>src/pages/</code> vira
+      uma página do site.
+    </p>
+    <p class="mt-4">
+      <a
+        class="btn btn-primary"
+        href={`${base}404`}
+      >
+        Ver a página 404
+      </a>
+    </p>
+  </main>
+</Base>

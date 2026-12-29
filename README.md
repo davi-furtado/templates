@@ -49,12 +49,14 @@ O script pergunta o nome, a stack e o que incluir. Ele nunca escreve em uma past
 
 | Stack | Para quê | Extras |
 | --- | --- | --- |
-| `astro` | sites, landing pages e wikis | `--react`, `--docker`, `--pages` |
-| `vite` | aplicativos em React, quase todos interativos | `--ts`, `--docker`, `--pages` |
-| `html` | páginas simples, com Bootstrap | `--docker`, `--pages` |
+| `astro` | sites, landing pages e wikis | `--react`, `--copy-assets`, `--docker`, `--pages` |
+| `vite` | aplicativos em React, quase todos interativos | `--ts`, `--copy-assets`, `--docker`, `--pages` |
+| `html` | páginas simples, sem npm | `--copy-assets`, `--docker`, `--pages` |
 | `python` | scripts, bots e APIs, com [uv](https://docs.astral.sh/uv/) | `--docker`, `--ci` |
 
-Os sites já vêm com o CI ligado, que roda lint, formatação, testes e build no GitHub Actions; desligue com `--no-ci`.
+O `--copy-assets` copia o Bootstrap do npm para o site e o carrega com `<link>` e `<script>`. No Astro, ele entra no lugar do Tailwind. Para usar outra biblioteca, instale-a com o npm e acrescente os arquivos à lista do `copy-assets`.
+
+O CI já vem ligado no Astro, no Vite e no HTML com `--copy-assets`. Ele roda lint, formatação, testes e build no GitHub Actions; desligue com `--no-ci`.
 
 Todo projeto já vem com `.editorconfig`, `.gitignore`, READMEs em português e inglês, arquivos para agentes, licença MIT e Git iniciado. Para criar sem perguntas:
 
@@ -100,6 +102,9 @@ python/                       Docker, .gitignore, .editorconfig e CI de projetos
 cli/                          script que cria os projetos
   stacks.js                   stacks e extras oferecidos
 web/                          modelos de sites
+  astro-bootstrap/            páginas do Astro com --copy-assets
+  copy-assets/                script que copia bibliotecas do npm, para Astro e Vite
+  html-copy-assets/           o que muda no HTML com --copy-assets
   ci/                         CI dos sites: lint, formatação, testes e build
   astro-react/                o que entra a mais com --react
   astro/                      Astro + Tailwind v4, ESLint, Docker e deploy no GitHub Pages

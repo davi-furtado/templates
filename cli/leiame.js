@@ -13,15 +13,32 @@ const BADGES = {
     'TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white',
   'Tailwind CSS':
     'Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white',
+  HTML5: 'HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white',
   Docker: 'Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white'
 }
 
+/* Só para o HTML sem npm: o mesmo que npm run format, baixado na hora pelo npx. */
+export const PRETTIER = 'npx --yes prettier@3'
+export const ARQUIVOS_HTML = '"**/*.{html,css,js,json}"'
+
+const COPIADOR = [
+  'ferramentas/copy-assets.mjs',
+  'copia bibliotecas do npm para public/assets/vendor/',
+  'copies npm libraries to public/assets/vendor/'
+]
+
 const NODE = '- [Node.js](https://nodejs.org) 22.23'
 
-function dados({ stack, react, ts, nome, pages }) {
+function dados(opcoes) {
+  const { stack, react, ts, nome, pages } = opcoes
+  const copiar = opcoes['copy-assets']
   return {
     astro: {
-      badges: ['Astro', ...(react ? ['React'] : []), 'Tailwind CSS'],
+      badges: [
+        'Astro',
+        ...(react ? ['React'] : []),
+        copiar ? 'Bootstrap' : 'Tailwind CSS'
+      ],
       requisito: NODE,
       instalar: 'npm install',
       rodar: 'npm run dev',
@@ -48,12 +65,22 @@ function dados({ stack, react, ts, nome, pages }) {
           'o que se repete nas páginas',
           'what every page shares'
         ],
-        ['src/styles/', 'cores e fontes do projeto', 'project colors and fonts']
+        [
+          'src/styles/',
+          'cores e fontes do projeto',
+          'project colors and fonts'
+        ],
+        ...(copiar ? [COPIADOR] : [])
       ],
       porta: `8080/${pages ? `${nome}/` : ''}`
     },
     vite: {
-      badges: ['Vite', 'React', ts ? 'TypeScript' : 'JavaScript'],
+      badges: [
+        'Vite',
+        'React',
+        ts ? 'TypeScript' : 'JavaScript',
+        ...(copiar ? ['Bootstrap'] : [])
+      ],
       requisito: NODE,
       instalar: 'npm install',
       rodar: 'npm run dev',
@@ -71,27 +98,34 @@ function dados({ stack, react, ts, nome, pages }) {
           'page that loads the app'
         ],
         ['public/', 'arquivos servidos como estão', 'files served as they are'],
-        ['src/', 'código do aplicativo', 'app code']
+        ['src/', 'código do aplicativo', 'app code'],
+        ...(copiar ? [COPIADOR] : [])
       ],
       porta: `8080/${pages ? `${nome}/` : ''}`
     },
     html: {
-      badges: ['JavaScript', 'Bootstrap'],
+      badges: ['HTML5', 'JavaScript', ...(copiar ? ['Bootstrap'] : [])],
       requisito: NODE,
-      instalar: 'npm install',
-      rodar: 'npm run dev',
+      instalar: copiar ? 'npm install' : '',
+      rodar: copiar ? 'npm run dev' : 'npx serve --listen 3000 .',
       endereco: 'http://localhost:3000/',
-      conferir: 'npm run format:check',
+      conferir: copiar
+        ? 'npm run format:check'
+        : `${PRETTIER} --check ${ARQUIVOS_HTML}`,
       estrutura: [
         ['index.html', 'página inicial', 'home page'],
         ['404.html', 'página de erro', 'error page'],
         ['css/', 'estilos do projeto', 'project styles'],
         ['js/', 'scripts do projeto', 'project scripts'],
-        [
-          'copy-assets.js',
-          'copia as bibliotecas para src/',
-          'copies the libraries to src/'
-        ]
+        ...(copiar
+          ? [
+              [
+                'copy-assets.js',
+                'copia as bibliotecas para src/',
+                'copies the libraries to src/'
+              ]
+            ]
+          : [])
       ],
       porta: '8080/'
     },
@@ -201,7 +235,7 @@ export function preencher(modelo, opcoes, idioma) {
     ),
     [t('Instalação', 'Installation')]:
       `### ${t('Requisitos', 'Requirements')}\n\n${d.requisito} ${t('ou mais novo', 'or later')}\n\n### ${t('Passo a passo', 'Steps')}\n\n${bash(
-        `git clone ${github}.git\ncd ${nome}\n${d.instalar}`
+        `git clone ${github}.git\ncd ${nome}${d.instalar && `\n${d.instalar}`}`
       )}${comDocker}`,
     [t('Como usar', 'Usage')]:
       bash(d.rodar) +

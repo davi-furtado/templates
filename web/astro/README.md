@@ -36,7 +36,6 @@ Abra http://localhost:4321. O servidor escuta em `0.0.0.0`, então dá para abri
 astro.config.mjs        configuração (site, base do GitHub Pages, Tailwind, roteador 404)
 Dockerfile, nginx.conf  imagem que serve o site pronto, na porta 8080
 eslint.config.mjs       regras do ESLint
-ferramentas/            copy-assets.mjs: copia bibliotecas do npm para public/ (opcional)
 integracoes/            roteador-404.mjs: imita o GitHub Pages no astro dev
 public/                 arquivos servidos como estão (favicon, robots.txt, manifest)
 src/layouts/Base.astro  <head> (SEO, ícones, CSS) e <body> comuns a todas as páginas
@@ -58,7 +57,7 @@ Abra `http://localhost:8080/REPO/`.
 
 ## Bibliotecas servidas como arquivo
 
-Para usar uma biblioteca com `<link>` e `<script>`, como o Bootstrap, em vez de importá-la no Astro: ajuste a lista de `ferramentas/copy-assets.mjs`, instale-a com o `npm`, ponha `public/assets/vendor/` no `.gitignore` e no `.dockerignore` e acrescente aos `scripts` do `package.json` `"predev"` e `"prebuild"` com `node ferramentas/copy-assets.mjs`. Sem isso, apague a pasta `ferramentas/`.
+Para usar uma biblioteca com `<link>` e `<script>`, como o Bootstrap, em vez de importá-la no Astro, crie o projeto com `--copy-assets`. À mão, copie `web/copy-assets/ferramentas/`, ajuste a lista do `copy-assets.mjs`, instale a biblioteca com o `npm`, ponha `public/assets/vendor/` no `.gitignore` e no `.dockerignore` e acrescente aos `scripts` do `package.json` `"predev"` e `"prebuild"` com `node ferramentas/copy-assets.mjs`.
 
 ## Publicar
 

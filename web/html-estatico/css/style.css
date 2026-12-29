@@ -1,1 +1,62 @@
-/* Estilos do projeto. O Bootstrap já foi carregado antes deste arquivo. */
+:root {
+  color-scheme: light;
+  --marca: #1d4ed8;
+  --fundo: #ffffff;
+  --texto: #0f172a;
+}
+
+:root[data-tema='dark'] {
+  color-scheme: dark;
+  --marca: #93b4ff;
+  --fundo: #0f172a;
+  --texto: #e2e8f0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0 auto;
+  max-width: 48rem;
+  padding: 1rem 1.5rem;
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: system-ui, sans-serif;
+  line-height: 1.6;
+}
+
+a {
+  color: var(--marca);
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 3rem;
+}
+
+header a {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+#tema {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border: 1px solid currentcolor;
+  border-radius: 0.5rem;
+  background: none;
+  cursor: pointer;
+}
+
+.botao {
+  display: inline-block;
+  border-radius: 0.5rem;
+  padding: 0.6rem 1rem;
+  background: var(--marca);
+  color: var(--fundo);
+  text-decoration: none;
+}
