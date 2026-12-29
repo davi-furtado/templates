@@ -59,7 +59,16 @@ const TUDO = {
 for (const [stack, extras] of Object.entries(TUDO)) {
   for (const [caso, args] of [
     ['completo', extras],
-    ['minimo', ['--no-readme', '--no-agentes', '--no-licenca', '--no-git']]
+    [
+      'minimo',
+      [
+        '--no-readme',
+        '--no-agentes',
+        '--no-licenca',
+        '--no-git',
+        ...(stack === 'python' ? [] : ['--no-ci'])
+      ]
+    ]
   ]) {
     test(`${stack} ${caso}`, () => {
       const projeto = criar(`${stack}-${caso}`, '--stack', stack, ...args)
@@ -98,7 +107,10 @@ for (const [stack, extras] of Object.entries(TUDO)) {
         assert.match(projeto.ler('README.md'), /github\.com\/fulana\//)
         // a língua principal fica à esquerda nas duas versões
         assert.match(projeto.ler('README.md'), /^🇧🇷 Português \| \[🇺🇸/m)
-        assert.match(projeto.ler('en.md'), /^\[🇧🇷 Português\]\(README\.md\) \| 🇺🇸/m)
+        assert.match(
+          projeto.ler('en.md'),
+          /^\[🇧🇷 Português\]\(README\.md\) \| 🇺🇸/m
+        )
       }
     })
   }
@@ -137,6 +149,28 @@ test('recusa o que não faz sentido e não cria nada', () => {
     assert.match(saida, mensagem)
   }
   assert.ok(!existsSync(join(RAIZ, 'x')))
+})
+
+test('CI vem ligado nos sites e funciona com e sem o GitHub Pages', () => {
+  const [ci, deploy] = ['ci', 'deploy-pages'].map(
+    (nome) => `.github/workflows/${nome}.yml`
+  )
+  for (const stack of ['astro', 'html']) {
+    const soCi = criar(`ci-${stack}`, '--stack', stack)
+    assert.ok(soCi.tem(ci) && !soCi.tem(deploy))
+    const soPages = criar(
+      `pages-${stack}`,
+      '--stack',
+      stack,
+      '--pages',
+      '--no-ci'
+    )
+    assert.ok(!soPages.tem(ci) && soPages.tem(deploy))
+    if (stack === 'astro') assert.match(soPages.ler(deploy), /pull_request/)
+    const ambos = criar(`ambos-${stack}`, '--stack', stack, '--pages')
+    assert.ok(ambos.tem(ci))
+    assert.doesNotMatch(ambos.ler(deploy), /pull_request/)
+  }
 })
 
 test('não mexe em pasta que já tem arquivos', () => {

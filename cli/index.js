@@ -27,6 +27,8 @@ ${lista(STACKS, '')}
 Extras, desligados por padrão:
 ${lista(EXTRAS, '--')}
 
+Em sites (astro, vite e html), o CI já vem ligado; desligue com --no-ci.
+
 Ligados por padrão:
 ${lista(COMUNS, '--no-')}
 
@@ -75,10 +77,14 @@ function semPerguntas(args) {
   const ligados = Object.fromEntries(
     Object.keys(COMUNS).map((id) => [id, args[id] ?? true])
   )
+  const daStack = Object.fromEntries(
+    (STACKS[args.stack]?.padrao ?? []).map((id) => [id, args[id] ?? true])
+  )
   const nome = basename(resolve(args.destino))
   return {
     ...args,
     ...ligados,
+    ...daStack,
     ...padroes(args),
     nome,
     descricao: args.descricao || nome,
@@ -140,7 +146,11 @@ async function perguntar(args) {
         ...opcoesDe(STACKS[stack].extras, EXTRAS),
         ...opcoesDe(Object.keys(COMUNS), COMUNS)
       ],
-      initialValues: ['docker', ...Object.keys(COMUNS)],
+      initialValues: [
+        'docker',
+        ...STACKS[stack].padrao,
+        ...Object.keys(COMUNS)
+      ],
       required: false
     })
   )

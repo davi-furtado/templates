@@ -23,6 +23,8 @@ const PASTAS = {
 }
 /* Documentação do modelo e arquivos opcionais, que não vão para o projeto. */
 const FORA = new Set(['README.md', 'ferramentas'])
+/* Stacks com npm run format: o nome e a descrição podem mudar a quebra das linhas. */
+const FORMATADAS = new Set(['astro', 'html'])
 
 export function erroNoNome(nome) {
   if (!/^[a-z0-9][a-z0-9._-]*$/i.test(nome)) {
@@ -117,6 +119,18 @@ async function dockerDoSite(pasta, { nome, pages }, { gerador, com404 }) {
   }
   if (pages || com404) trocas.push(['/REPO/', pages ? `/${nome}/` : '/'])
   await editar(pasta, 'nginx.conf', trocas)
+}
+
+/* Com o CI, o deploy não precisa mais conferir o build nos pull requests. */
+async function ciDoSite(pasta, { stack, pages }) {
+  await copiarModelo('web/ci', pasta)
+  if (pages && stack !== 'html') {
+    await editar(pasta, '.github/workflows/deploy-pages.yml', [
+      ['  pull_request:\n', ''],
+      ["        if: github.event_name != 'pull_request'\n", ''],
+      ["    if: github.event_name != 'pull_request'\n", '']
+    ])
+  }
 }
 
 const MONTAR = {
@@ -366,12 +380,13 @@ export async function criar(opcoes, informar = () => {}) {
     for (const nome of ['Dockerfile', '.dockerignore', 'nginx.conf'])
       fora.add(nome)
   }
-  if (!opcoes.pages && !opcoes.ci) fora.add('.github')
+  if (!(stack === 'python' ? opcoes.ci : opcoes.pages)) fora.add('.github')
   await copiarModelo(PASTAS[stack], pasta, fora)
   if (stack !== 'vite') {
     await rename(join(pasta, '_gitignore'), join(pasta, '.gitignore'))
   }
   await MONTAR[stack](pasta, opcoes)
+  if (opcoes.ci && stack !== 'python') await ciDoSite(pasta, opcoes)
   await copiarExtras(pasta, opcoes)
 
   if (opcoes.git) {
@@ -390,12 +405,12 @@ export async function criar(opcoes, informar = () => {}) {
       avisos.push(
         `"${instalar}" falhou. Rode de novo na pasta do projeto.\n${fim}`
       )
-    } else if (stack === 'astro') {
+    } else if (FORMATADAS.has(stack)) {
       rodar('npm run format', pasta)
     }
   } else if (opcoes.docker || opcoes.pages || opcoes.ci) {
     avisos.push(
-      `Rode "${comandos(opcoes).instalar}" antes do primeiro commit: o Docker e o GitHub Actions precisam do arquivo de versões que ele cria.`
+      `Rode "${comandos(opcoes).instalar}"${FORMATADAS.has(stack) ? ' e "npm run format"' : ''} antes do primeiro commit: o Docker e o GitHub Actions precisam do arquivo de versões que ele cria.`
     )
   }
   return avisos

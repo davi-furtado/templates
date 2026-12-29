@@ -56,6 +56,7 @@ npx --yes github:davi-furtado/templates <dir> --stack <astro|vite|html|python> -
 ```
 
 - Extras desligados por padrão: `--docker`, `--pages` (sites), `--react` (Astro), `--ts` (Vite), `--ci` (Python).
+- Ligado por padrão nos sites: CI com lint, formatação, testes e build. Desligue com `--no-ci`.
 - Ligados por padrão: READMEs, arquivos para agentes, licença MIT, `git init` e instalação. Desligue com `--no-readme`, `--no-agentes`, `--no-licenca`, `--no-git` e `--no-instalar`.
 - `--help` mostra todas as opções. Ele nunca escreve em pasta que já tem arquivos.
 

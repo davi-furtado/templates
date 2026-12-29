@@ -81,7 +81,7 @@ function dados({ stack, react, ts, nome, pages }) {
       instalar: 'npm install',
       rodar: 'npm run dev',
       endereco: 'http://localhost:3000/',
-      conferir: 'npm run prepare-assets',
+      conferir: 'npm run format:check',
       estrutura: [
         ['index.html', 'página inicial', 'home page'],
         ['404.html', 'página de erro', 'error page'],
