@@ -13,27 +13,19 @@
     <meta name="robots" content="noindex" />
     <title>Página não encontrada | {{NOME}}</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="src/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="src/css/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="css/style.css" />
     <script src="js/tema.js"></script>
-    <script src="src/js/bootstrap.bundle.min.js" defer></script>
   </head>
   <body>
-    <header class="container d-flex justify-content-between py-3">
-      <a class="navbar-brand fw-bold" href="./">{{NOME}}</a>
-      <button
-        class="btn btn-outline-secondary bi"
-        id="tema"
-        type="button"
-        aria-label="Mudar o tema"
-      ></button>
+    <header>
+      <a href="./">{{NOME}}</a>
+      <button id="tema" type="button" aria-label="Mudar o tema"></button>
     </header>
-    <main class="container py-5">
-      <p class="text-body-secondary mb-1">Erro 404</p>
+    <main>
+      <p>Erro 404</p>
       <h1>Página não encontrada</h1>
       <p>O endereço acessado não existe ou foi movido.</p>
-      <a class="btn btn-primary" href="./">Voltar para o início</a>
+      <a class="botao" href="./">Voltar para o início</a>
     </main>
   </body>
 </html>

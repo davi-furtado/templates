@@ -6,4 +6,3 @@ Dockerfile
 *.md
 docs
 node_modules
-src

@@ -1,0 +1,4 @@
+/* Estilos do projeto (importados por src/layouts/Base.astro). O Bootstrap é carregado antes deste arquivo. */
+html {
+  scroll-behavior: smooth;
+}

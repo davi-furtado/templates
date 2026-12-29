@@ -11,7 +11,7 @@ import {
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { comandos, preencher } from './leiame.js'
+import { ARQUIVOS_HTML, comandos, preencher, PRETTIER } from './leiame.js'
 import { EXTRAS, STACKS } from './stacks.js'
 
 const MODELOS = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -21,10 +21,14 @@ const PASTAS = {
   html: 'web/html-estatico',
   python: 'python'
 }
-/* Documentação do modelo e arquivos opcionais, que não vão para o projeto. */
-const FORA = new Set(['README.md', 'ferramentas'])
-/* Stacks com npm run format: o nome e a descrição podem mudar a quebra das linhas. */
-const FORMATADAS = new Set(['astro', 'html'])
+/* Documentação do modelo, que não vai para o projeto. */
+const FORA = new Set(['README.md'])
+
+/* O nome e a descrição podem mudar a quebra das linhas: formata depois de criar. */
+function formatador({ stack, 'copy-assets': copiar }) {
+  if (stack === 'astro' || (stack === 'html' && copiar)) return 'npm run format'
+  return stack === 'html' ? `${PRETTIER} --write ${ARQUIVOS_HTML}` : ''
+}
 
 export function erroNoNome(nome) {
   if (!/^[a-z0-9][a-z0-9._-]*$/i.test(nome)) {
@@ -121,6 +125,66 @@ async function dockerDoSite(pasta, { nome, pages }, { gerador, com404 }) {
   await editar(pasta, 'nginx.conf', trocas)
 }
 
+/* Acrescenta uma pasta gerada aos arquivos de ignorar que o projeto tiver. */
+async function ignorar(pasta, gerada) {
+  for (const arquivo of ['.gitignore', '.dockerignore', '.prettierignore']) {
+    const caminho = join(pasta, arquivo)
+    let texto
+    try {
+      texto = await ler(caminho)
+    } catch (erro) {
+      if (erro.code === 'ENOENT') continue
+      throw erro
+    }
+    await writeFile(caminho, `${texto.trimEnd()}\n${gerada}\n`)
+  }
+}
+
+/* Astro e Vite: copia o Bootstrap do npm para public/assets/vendor/ antes do dev e do build. */
+async function copyAssets(pasta) {
+  await copiarModelo('web/copy-assets', pasta, new Set())
+  await editarJson(pasta, 'package.json', (dados) => {
+    const { dev, build, ...scripts } = dados.scripts
+    return {
+      ...dados,
+      scripts: {
+        'prepare-assets': 'node ferramentas/copy-assets.mjs',
+        predev: 'npm run prepare-assets',
+        dev,
+        prebuild: 'npm run prepare-assets',
+        build,
+        ...scripts
+      },
+      dependencies: { ...dados.dependencies, bootstrap: '^5.3.9' }
+    }
+  })
+  await ignorar(pasta, 'public/assets/vendor/')
+}
+
+/* Tailwind e Bootstrap juntos brigam por classes e pelo reset: no Astro, o Bootstrap substitui. */
+async function trocarTailwind(pasta) {
+  await editarJson(pasta, 'package.json', (dados) => {
+    delete dados.dependencies['@tailwindcss/vite']
+    delete dados.dependencies.tailwindcss
+    return dados
+  })
+  await editar(pasta, 'astro.config.mjs', [
+    ["import tailwindcss from '@tailwindcss/vite'\n", ''],
+    [',\n  vite: { plugins: [tailwindcss()] }', '']
+  ])
+  await editar(pasta, 'src/layouts/Base.astro', [
+    [
+      '    <slot name="head" />\n',
+      '    <link\n      rel="stylesheet"\n      href={`${base}assets/vendor/bootstrap/bootstrap.min.css`}\n    />\n    <slot name="head" />\n'
+    ],
+    [' class="min-h-screen bg-white text-tinta antialiased"', ''],
+    [
+      '    <slot />\n',
+      '    <slot />\n    <script\n      is:inline\n      src={`${base}assets/vendor/bootstrap/bootstrap.bundle.min.js`}></script>\n'
+    ]
+  ])
+}
+
 /* Com o CI, o deploy não precisa mais conferir o build nos pull requests. */
 async function ciDoSite(pasta, { stack, pages }) {
   await copiarModelo('web/ci', pasta)
@@ -136,6 +200,8 @@ async function ciDoSite(pasta, { stack, pages }) {
 const MONTAR = {
   async astro(pasta, opcoes) {
     const { nome, descricao, usuario, react, docker, pages } = opcoes
+    const copiar = opcoes['copy-assets']
+    if (copiar) await copiarModelo('web/astro-bootstrap', pasta)
     await editarJson(pasta, 'package.json', (dados) => {
       const novo = pacote(opcoes)(dados)
       if (react) {
@@ -172,7 +238,7 @@ const MONTAR = {
             ],
             [
               '  </main>',
-              '    <div class="mt-8">\n      <Contador client:load />\n    </div>\n  </main>'
+              `    <div class="${copiar ? 'mt-4' : 'mt-8'}">\n      <Contador client:load />\n    </div>\n  </main>`
             ]
           ]
         : [])
@@ -207,7 +273,21 @@ const MONTAR = {
           ]
         : [])
     ])
-    if (react) await copiarModelo('web/astro-react', pasta)
+    if (react) {
+      await copiarModelo('web/astro-react', pasta)
+      if (copiar) {
+        await editar(pasta, 'src/components/Contador.jsx', [
+          [
+            'rounded-lg border border-marca px-5 py-3 font-semibold text-marca',
+            'btn btn-outline-primary'
+          ]
+        ])
+      }
+    }
+    if (copiar) {
+      await copyAssets(pasta)
+      await trocarTailwind(pasta)
+    }
     if (docker) {
       await dockerDoSite(pasta, opcoes, { gerador: 'Astro', com404: true })
     }
@@ -237,10 +317,10 @@ const MONTAR = {
     if (ts) {
       await rename(join(pasta, 'vite.config.js'), join(pasta, 'vite.config.ts'))
     }
-    const ignorar = join(pasta, '.gitignore')
+    const gitignore = join(pasta, '.gitignore')
     await writeFile(
-      ignorar,
-      `${(await ler(ignorar)).trimEnd()}\n\n.claude/\n.env\n.env.*\n!.env.example\n`
+      gitignore,
+      `${(await ler(gitignore)).trimEnd()}\n\n.claude/\n.env\n.env.*\n!.env.example\n`
     )
     for (const arquivo of [
       '.editorconfig',
@@ -268,11 +348,26 @@ const MONTAR = {
     if (docker) {
       await dockerDoSite(pasta, opcoes, { gerador: 'Vite', com404: false })
     }
+    if (opcoes['copy-assets']) {
+      await copyAssets(pasta)
+      await editar(pasta, 'index.html', [
+        [
+          '  </head>',
+          '    <link rel="stylesheet" href="/assets/vendor/bootstrap/bootstrap.min.css" />\n  </head>'
+        ],
+        [
+          '    <script type="module"',
+          '    <script src="/assets/vendor/bootstrap/bootstrap.bundle.min.js" defer></script>\n    <script type="module"'
+        ]
+      ])
+    }
   },
 
   async html(pasta, opcoes) {
     const { nome, descricao } = opcoes
-    await editarJson(pasta, 'package.json', pacote(opcoes))
+    if (opcoes['copy-assets']) {
+      await editarJson(pasta, 'package.json', pacote(opcoes))
+    }
     await editar(pasta, 'index.html', [
       ['{{NOME}}', html(nome)],
       ['{{DESCRICAO}}', html(descricao)]
@@ -305,7 +400,7 @@ async function copiarExtras(pasta, { nome, descricao, autor, ...opcoes }) {
     const { instalar, rodar, conferir } = comandos({ ...opcoes, nome })
     await editar(pasta, 'AGENTS.md', [
       ['Descreva em uma ou duas frases o que o projeto faz.', descricao],
-      ['- Instalar:', `- Instalar: \`${instalar}\``],
+      ['- Instalar:', `- Instalar: ${instalar ? `\`${instalar}\`` : 'nada'}`],
       ['- Rodar:', `- Rodar: \`${rodar}\``],
       [
         '- Testar:',
@@ -363,6 +458,9 @@ export async function criar(opcoes, informar = () => {}) {
       throw new Error(`${STACKS[stack].nome} não tem a opção --${extra}.`)
     }
   }
+  if (stack === 'html' && opcoes.ci && !opcoes['copy-assets']) {
+    throw new Error('No HTML, --ci precisa do --copy-assets.')
+  }
   const erro = erroNoNome(nome)
   if (erro) throw new Error(`Nome "${nome}" inválido. ${erro}`)
   if (await pastaOcupada(pasta)) {
@@ -385,6 +483,10 @@ export async function criar(opcoes, informar = () => {}) {
   if (stack !== 'vite') {
     await rename(join(pasta, '_gitignore'), join(pasta, '.gitignore'))
   }
+  if (stack === 'html' && opcoes['copy-assets']) {
+    await copiarModelo('web/html-copy-assets', pasta, fora)
+    await ignorar(pasta, 'src/')
+  }
   await MONTAR[stack](pasta, opcoes)
   if (opcoes.ci && stack !== 'python') await ciDoSite(pasta, opcoes)
   await copiarExtras(pasta, opcoes)
@@ -398,19 +500,22 @@ export async function criar(opcoes, informar = () => {}) {
   }
   if (opcoes.instalar) {
     const { instalar } = comandos(opcoes)
-    informar(`Instalando as dependências (${instalar})`)
-    const { ok, saida } = rodar(instalar, pasta)
+    if (instalar) informar(`Instalando as dependências (${instalar})`)
+    const { ok, saida } = instalar ? rodar(instalar, pasta) : { ok: true }
     if (!ok) {
       const fim = saida.split('\n').slice(-5).join('\n')
       avisos.push(
         `"${instalar}" falhou. Rode de novo na pasta do projeto.\n${fim}`
       )
-    } else if (FORMATADAS.has(stack)) {
-      rodar('npm run format', pasta)
+    } else if (formatador(opcoes)) {
+      rodar(formatador(opcoes), pasta)
     }
-  } else if (opcoes.docker || opcoes.pages || opcoes.ci) {
+  } else if (
+    comandos(opcoes).instalar &&
+    (opcoes.docker || opcoes.pages || opcoes.ci)
+  ) {
     avisos.push(
-      `Rode "${comandos(opcoes).instalar}"${FORMATADAS.has(stack) ? ' e "npm run format"' : ''} antes do primeiro commit: o Docker e o GitHub Actions precisam do arquivo de versões que ele cria.`
+      `Rode "${comandos(opcoes).instalar}"${formatador(opcoes) ? ` e "${formatador(opcoes)}"` : ''} antes do primeiro commit: o Docker e o GitHub Actions precisam do arquivo de versões que ele cria.`
     )
   }
   return avisos

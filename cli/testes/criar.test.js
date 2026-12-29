@@ -50,9 +50,9 @@ const SOBRAS =
   /\/REPO|REPO\/|(?<!\$)\{\{|seu-usuario|nome-do-(projeto|repositorio)|Nome do projeto|Project name|Descrição do projeto|Descreva em uma/
 
 const TUDO = {
-  astro: ['--react', '--docker', '--pages'],
-  vite: ['--ts', '--docker', '--pages'],
-  html: ['--docker', '--pages'],
+  astro: ['--react', '--copy-assets', '--docker', '--pages'],
+  vite: ['--ts', '--copy-assets', '--docker', '--pages'],
+  html: ['--copy-assets', '--docker', '--pages'],
   python: ['--docker', '--ci']
 }
 
@@ -137,6 +137,7 @@ test('recusa o que não faz sentido e não cria nada', () => {
     [['x', '--stack', 'cobol'], /não existe/],
     [['x', '--stack', 'python', '--pages'], /não tem a opção --pages/],
     [['x', '--stack', 'html', '--react'], /não tem a opção --react/],
+    [['x', '--stack', 'html', '--ci'], /precisa do --copy-assets/],
     [['x y', '--stack', 'html'], /inválido/],
     [['x;y', '--stack', 'vite'], /inválido/],
     [['x', '--stack', 'html', '--usuario', "a'b"], /não é um usuário/],
@@ -155,22 +156,54 @@ test('CI vem ligado nos sites e funciona com e sem o GitHub Pages', () => {
   const [ci, deploy] = ['ci', 'deploy-pages'].map(
     (nome) => `.github/workflows/${nome}.yml`
   )
-  for (const stack of ['astro', 'html']) {
-    const soCi = criar(`ci-${stack}`, '--stack', stack)
+  for (const [stack, ...assets] of [['astro'], ['html', '--copy-assets']]) {
+    const soCi = criar(`ci-${stack}`, '--stack', stack, ...assets)
     assert.ok(soCi.tem(ci) && !soCi.tem(deploy))
     const soPages = criar(
       `pages-${stack}`,
       '--stack',
       stack,
       '--pages',
-      '--no-ci'
+      '--no-ci',
+      ...assets
     )
     assert.ok(!soPages.tem(ci) && soPages.tem(deploy))
     if (stack === 'astro') assert.match(soPages.ler(deploy), /pull_request/)
-    const ambos = criar(`ambos-${stack}`, '--stack', stack, '--pages')
+    const ambos = criar(
+      `ambos-${stack}`,
+      '--stack',
+      stack,
+      '--pages',
+      ...assets
+    )
     assert.ok(ambos.tem(ci))
     assert.doesNotMatch(ambos.ler(deploy), /pull_request/)
   }
+})
+
+test('copy-assets traz o Bootstrap, e sem ele nada sobra', () => {
+  const astro = criar('ca-astro', '--stack=astro', '--copy-assets')
+  assert.match(astro.ler('.gitignore'), /^public\/assets\/vendor\/$/m)
+  assert.match(astro.ler('src/layouts/Base.astro'), /bootstrap\.min\.css/)
+  for (const arquivo of astro.arquivos()) {
+    assert.doesNotMatch(readFileSync(arquivo, 'utf8'), /tailwind/i, arquivo)
+  }
+  const vite = criar('ca-vite', '--stack=vite', '--copy-assets')
+  assert.match(vite.ler('index.html'), /vendor\/bootstrap/)
+  assert.equal(
+    JSON.parse(vite.ler('package.json')).scripts.prebuild,
+    'npm run prepare-assets'
+  )
+  const puro = criar('ca-html', '--stack=html', '--docker', '--pages')
+  assert.ok(!puro.tem('package.json') && !puro.tem('.github/workflows/ci.yml'))
+  for (const arquivo of puro.arquivos()) {
+    assert.doesNotMatch(
+      readFileSync(arquivo, 'utf8'),
+      /bootstrap|npm (ci|run|install)/i,
+      arquivo
+    )
+  }
+  assert.ok(!criar('sem-ca', '--stack=astro').tem('ferramentas'))
 })
 
 test('não mexe em pasta que já tem arquivos', () => {

@@ -6,7 +6,7 @@ import * as p from '@clack/prompts'
 
 import { criar, erroNoNome, pastaOcupada, valorDoGit } from './criar.js'
 import { comandos } from './leiame.js'
-import { COMUNS, EXTRAS, STACKS } from './stacks.js'
+import { ciPorPadrao, COMUNS, EXTRAS, STACKS } from './stacks.js'
 
 const lista = (itens, prefixo) =>
   Object.entries(itens)
@@ -27,7 +27,7 @@ ${lista(STACKS, '')}
 Extras, desligados por padrão:
 ${lista(EXTRAS, '--')}
 
-Em sites (astro, vite e html), o CI já vem ligado; desligue com --no-ci.
+O CI já vem ligado em astro, em vite e em html com --copy-assets; desligue com --no-ci.
 
 Ligados por padrão:
 ${lista(COMUNS, '--no-')}
@@ -77,14 +77,11 @@ function semPerguntas(args) {
   const ligados = Object.fromEntries(
     Object.keys(COMUNS).map((id) => [id, args[id] ?? true])
   )
-  const daStack = Object.fromEntries(
-    (STACKS[args.stack]?.padrao ?? []).map((id) => [id, args[id] ?? true])
-  )
   const nome = basename(resolve(args.destino))
   return {
     ...args,
     ...ligados,
-    ...daStack,
+    ci: args.ci ?? ciPorPadrao(args.stack, args),
     ...padroes(args),
     nome,
     descricao: args.descricao || nome,
@@ -143,12 +140,16 @@ async function perguntar(args) {
     p.multiselect({
       message: 'O que incluir? (espaço marca, Enter confirma)',
       options: [
-        ...opcoesDe(STACKS[stack].extras, EXTRAS),
+        // no HTML, o CI acompanha o copy-assets: não é uma escolha à parte
+        ...opcoesDe(
+          STACKS[stack].extras.filter((id) => stack !== 'html' || id !== 'ci'),
+          EXTRAS
+        ),
         ...opcoesDe(Object.keys(COMUNS), COMUNS)
       ],
       initialValues: [
         'docker',
-        ...STACKS[stack].padrao,
+        ...(ciPorPadrao(stack, {}) ? ['ci'] : []),
         ...Object.keys(COMUNS)
       ],
       required: false
@@ -164,6 +165,7 @@ async function perguntar(args) {
   )
   return {
     ...Object.fromEntries(extras.map((id) => [id, true])),
+    ...(stack === 'html' && { ci: extras.includes('copy-assets') }),
     destino,
     nome: basename(resolve(destino)),
     descricao,
@@ -191,10 +193,11 @@ async function main() {
   for (const aviso of avisos) p.log.warn(aviso)
 
   const passos = [`cd ${relative('.', opcoes.pasta) || '.'}`]
-  if (!opcoes.instalar) passos.push(comandos(opcoes).instalar)
+  const { instalar, rodar } = comandos(opcoes)
+  if (instalar && !opcoes.instalar) passos.push(instalar)
   if (opcoes.agentes)
     passos.push('.\\ligar-claude.ps1   (só se usar o Claude Code)')
-  passos.push(comandos(opcoes).rodar)
+  passos.push(rodar)
   p.note(passos.join('\n'), 'Próximos passos')
   if (opcoes.pages) {
     p.log.info(

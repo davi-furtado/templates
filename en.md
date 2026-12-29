@@ -49,12 +49,14 @@ The script asks for the name, the stack and what to include (the questions are i
 
 | Stack | For | Extras |
 | --- | --- | --- |
-| `astro` | websites, landing pages and wikis | `--react`, `--docker`, `--pages` |
-| `vite` | React apps that are mostly interactive | `--ts`, `--docker`, `--pages` |
-| `html` | simple pages, with Bootstrap | `--docker`, `--pages` |
+| `astro` | websites, landing pages and wikis | `--react`, `--copy-assets`, `--docker`, `--pages` |
+| `vite` | React apps that are mostly interactive | `--ts`, `--copy-assets`, `--docker`, `--pages` |
+| `html` | simple pages, without npm | `--copy-assets`, `--docker`, `--pages` |
 | `python` | scripts, bots and APIs, with [uv](https://docs.astral.sh/uv/) | `--docker`, `--ci` |
 
-Websites come with CI on, which runs lint, formatting, tests and build on GitHub Actions; turn it off with `--no-ci`.
+`--copy-assets` copies Bootstrap from npm to the site and loads it with `<link>` and `<script>`. In Astro, it replaces Tailwind. To use another library, install it with npm and add its files to the `copy-assets` list.
+
+CI comes on in Astro, in Vite and in HTML with `--copy-assets`. It runs lint, formatting, tests and build on GitHub Actions; turn it off with `--no-ci`.
 
 Every project comes with `.editorconfig`, `.gitignore`, READMEs in Portuguese and English, files for agents, the MIT license and Git started. To create one without questions:
 
@@ -90,7 +92,7 @@ readme/       README template, in Portuguese and English
 vscode/       VS Code settings, extensions and markdownlint rules
 python/       Docker, .gitignore, .editorconfig and CI for uv projects
 cli/          script that creates the projects
-web/          website templates: astro, astro-react, ci, html-estatico, vite and vite-react
+web/          website templates: astro, astro-bootstrap, astro-react, ci, copy-assets, html-copy-assets, html-estatico, vite and vite-react
 pendrive/     what goes on the USB drive: Windows installation and Ventoy
 apps/         app settings: Xournal++
 ```
