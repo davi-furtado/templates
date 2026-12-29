@@ -135,10 +135,10 @@
   <property name="stabilizerMass" value="5"/>
   <property name="stabilizerCuspDetection" value="true"/>
   <property name="stabilizerFinalizeStroke" value="true"/>
-  <property name="colorPalette" value="C:\Users\davi\AppData\Local\xournalpp\palettes\Dark_Theme.gpl"/>
+  <property name="colorPalette" value="C:\Users\SEU_USUARIO\AppData\Local\xournalpp\palettes\Dark_Theme.gpl"/>
   <property name="latexSettings.autoCheckDependencies" value="true"/>
   <property name="latexSettings.defaultText" value="x^2"/>
-  <property name="latexSettings.globalTemplatePath" value="C:\Users\davi\AppData\Local\Programs\Xournal++\share\xournalpp\resources\default_template.tex"/>
+  <property name="latexSettings.globalTemplatePath" value="C:\Users\SEU_USUARIO\AppData\Local\Programs\Xournal++\share\xournalpp\resources\default_template.tex"/>
   <property name="latexSettings.genCmd" value="pdflatex -halt-on-error -interaction=nonstopmode '{}'"/>
   <property name="latexSettings.sourceViewThemeId" value="cobalt"/>
   <property name="latexSettings.editorFont" value="Monospace 12"/>
