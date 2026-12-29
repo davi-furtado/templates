@@ -118,7 +118,7 @@ async function dockerDoSite(pasta, { nome, pages }, { gerador, com404 }) {
   if (!pages) {
     trocas.push([
       '  # O site mora em /REPO/, como no GitHub Pages.\n  location = / {\n    return 302 /REPO/;\n  }\n\n',
-      ''
+      '  location = / {\n    try_files /index.html =404;\n  }\n\n'
     ])
   }
   if (pages || com404) trocas.push(['/REPO/', pages ? `/${nome}/` : '/'])

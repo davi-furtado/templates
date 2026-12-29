@@ -245,6 +245,12 @@ export function preencher(modelo, opcoes, idioma) {
       bash(d.rodar) +
       (temSite
         ? `\n\n${t('Abra', 'Open')} \`${d.endereco}\`. ${t('Se a porta 80 estiver ocupada ou bloqueada, rode', 'If port 80 is busy or blocked, run')} \`${d.outraPorta}\`.`
+        : '') +
+      (opcoes.stack === 'html'
+        ? t(
+            ' Use o servidor em vez de abrir o arquivo: links sem `.html` não funcionam com o arquivo aberto direto no navegador.',
+            ' Use the server instead of opening the file: links without `.html` do not work when the file is opened directly in the browser.'
+          )
         : ''),
     [t('Seção livre do projeto', 'Project-specific section')]: null,
     [t('Desenvolvimento', 'Development')]: `${t(
