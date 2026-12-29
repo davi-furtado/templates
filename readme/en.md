@@ -61,6 +61,8 @@ uv run pytest
 
 ### Structure
 
+Generate the tree with [PyleTree](https://github.com/davi-furtado/pyletree) (`uvx pyletree -git -d -n`) and add the comments.
+
 ```text
 REPO/
 ├── docs/      # Images and documents

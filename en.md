@@ -85,16 +85,49 @@ See every option with `npx github:davi-furtado/templates --help`.
 
 ### Structure
 
+Generated with [PyleTree](https://github.com/davi-furtado/pyletree) (`pyletree -git -d -n -i "agentes/*" "apps/xournalpp/*" "cli/testes/*" "pendrive/*/*" "python/*" "readme/*" "skills/*/*" "web/*/*"`); the comments were added by hand:
+
 ```text
-agentes/      instructions for agents, copied to every new project
-skills/       global Claude Code skills
-readme/       README template, in Portuguese and English
-vscode/       VS Code settings, extensions and markdownlint rules
-python/       Docker, .gitignore, .editorconfig and CI for uv projects
-cli/          script that creates the projects
-web/          website templates: astro, astro-bootstrap, astro-react, ci, copy-assets, html-copy-assets, html-estatico, vite and vite-react
-pendrive/     what goes on the USB drive: Windows installation and Ventoy
-apps/         app settings: Xournal++
+templates/
+├── agentes/                   # instructions for agents, copied to every new project
+├── apps/                      # app settings
+│   └── xournalpp/             # palettes, toolbar and settings
+├── cli/                       # script that creates the projects
+│   ├── testes/                # create one project of each stack
+│   ├── criar.js
+│   ├── index.js
+│   ├── leiame.js              # README of each project
+│   └── stacks.js              # stacks and extras on offer
+├── pendrive/                  # what goes on the USB drive (mirrors D:\pendrive)
+│   ├── ventoy/                # ventoy.json
+│   └── windows-installation/  # install.ps1 (post-install), autounattend.xml, Windhawk
+├── python/                    # Docker, .gitignore, .editorconfig and CI for uv projects
+├── readme/                    # README template, in Portuguese and English
+├── skills/                    # global Claude Code skills
+│   ├── atualizar-pendrive/    # updates this repo and the USB drive
+│   └── criar-projeto/         # creates a new project
+├── vscode/                    # VS Code configuration
+│   ├── .markdownlint.json     # markdownlint rules
+│   ├── extensions.txt         # installed extensions (code --install-extension)
+│   └── settings.json          # user settings (by section and by language)
+├── web/                       # website templates
+│   ├── astro/                 # Astro + Tailwind v4, ESLint, Docker and GitHub Pages deploy
+│   ├── astro-bootstrap/       # Astro pages with --copy-assets
+│   ├── astro-react/           # what --react adds
+│   ├── ci/                    # CI for websites: lint, formatting, tests and build
+│   ├── copy-assets/           # script that copies libraries from npm, for Astro and Vite
+│   ├── html-copy-assets/      # what changes in HTML with --copy-assets
+│   ├── html-estatico/         # plain HTML/CSS/JS, with Docker and GitHub Pages deploy
+│   ├── vite/                  # Vite settings and router for the development server
+│   └── vite-react/            # settings applied over the official Vite generator
+├── .editorconfig              # formatting standard of this repository
+├── .gitattributes
+├── .gitignore
+├── en.md
+├── LICENSE
+├── package-lock.json
+├── package.json
+└── README.md                  # this README in Portuguese
 ```
 
 In the templates, `.gitignore` is called `_gitignore`, because npm does not pack files with the original name; the script renames it. After changing a template or the script, run the tests, which create one project of each stack:
