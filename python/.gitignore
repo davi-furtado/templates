@@ -1,0 +1,20 @@
+# Ambiente e caches
+.venv/
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.pytest_cache/
+
+# Gerados pelo uv build e pelo PyInstaller
+build/
+dist/
+*.egg-info/
+*.spec
+
+# Segredos
+.env
+.env.*
+!.env.example
+
+.claude/
+.vscode/

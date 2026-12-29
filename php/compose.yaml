@@ -1,0 +1,34 @@
+# Site e banco para testar no computador: docker compose up --build
+# As senhas são só de demonstração, e o banco não fica acessível fora do Docker.
+services:
+  site:
+    build: .
+    ports:
+      - '8080:80'
+    environment:
+      DB_HOST: db
+      DB_BANCO: projeto
+      DB_USUARIO: projeto
+      DB_SENHA: projeto
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: 'yes'
+      MYSQL_DATABASE: projeto
+      MYSQL_USER: projeto
+      MYSQL_PASSWORD: projeto
+    volumes:
+      # roda só na primeira vez, com o volume vazio
+      - ./banco/banco.sql:/docker-entrypoint-initdb.d/banco.sql:ro
+      - banco:/var/lib/mysql
+    healthcheck:
+      test: ['CMD', 'mysqladmin', 'ping', '-h', '127.0.0.1', '-uprojeto', '-pprojeto']
+      interval: 5s
+      retries: 30
+
+volumes:
+  banco:
