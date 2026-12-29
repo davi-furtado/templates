@@ -67,17 +67,25 @@ export function router({ pagesDir = '', notFound = '/404' } = {}) {
           // Assets (.js, .css, .png...) seguem direto para o Vite
           if (path.extname(pathname)) return next()
 
-          // Clean URL -> arquivo HTML real
+          // Clean URL -> arquivo HTML real: /a é a.html e /a/ é a/index.html
           const rel = decodeURIComponent(pathname).replace(/\/$/, '')
-          const candidates = [withDir(`${rel}/index.html`)]
-          if (rel) candidates.push(withDir(`${rel}.html`))
+          const slash = pathname.endsWith('/')
+          const page = withDir(`${rel}.html`)
+          const folder = withDir(`${rel}/index.html`)
+          const exists = (url) => isInside(toFile(url)) && isFile(toFile(url))
 
-          for (const candidate of candidates) {
-            const file = toFile(candidate)
-            if (isInside(file) && isFile(file)) {
-              req.url = `${candidate}${search}`
-              return next()
-            }
+          const [asked, other] = slash ? [folder, page] : [page, folder]
+          if (exists(asked)) {
+            req.url = `${asked}${search}`
+            return next()
+          }
+          // Só existe a outra forma: corrige a barra do fim
+          if (rel && exists(other)) {
+            const target = slash ? pathname.slice(0, -1) : `${pathname}/`
+            console.warn(
+              `${decodeURI(pathname)} não existe, te redirecionamos para ${decodeURI(target)}.`
+            )
+            return redirect(res, target + search)
           }
 
           // 404 só para navegações de página
