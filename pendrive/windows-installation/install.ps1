@@ -411,11 +411,13 @@ function Get-ConsoleSetup {
     if ($keys -contains 'task:git') {
         Write-Host ""
         Write-Host "--- Configuracao do Git (Enter mantem o valor entre colchetes) ---" -ForegroundColor Cyan
-        $inName = Read-Host "Nome para os commits do Git [$name]"
-        if (-not [string]::IsNullOrWhiteSpace($inName)) { $name = $inName.Trim() }
+        do {
+            $inName = Read-Host "Nome para os commits do Git [$name]"
+            if (-not [string]::IsNullOrWhiteSpace($inName)) { $name = $inName.Trim() }
+        } while ($name -eq '')
         do {
             $inEmail = (Read-Host "E-mail para os commits do Git [$email]").Trim()
-            if ($inEmail -eq '') { break }
+            if ($inEmail -eq '' -and $email -ne '') { break }
             if ($inEmail -match '^[^@\s]+@[^@\s]+\.[^@\s]+$') { $email = $inEmail; break }
             Write-Host "  E-mail invalido. Exemplo: nome@dominio.com" -ForegroundColor Yellow
         } while ($true)
@@ -436,8 +438,9 @@ function Get-ConsoleSetup {
 # ---------------------------------------------------------------------------
 # Escolhas do usuario (janela; se nao abrir, perguntas no console)
 # ---------------------------------------------------------------------------
-$GitUserName  = 'Davi Reis Furtado'
-$GitUserEmail = 'davifurtado.r@gmail.com'
+# Valores que ja aparecem preenchidos (deixe vazio para digitar na hora)
+$GitUserName  = ''
+$GitUserEmail = ''
 
 $cfg = $null
 $wizardOk = $true

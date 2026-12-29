@@ -21,6 +21,8 @@ Keeps in one place what I would otherwise repeat for every new project or freshl
 ## Features
 
 - Website templates with Astro, Vite and plain HTML, ready for GitHub Pages.
+- Docker for websites, Python, and PHP with MySQL.
+- `.gitignore`, `.editorconfig` and CI for Python projects.
 - README template in Portuguese and English.
 - Instructions for coding agents and global Claude Code skills.
 - VS Code settings and extensions.
@@ -40,8 +42,18 @@ git clone https://github.com/davi-furtado/templates.git
 - **Skills:** copy the contents of `skills/` to `%USERPROFILE%\.claude\skills\`.
 - **VS Code:** copy `vscode/settings.json` to `%APPDATA%\Code\User\settings.json` and install the extensions with `Get-Content vscode\extensions.txt | ForEach-Object { code --install-extension $_ }`.
 - **Astro website:** copy `web/astro/` to the new project and follow the `README.md` in that folder.
+- **Plain HTML website:** copy `web/html-estatico/`, list the libraries in `copy-assets.js` and move `deploy-pages.yml` to `.github/workflows/`. The `Dockerfile` expects the `css/` and `js/` folders.
+- **Python project:** copy `python/` to a project created with `uv init` and move `ci.yml` to `.github/workflows/`. The `Dockerfile` runs `main.py`; for an API, change the `CMD`.
+- **PHP website with MySQL:** copy `php/`, replace `projeto` with the database name and put the tables in `banco/banco.sql`. The passwords in `compose.yaml` are only for testing on your computer.
+- **Xournal++:** in `apps/xournalpp/settings.xml`, replace `SEU_USUARIO` with your Windows user name.
 - **New Windows:** run `pendrive/windows-installation/install.ps1` as administrator (see the header of the file).
 - **New README:** copy `readme/README.md` and `readme/en.md` to the project and follow the `LEIAME.md` in that folder.
+
+> [!WARNING]
+> The files in `pendrive/windows-installation/` really change Windows. `install.ps1` installs programs and changes settings. `autounattend.xml` turns off User Account Control (UAC), skips the Windows 11 minimum requirements, removes apps and deletes the `Windows.old` folder. Read both before using them and test in a virtual machine.
+
+> [!NOTE]
+> These are my own settings. The skills use my folders (`D:\templates`, `D:\pendrive`, `E:\`) and my GitHub user: replace them with yours. Live Server and Astro listen on `0.0.0.0`, so the site can be opened on a phone; on a public network, use `127.0.0.1`.
 
 ## Development
 
@@ -52,6 +64,8 @@ agentes/      instructions for agents, copied to every new project
 skills/       global Claude Code skills
 readme/       README template, in Portuguese and English
 vscode/       VS Code settings, extensions and markdownlint rules
+python/       Docker, .gitignore, .editorconfig and CI for uv projects
+php/          Docker with Apache and MySQL, and the PDO connection
 web/          website templates: astro, html-estatico and vite
 pendrive/     what goes on the USB drive: Windows installation and Ventoy
 apps/         app settings: Xournal++

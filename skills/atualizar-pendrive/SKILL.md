@@ -48,23 +48,27 @@ foreach ($s in 'atualizar-pendrive', 'criar-projeto') {
 
 - Se `git status` mostrar alterações que não vieram de A1-A4, avise antes de incluí-las.
 - Commit em português, mensagem curta dizendo o que mudou, com a linha de coautoria padrão.
+- O repositório é público: antes do commit, confira no `git diff` que não entrou senha, chave, e-mail, nome de usuário do Windows nem nome de projeto privado.
 - `git push`. Só use `--amend` + `push --force-with-lease` se o usuário pedir.
 - Informe o que mudou e o hash do commit.
 
 ## Parte B: pendrive (E:\)
 
-Quatro partes: (1) repositórios Git: os listados em `repos.txt` são clonados se faltarem e todos os que estiverem no pendrive são atualizados; (2) arquivos de `D:\pendrive` copiados para `E:\`, mais as ISOs listadas em `ISOs.txt`; (3) o executável `E:\youtube-downloader.exe`, gerado a partir do repo em `D:\youtube-downloader`; (4) `E:\trindade-santa`, só o `dist` do site. Se `E:\` não existir, avise que o pendrive pode não estar conectado e pare.
+Quatro partes: (1) repositórios Git: os listados em `repos.txt` são clonados se faltarem e todos os que estiverem no pendrive são atualizados; (2) arquivos de `D:\pendrive` copiados para `E:\`, mais as ISOs listadas em `ISOs.txt`; (3) o executável `E:\youtube-downloader.exe`, gerado a partir do repo em `D:\youtube-downloader`; (4) os sites listados em `sites.txt`, só o `dist` de cada um. Se `E:\` não existir, avise que o pendrive pode não estar conectado e pare.
 
-## As duas listas: repos.txt e ISOs.txt
+## As listas: repos.txt, ISOs.txt e sites.txt
 
-São arquivos de texto que o usuário edita no PC; a cópia mestre fica em `D:\pendrive` e segue para o pendrive pela Parte 2. Em ambas: uma entrada por linha, `#` começa comentário (a linha inteira ou o resto dela), linhas em branco são ignoradas e `\r` é descartado. Mantêm-se os nomes `.txt` (abrem com duplo clique no Bloco de Notas e `repos.txt` já existia no pendrive); nomes como `.repos` e `.isos` não trazem vantagem. Se uma lista não existir, avise no relatório e pule só a parte que depende dela.
+São arquivos de texto que o usuário edita no PC; a cópia mestre fica em `D:\pendrive` e segue para o pendrive pela Parte 2. Em todas: uma entrada por linha, `#` começa comentário (a linha inteira ou o resto dela), linhas em branco são ignoradas e `\r` é descartado. Mantêm-se os nomes `.txt` (abrem com duplo clique no Bloco de Notas e `repos.txt` já existia no pendrive); nomes como `.repos` e `.isos` não trazem vantagem. Se uma lista não existir, avise no relatório e pule só a parte que depende dela.
 
-- `D:\pendrive\repos\repos.txt` (vai para `E:\repos\repos.txt`): um repositório do GitHub por linha, no formato `dono/repo` (ex.: `davi-furtado/musicaliapp`). Cada um é clonado em `E:\repos\<repo>` se ainda não existir (Parte 1).
+- `D:\pendrive\repos\repos.txt` (vai para `E:\repos\repos.txt`): um repositório do GitHub por linha, no formato `dono/repo` (ex.: `davi-furtado/bisca`). Cada um é clonado em `E:\repos\<repo>` se ainda não existir (Parte 1).
 - `D:\pendrive\ISOs\ISOs.txt` (vai para `E:\ISOs\ISOs.txt`): um **nome exato de arquivo** de `D:\pendrive\ISOs` por linha. Só as ISOs listadas são copiadas para `E:\ISOs` (Parte 2). O arquivo é criado com todas as ISOs comentadas: o usuário escolhe tirando o `#`.
+- `D:\pendrive\repos\sites.txt` (vai para `E:\repos\sites.txt`): um site por linha, no formato `pasta branch` (ex.: `meu-site main`), em que `pasta` é o nome do repo em `D:\`. O build de cada um vai para `E:\<pasta>` (Parte 4).
+
+As listas são pessoais e ficam **fora** do repositório `templates`, que é público: nunca as inclua no commit da parte A.
 
 ## Parte 1: repositórios Git no pendrive
 
-Primeiro, **clone os que faltam** segundo `repos.txt`. Ignore linha fora do formato `dono/repo` (reporte). O repo completo `E:\repos\trindade-santa` é mantido normalmente (independe do `E:\trindade-santa` da Parte 4, que é só o build). Clone pelo endereço HTTPS, sem alterar nada do que já existe:
+Primeiro, **clone os que faltam** segundo `repos.txt`. Ignore linha fora do formato `dono/repo` (reporte). O repo completo de um site em `E:\repos` é mantido normalmente (independe da pasta da Parte 4, que é só o build). Clone pelo endereço HTTPS, sem alterar nada do que já existe:
 
 ```bash
 while IFS= read -r linha || [ -n "$linha" ]; do   # o "|| [ -n ... ]" pega a última linha sem quebra final
@@ -78,13 +82,13 @@ while IFS= read -r linha || [ -n "$linha" ]; do   # o "|| [ -n ... ]" pega a úl
 done < /d/pendrive/repos/repos.txt
 ```
 
-Depois, **descubra** os repositórios a cada execução (não há outra lista fixa). É repositório toda pasta que contenha `.git` em `E:\repos\*`, em `E:\*` (primeiro nível) ou em `E:\*\*` (segundo nível), ignorando `ISOs`, `System Volume Information` e `E:\trindade-santa` (essa é tratada na Parte 4). Atualize **sem perder trabalho** (Bash, sintaxe POSIX):
+Depois, **descubra** os repositórios a cada execução (não há outra lista fixa). É repositório toda pasta que contenha `.git` em `E:\repos\*`, em `E:\*` (primeiro nível) ou em `E:\*\*` (segundo nível), ignorando `ISOs`, `System Volume Information` e as pastas de `sites.txt` (tratadas na Parte 4). Atualize **sem perder trabalho** (Bash, sintaxe POSIX):
 
 ```bash
 for g in /e/*/.git /e/*/*/.git; do
   [ -e "$g" ] || continue
   d=$(dirname "$g")
-  case "$d" in /e/ISOs*|/e/System\ Volume\ Information*|"/e/trindade-santa"*) continue;; esac
+  case "$d" in /e/ISOs*|/e/System\ Volume\ Information*) continue;; esac
   echo "== ${d#/e/} [$(git -C "$d" branch --show-current)]"
   if [ -n "$(git -C "$d" status --porcelain)" ]; then
     echo "PULADO: há alterações locais não commitadas"
@@ -133,7 +137,7 @@ Depois, sem `/L`, a mesma linha de fato copia. Regras:
 
 - `/E /XO`: copia arquivos novos e mais recentes, **sem apagar** nada do destino (nunca use `/MIR` nem `/PURGE`) e sem sobrescrever arquivo mais novo em `E:\`.
 - Arquivos soltos na raiz de `D:\pendrive` (se houver) são copiados do mesmo jeito para a raiz de `E:\`.
-- **Qualquer arquivo ou pasta que esteja em `E:\` e não exista em `D:\pendrive` não deve ser alterado** (nem apagado, movido, renomeado ou sobrescrito), ex.: `repos`. As únicas exceções são o `youtube-downloader.exe` (Parte 3) e a pasta `Trindade Santa` (Parte 4), regenerados de propósito.
+- **Qualquer arquivo ou pasta que esteja em `E:\` e não exista em `D:\pendrive` não deve ser alterado** (nem apagado, movido, renomeado ou sobrescrito), ex.: `repos`. As únicas exceções são o `youtube-downloader.exe` (Parte 3) e as pastas de `sites.txt` (Parte 4), regenerados de propósito.
 - Se `D:\pendrive` tiver uma pasta nova, ela é criada no pendrive; mencione isso no relatório.
 
 ### ISOs (só as de ISOs.txt)
@@ -179,24 +183,25 @@ Se o build der certo:
 
 O build leva alguns minutos; rode em segundo plano se passar do limite do shell.
 
-## Parte 4: site Trindade Santa (só o dist)
+## Parte 4: sites prontos (só o dist)
 
-No pendrive o site fica **somente como build**: `E:\trindade-santa` contém o conteúdo da pasta `dist` gerada pela branch `dominio-proprio` do repo `D:\trindade-santa` (domínio próprio, base `/`). Nunca copie o repositório em si para `E:\trindade-santa` (o repo completo fica em `E:\repos`, via `repos.txt`). Use a branch `dominio-proprio` da `origin` (já publicada); só o que está commitado e enviado entra no build. Não mexa na árvore de trabalho de `D:\trindade-santa` (pode ter alterações não commitadas): construa num worktree temporário.
+Cada site de `sites.txt` vai para o pendrive **somente como build**: `E:\<pasta>` contém o conteúdo da pasta `dist` gerada pela branch indicada do repo `D:\<pasta>`. Nunca copie o repositório em si para `E:\<pasta>` (o repo completo fica em `E:\repos`, via `repos.txt`). Só o que está commitado e enviado para a `origin` entra no build. Não mexa na árvore de trabalho de `D:\<pasta>` (pode ter alterações não commitadas): construa num worktree temporário. Para cada linha da lista:
 
 ```powershell
-$repo = 'D:\trindade-santa'; $branch = 'dominio-proprio'; $tmp = Join-Path $env:TEMP 'ts-build'
-git -C $repo fetch origin $branch 2>&1           # origin via SSH; deixa o commit em FETCH_HEAD
-$ref = (git -C $repo rev-parse --verify --quiet FETCH_HEAD)   # vazio = branch inexistente no remote: PULE esta parte e avise
+$pasta, $branch = '<pasta>', '<branch>'          # da linha de sites.txt
+$repo = "D:\$pasta"; $tmp = Join-Path $env:TEMP "site-$pasta"
+git -C $repo fetch origin $branch 2>&1           # deixa o commit em FETCH_HEAD
+if ($LASTEXITCODE -ne 0) { "branch inexistente: $branch"; return }   # PULE este site e avise
 if (Test-Path $tmp) { git -C $repo worktree remove --force $tmp }
-git -C $repo worktree add --detach $tmp $ref
+git -C $repo worktree add --detach $tmp FETCH_HEAD
 cd $tmp; npm ci; npm run build
 ```
 
-- Se a branch não existir (não existe no remote) ou o build falhar, **não toque** em `E:\trindade-santa` e reporte.
-- Se o build der certo, espelhe: `robocopy "$tmp\dist" "E:\trindade-santa" /MIR /NJH /NJS /NDL /NP`. Esta é a **única** pasta onde `/MIR` é permitido, porque é 100% gerada.
-- Depois remova o worktree (`git -C $repo worktree remove --force $tmp`) e confira que `E:\trindade-santa\index.html` existe.
-- `E:\repos\trindade-santa` (repo completo, vindo de `repos.txt`) convive com `E:\trindade-santa` (só o build): são coisas diferentes, não avise nem apague nenhum dos dois.
+- Se a branch não existir ou o build falhar, **não toque** em `E:\<pasta>` e reporte.
+- Se o build der certo, espelhe: `robocopy "$tmp\dist" "E:\$pasta" /MIR /NJH /NJS /NDL /NP`. Estas são as **únicas** pastas onde `/MIR` é permitido, porque são 100% geradas. Antes, confira que `$pasta` não está vazio e que `$tmp\dist\index.html` existe.
+- Depois remova o worktree (`git -C $repo worktree remove --force $tmp`) e confira que `E:\<pasta>\index.html` existe.
+- `E:\repos\<pasta>` (repo completo) convive com `E:\<pasta>` (só o build): são coisas diferentes, não avise nem apague nenhum dos dois.
 
 ## Relatório final
 
-Uma tabela curta. Repositórios descobertos: caminho, branch, resultado (já atualizado / N commits / pulado + motivo / erro de rede). Arquivos: pasta, quantos arquivos copiados ou "já em dia". Inclua o resultado do exe (tamanho, data, build ok/falhou) e do site Trindade Santa (commit da branch usada, build ok/falhou/branch inexistente). Inclua o resultado dos clones de `repos.txt` (clonado / já existia / falhou) e das ISOs de `ISOs.txt` (copiada / já em dia / não encontrada em D: / sem espaço), mais as ISOs de `E:\ISOs` fora da lista e os repos fora da lista, só citados.
+Uma tabela curta. Repositórios descobertos: caminho, branch, resultado (já atualizado / N commits / pulado + motivo / erro de rede). Arquivos: pasta, quantos arquivos copiados ou "já em dia". Inclua o resultado do exe (tamanho, data, build ok/falhou) e de cada site de `sites.txt` (commit da branch usada, build ok/falhou/branch inexistente). Inclua o resultado dos clones de `repos.txt` (clonado / já existia / falhou) e das ISOs de `ISOs.txt` (copiada / já em dia / não encontrada em D: / sem espaço), mais as ISOs de `E:\ISOs` fora da lista e os repos fora da lista, só citados.
