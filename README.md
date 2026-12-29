@@ -23,7 +23,7 @@ Guarda num lugar só o que eu repetiria a cada projeto novo ou computador format
 - Um comando que pergunta a stack e monta o projeto.
 - Modelos de site com Astro, Vite e HTML puro, prontos para o GitHub Pages.
 - Docker para sites e projetos Python.
-- `.gitignore`, `.editorconfig` e CI para projetos Python.
+- CI para sites e projetos Python, com `.gitignore` e `.editorconfig`.
 - Modelo de README em português e inglês.
 - Instruções para agentes de código e skills globais do Claude Code.
 - Configurações e extensões do VS Code.
@@ -53,6 +53,8 @@ O script pergunta o nome, a stack e o que incluir. Ele nunca escreve em uma past
 | `vite` | aplicativos em React, quase todos interativos | `--ts`, `--docker`, `--pages` |
 | `html` | páginas simples, com Bootstrap | `--docker`, `--pages` |
 | `python` | scripts, bots e APIs, com [uv](https://docs.astral.sh/uv/) | `--docker`, `--ci` |
+
+Os sites já vêm com o CI ligado, que roda lint, formatação, testes e build no GitHub Actions; desligue com `--no-ci`.
 
 Todo projeto já vem com `.editorconfig`, `.gitignore`, READMEs em português e inglês, arquivos para agentes, licença MIT e Git iniciado. Para criar sem perguntas:
 
@@ -98,6 +100,7 @@ python/                       Docker, .gitignore, .editorconfig e CI de projetos
 cli/                          script que cria os projetos
   stacks.js                   stacks e extras oferecidos
 web/                          modelos de sites
+  ci/                         CI dos sites: lint, formatação, testes e build
   astro-react/                o que entra a mais com --react
   astro/                      Astro + Tailwind v4, ESLint, Docker e deploy no GitHub Pages
   html-estatico/              HTML/CSS/JS puro, com Docker e deploy no GitHub Pages

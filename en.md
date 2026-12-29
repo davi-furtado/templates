@@ -23,7 +23,7 @@ Keeps in one place what I would otherwise repeat for every new project or freshl
 - A command that asks for the stack and builds the project.
 - Website templates with Astro, Vite and plain HTML, ready for GitHub Pages.
 - Docker for websites and Python projects.
-- `.gitignore`, `.editorconfig` and CI for Python projects.
+- CI for websites and Python projects, with `.gitignore` and `.editorconfig`.
 - README template in Portuguese and English.
 - Instructions for coding agents and global Claude Code skills.
 - VS Code settings and extensions.
@@ -53,6 +53,8 @@ The script asks for the name, the stack and what to include (the questions are i
 | `vite` | React apps that are mostly interactive | `--ts`, `--docker`, `--pages` |
 | `html` | simple pages, with Bootstrap | `--docker`, `--pages` |
 | `python` | scripts, bots and APIs, with [uv](https://docs.astral.sh/uv/) | `--docker`, `--ci` |
+
+Websites come with CI on, which runs lint, formatting, tests and build on GitHub Actions; turn it off with `--no-ci`.
 
 Every project comes with `.editorconfig`, `.gitignore`, READMEs in Portuguese and English, files for agents, the MIT license and Git started. To create one without questions:
 
@@ -88,7 +90,7 @@ readme/       README template, in Portuguese and English
 vscode/       VS Code settings, extensions and markdownlint rules
 python/       Docker, .gitignore, .editorconfig and CI for uv projects
 cli/          script that creates the projects
-web/          website templates: astro, astro-react, html-estatico, vite and vite-react
+web/          website templates: astro, astro-react, ci, html-estatico, vite and vite-react
 pendrive/     what goes on the USB drive: Windows installation and Ventoy
 apps/         app settings: Xournal++
 ```
