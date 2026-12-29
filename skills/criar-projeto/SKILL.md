@@ -40,7 +40,7 @@ Termine com um resumo de todas as decisões e peça aprovação.
 
 | Stack | Como criar |
 |---|---|
-| Python com uv (padrão para Python) | `uv init <dir> --vcs none`, `uv add --directory <dir> <lib>`, `uv add --directory <dir> --dev pytest ruff`. Versione `uv.lock` e `.python-version`; outra versão com `--python` |
+| Python com uv (padrão para Python) | `uv init <dir> --vcs none`, `uv add --directory <dir> <lib>`, `uv add --directory <dir> --dev pytest ruff`. Versione `uv.lock` e `.python-version`; outra versão com `--python`. Copie `D:\templates\python` (Docker, `.gitignore`, `.editorconfig` e CI) |
 | Python só com pip | `python -m venv <dir>\.venv`, depois `<dir>\.venv\Scripts\python -m pip install <lib> pytest ruff`. Dependências com versão fixa em `requirements.txt` (execução) e `requirements-dev.txt` (começa com `-r requirements.txt`). Sem `uv` |
 | HTML, CSS, JS estático | copie `D:\templates\web\html-estatico` |
 | Astro | copie `D:\templates\web\astro`. Sem o template: `npm create astro@latest <dir> -- --template minimal --no-git --yes` |
@@ -85,7 +85,7 @@ Se `D:\<nome>` já existir com conteúdo, pare e pergunte.
 
 ### Esqueleto
 
-1. **Há template em `D:\templates`** (ex.: `web/astro`, `web/html-estatico`, `web/vite`): copie os arquivos, inclusive os ocultos, sem `node_modules`, `dist` nem caches, e siga o `README.md` do template, se houver. Arquivo de workflow solto vai para `.github/workflows/`. Atualize versões antigas de dependências e actions. Não altere o `D:\templates`.
+1. **Há template em `D:\templates`** (ex.: `web/astro`, `web/html-estatico`, `web/vite`, `python`, `php`): copie os arquivos, inclusive os ocultos, sem `node_modules`, `dist` nem caches, e siga o `README.md` do template, se houver. Arquivo de workflow solto vai para `.github/workflows/`. Atualize versões antigas de dependências e actions. Não altere o `D:\templates`.
 2. **Sem template:** use a linha da stack em [Stacks padrão](#stacks-padrão). Python é com `uv`; `pip` só se o usuário escolher.
 3. **Fora da lista:** use a ferramenta oficial da stack, quando houver.
 
@@ -95,7 +95,7 @@ Valem sobre o que vier do template ou do gerador (incluindo `end_of_line` e lice
 
 **Agentes:** copie `D:\templates\agentes\` (`AGENTS.md`, `CLAUDE.md`, `ligar-claude.ps1`) para a raiz. Preencha o `AGENTS.md`; o `CLAUDE.md` fica só com `@AGENTS.md`. Rode `.\ligar-claude.ps1`, que liga `.claude\skills` a `.agents\skills` por junção, e ponha `.claude/` no `.gitignore`. Skills do projeto vão em `.agents\skills`.
 
-**README.md:** nome, descrição, stack, requisitos, como instalar, rodar, testar e fazer deploy, licença. Só comandos que você executou e funcionaram; os não testados, marque como não testados.
+**README.md e en.md:** copie `D:\templates\readme\` e siga o `LEIAME.md` dessa pasta (seções, badges e versão em inglês). Só comandos que você executou e funcionaram; os não testados, marque como não testados.
 
 **.editorconfig:**
 
@@ -120,6 +120,8 @@ indent_size = 4
 ```
 
 Linguagem fora da lista que por convenção usa 4 espaços entra no grupo de 4. Ajuste o formatador (Prettier, Ruff etc.) para não contradizer este arquivo.
+
+**Docker:** se o projeto roda em contêiner, use o `Dockerfile` e o `.dockerignore` do template da stack (`web/astro`, `web/html-estatico`, `python` ou `php`). Construa e rode a imagem antes de citá-la no README. Segredo nunca entra na imagem.
 
 **.gitignore:** conforme a stack escolhida (dependências, build, caches, cobertura, logs), sempre com `.env` e `.env.*` e, se houver exemplo, `!.env.example`.
 
