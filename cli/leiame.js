@@ -164,7 +164,7 @@ export function preencher(modelo, opcoes, idioma) {
     badges.join('\n'),
     t(
       '🇧🇷 Português | [🇺🇸 English](en.md)',
-      '🇺🇸 English | [🇧🇷 Português](README.md)'
+      '[🇧🇷 Português](README.md) | 🇺🇸 English'
     ),
     ...(pages
       ? [
