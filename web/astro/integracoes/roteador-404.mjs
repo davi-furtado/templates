@@ -99,6 +99,7 @@ export default function roteador404() {
         const arquivoComBarra = p.endsWith('/') && sit.arquivo && !sit.pasta
         if (
           ehNavegacao &&
+          tem('src/pages/404.astro', 'public/404.html') &&
           p !== '/' &&
           (arquivoComBarra || (!sit.arquivo && !sit.pasta))
         ) {
