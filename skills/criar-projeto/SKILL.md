@@ -85,7 +85,7 @@ Se `D:\<nome>` já existir com conteúdo, pare e pergunte.
 
 ### Esqueleto
 
-1. **Há template em `D:\templates`** (ex.: `web/astro`, `web/html-estatico`, `web/vite`, `python`, `php`): copie os arquivos, inclusive os ocultos, sem `node_modules`, `dist` nem caches, e siga o `README.md` do template, se houver. Arquivo de workflow solto vai para `.github/workflows/`. Atualize versões antigas de dependências e actions. Não altere o `D:\templates`.
+1. **Há template em `D:\templates`** (ex.: `web/astro`, `web/html-estatico`, `web/vite`, `python`): copie os arquivos, inclusive os ocultos, sem `node_modules`, `dist` nem caches, e siga o `README.md` do template, se houver. Arquivo de workflow solto vai para `.github/workflows/`. Atualize versões antigas de dependências e actions. Não altere o `D:\templates`.
 2. **Sem template:** use a linha da stack em [Stacks padrão](#stacks-padrão). Python é com `uv`; `pip` só se o usuário escolher.
 3. **Fora da lista:** use a ferramenta oficial da stack, quando houver.
 
@@ -121,7 +121,7 @@ indent_size = 4
 
 Linguagem fora da lista que por convenção usa 4 espaços entra no grupo de 4. Ajuste o formatador (Prettier, Ruff etc.) para não contradizer este arquivo.
 
-**Docker:** se o projeto roda em contêiner, use o `Dockerfile` e o `.dockerignore` do template da stack (`web/astro`, `web/html-estatico`, `python` ou `php`). Construa e rode a imagem antes de citá-la no README. Segredo nunca entra na imagem.
+**Docker:** se o projeto roda em contêiner, use o `Dockerfile` e o `.dockerignore` do template da stack (`web/astro`, `web/html-estatico` ou `python`). Construa e rode a imagem antes de citá-la no README. Segredo nunca entra na imagem.
 
 **.gitignore:** conforme a stack escolhida (dependências, build, caches, cobertura, logs), sempre com `.env` e `.env.*` e, se houver exemplo, `!.env.example`.
 
