@@ -7,7 +7,7 @@
   "scripts": {
     "prepare-assets": "node copy-assets.js",
     "postinstall": "node copy-assets.js",
-    "dev": "serve --listen 3000 .",
+    "dev": "serve --listen 80 .",
     "format": "prettier --write \"**/*.{html,css,js,json}\"",
     "format:check": "prettier --check \"**/*.{html,css,js,json}\""
   },

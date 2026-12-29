@@ -6,6 +6,6 @@ export default defineConfig(({ command, isPreview }) => ({
   base: command === 'build' || isPreview ? '/REPO/' : '/',
   plugins: [react()],
   /* host: true = 0.0.0.0, para abrir no celular pelo IP do PC */
-  server: { host: true },
-  preview: { host: true }
+  server: { port: 80, host: true },
+  preview: { port: 80, host: true }
 }))

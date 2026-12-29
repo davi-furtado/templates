@@ -42,7 +42,8 @@ function dados(opcoes) {
       requisito: NODE,
       instalar: 'npm install',
       rodar: 'npm run dev',
-      endereco: 'http://localhost:4321/',
+      endereco: 'http://localhost/',
+      outraPorta: 'npm run dev -- --port 4321',
       conferir: 'npm run lint\nnpm run format:check\nnpm run build',
       estrutura: [
         ['astro.config.mjs', 'configuração do site', 'site configuration'],
@@ -72,7 +73,7 @@ function dados(opcoes) {
         ],
         ...(copiar ? [COPIADOR] : [])
       ],
-      porta: `8080/${pages ? `${nome}/` : ''}`
+      caminho: pages ? `${nome}/` : ''
     },
     vite: {
       badges: [
@@ -84,7 +85,8 @@ function dados(opcoes) {
       requisito: NODE,
       instalar: 'npm install',
       rodar: 'npm run dev',
-      endereco: 'http://localhost:5173/',
+      endereco: 'http://localhost/',
+      outraPorta: 'npm run dev -- --port 4321',
       conferir: 'npm run lint\nnpm run build',
       estrutura: [
         [
@@ -101,14 +103,15 @@ function dados(opcoes) {
         ['src/', 'código do aplicativo', 'app code'],
         ...(copiar ? [COPIADOR] : [])
       ],
-      porta: `8080/${pages ? `${nome}/` : ''}`
+      caminho: pages ? `${nome}/` : ''
     },
     html: {
       badges: ['HTML5', 'JavaScript', ...(copiar ? ['Bootstrap'] : [])],
       requisito: NODE,
       instalar: copiar ? 'npm install' : '',
-      rodar: copiar ? 'npm run dev' : 'npx serve --listen 3000 .',
-      endereco: 'http://localhost:3000/',
+      rodar: copiar ? 'npm run dev' : 'npx serve --listen 80 .',
+      endereco: 'http://localhost/',
+      outraPorta: 'npx serve --listen 4321 .',
       conferir: copiar
         ? 'npm run format:check'
         : `${PRETTIER} --check ${ARQUIVOS_HTML}`,
@@ -127,7 +130,7 @@ function dados(opcoes) {
             ]
           : [])
       ],
-      porta: '8080/'
+      caminho: ''
     },
     python: {
       badges: ['Python'],
@@ -210,13 +213,14 @@ export function preencher(modelo, opcoes, idioma) {
 
   let texto = `${cabecalho}\n${modelo.slice(modelo.indexOf(t('\n## Sobre\n', '\n## About\n')))}`
 
+  const temSite = Boolean(d.endereco)
   const comDocker = docker
     ? `\n\n### ${t('Com Docker', 'With Docker')}\n\n${t(
         'Em vez dos passos acima, com o [Docker](https://docs.docker.com/get-started/get-docker/) instalado, rode na pasta do projeto:',
         'Instead of the steps above, with [Docker](https://docs.docker.com/get-started/get-docker/) installed, run this in the project folder:'
       )}\n\n${bash(
-        `docker build -t ${nome.toLowerCase()} .\ndocker run --rm ${d.porta ? '-p 8080:8080 ' : ''}${nome.toLowerCase()}`
-      )}${d.porta ? `\n\n${t('Abra', 'Open')} \`http://localhost:${d.porta}\`.` : ''}`
+        `docker build -t ${nome.toLowerCase()} .\ndocker run --rm ${temSite ? '-p 80:8080 ' : ''}${nome.toLowerCase()}`
+      )}${temSite ? `\n\n${t('Abra', 'Open')} \`http://localhost/${d.caminho}\`.` : ''}`
     : ''
 
   const largura = Math.max(...d.estrutura.map(([arquivo]) => arquivo.length))
@@ -239,7 +243,9 @@ export function preencher(modelo, opcoes, idioma) {
       )}${comDocker}`,
     [t('Como usar', 'Usage')]:
       bash(d.rodar) +
-      (d.endereco ? `\n\n${t('Abra', 'Open')} \`${d.endereco}\`.` : ''),
+      (temSite
+        ? `\n\n${t('Abra', 'Open')} \`${d.endereco}\`. ${t('Se a porta 80 estiver ocupada ou bloqueada, rode', 'If port 80 is busy or blocked, run')} \`${d.outraPorta}\`.`
+        : ''),
     [t('Seção livre do projeto', 'Project-specific section')]: null,
     [t('Desenvolvimento', 'Development')]: `${t(
       'Antes de enviar uma mudança:',

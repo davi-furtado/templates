@@ -15,7 +15,7 @@ export default defineConfig({
   site: `https://${USUARIO}.github.io`,
   base: emBuild ? `/${REPO}` : '/',
   /* host: true = 0.0.0.0, para abrir o site no celular pelo IP do PC (dev e preview) */
-  server: { port: 4321, host: true },
+  server: { port: 80, host: true },
   /* pagina.html em vez de pagina/index.html: o GitHub Pages entrega /pagina a partir de pagina.html */
   build: { format: 'preserve' },
   integrations: [roteador404()],

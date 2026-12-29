@@ -19,7 +19,7 @@ npm install
 npm run dev
 ```
 
-Abra http://localhost:4321. O servidor escuta em `0.0.0.0`, então dá para abrir pelo celular na mesma rede com `http://IP-DO-PC:4321/`.
+Abra http://localhost. O servidor usa a porta 80; se ela estiver ocupada ou bloqueada, rode `npm run dev -- --port 4321`. O servidor escuta em `0.0.0.0`, então dá para abrir pelo celular na mesma rede com `http://IP-DO-PC/`.
 
 | Comando | O que faz |
 | --- | --- |
@@ -50,10 +50,10 @@ Depois do primeiro `npm install` (que cria o `package-lock.json`):
 
 ```bash
 docker build -t meu-site .
-docker run --rm -p 8080:8080 meu-site
+docker run --rm -p 80:8080 meu-site
 ```
 
-Abra `http://localhost:8080/REPO/`.
+Abra `http://localhost/REPO/`.
 
 ## Bibliotecas servidas como arquivo
 
