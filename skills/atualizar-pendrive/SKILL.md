@@ -1,6 +1,6 @@
 ---
 name: atualizar-pendrive
-description: Use quando o usuário pedir para atualizar, sincronizar ou salvar o pendrive (E:\) ou o D:\templates - repos e arquivos do pendrive, ISOs, settings.json e extensões do VS Code, skills.
+description: Use quando o usuário pedir para atualizar, sincronizar ou salvar o pendrive (E:\) ou o D:\templates - repos e arquivos do pendrive, ISOs, Ventoy em pendrive vazio, settings.json e extensões do VS Code, skills.
 ---
 
 # Atualizar templates e pendrive
@@ -54,7 +54,41 @@ foreach ($s in 'atualizar-pendrive', 'criar-projeto') {
 
 ## Parte B: pendrive (E:\)
 
-Quatro partes: (1) repositórios Git: os listados em `repos.txt` são clonados se faltarem e todos os que estiverem no pendrive são atualizados; (2) arquivos de `D:\pendrive` copiados para `E:\`, mais as ISOs listadas em `ISOs.txt`; (3) o executável `E:\youtube-downloader.exe`, gerado a partir do repo em `D:\youtube-downloader`; (4) os sites listados em `sites.txt`, só o `dist` de cada um. Se `E:\` não existir, avise que o pendrive pode não estar conectado e pare.
+Quatro partes: (1) repositórios Git: os listados em `repos.txt` são clonados se faltarem e todos os que estiverem no pendrive são atualizados; (2) arquivos de `D:\pendrive` copiados para `E:\`, mais as ISOs listadas em `ISOs.txt`; (3) o executável `E:\youtube-downloader.exe`, gerado a partir do repo em `D:\youtube-downloader`; (4) os sites listados em `sites.txt`, só o `dist` de cada um. Se `E:\` não existir, avise que o pendrive pode não estar conectado e pare. Se ele estiver **vazio**, instale o Ventoy antes (próxima seção).
+
+## Pendrive vazio: instalar o Ventoy
+
+Instalar o Ventoy **formata o disco inteiro**. O usuário já autorizou a instalação quando o pendrive está vazio, então não pergunte de novo, mas só siga se **todas** as conferências abaixo passarem. Se o pendrive já tem o Ventoy, pule esta seção. Se alguma conferência falhar, não instale: mostre o motivo e pergunte.
+
+```powershell
+$disco = Get-Partition -DriveLetter E | Get-Disk
+$particoes = Get-Partition -DiskNumber $disco.Number
+$rotulos = $particoes | Get-Volume -ErrorAction SilentlyContinue | ForEach-Object FileSystemLabel
+$arquivos = Get-ChildItem E:\ -Force -ErrorAction Stop | Where-Object Name -notin 'System Volume Information', '$RECYCLE.BIN'
+
+if ($rotulos -contains 'VTOYEFI') { 'Já tem o Ventoy: pule para a Parte 1.' }
+elseif ($disco.BusType -ne 'USB' -or $disco.IsBoot -or $disco.IsSystem) { 'NÃO INSTALE: não é um pendrive USB.' }
+elseif ($arquivos) { 'NÃO INSTALE: há arquivos.'; $arquivos.Name }
+elseif (@($particoes).Count -ne 1) { 'NÃO INSTALE: há outras partições no disco, que podem ter arquivos.' }
+else { "VAZIO: disco $($disco.Number), $($disco.FriendlyName), $([math]::Round($disco.Size / 1GB)) GB" }
+```
+
+Só com o resultado `VAZIO`, diga ao usuário o modelo e o tamanho e instale. Se o Ventoy não estiver no PC, instale-o com `winget install --id Ventoy.Ventoy -e`.
+
+```powershell
+$exe = Get-ChildItem "$env:LOCALAPPDATA\Microsoft\WinGet\Packages\Ventoy.Ventoy*" -Recurse -Filter Ventoy2Disk.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+if (-not $exe) { throw 'Ventoy2Disk.exe não encontrado: pergunte ao usuário onde está.' }
+$fim = Join-Path $exe.DirectoryName 'cli_done.txt'
+Remove-Item $fim -ErrorAction SilentlyContinue
+Start-Process $exe.FullName -ArgumentList 'VTOYCLI', '/I', '/Drive:E:' -WorkingDirectory $exe.DirectoryName -Verb RunAs -Wait
+if ((Test-Path $fim) -and (Get-Content $fim -Raw).Trim() -eq '0') { 'Ventoy instalado.' } else { 'FALHOU: veja cli_log.txt na mesma pasta.' }
+Get-Volume | Where-Object FileSystemLabel -in 'Ventoy', 'VTOYEFI' | Format-Table DriveLetter, FileSystemLabel, Size
+```
+
+- Nunca use `/NOUSBCheck`, que desliga a proteção contra apagar um disco interno.
+- A partição que recebe os arquivos é a de rótulo `Ventoy`, não a `VTOYEFI`. Se ela não ficou com a letra `E`, pare e peça ao usuário para trocar a letra, porque o resto da skill usa `E:\`.
+- Se falhar, não tente de novo sozinho: mostre o log.
+- Depois, siga para as partes 1 a 4, que clonam os repositórios e copiam o `ventoy.json`, as ISOs e o resto.
 
 ## As listas: repos.txt, ISOs.txt e sites.txt
 
@@ -204,4 +238,4 @@ cd $tmp; npm ci; npm run build
 
 ## Relatório final
 
-Uma tabela curta. Repositórios descobertos: caminho, branch, resultado (já atualizado / N commits / pulado + motivo / erro de rede). Arquivos: pasta, quantos arquivos copiados ou "já em dia". Inclua o resultado do exe (tamanho, data, build ok/falhou) e de cada site de `sites.txt` (commit da branch usada, build ok/falhou/branch inexistente). Inclua o resultado dos clones de `repos.txt` (clonado / já existia / falhou) e das ISOs de `ISOs.txt` (copiada / já em dia / não encontrada em D: / sem espaço), mais as ISOs de `E:\ISOs` fora da lista e os repos fora da lista, só citados.
+Uma tabela curta. Se o Ventoy foi instalado, comece por isso (disco e tamanho). Repositórios descobertos: caminho, branch, resultado (já atualizado / N commits / pulado + motivo / erro de rede). Arquivos: pasta, quantos arquivos copiados ou "já em dia". Inclua o resultado do exe (tamanho, data, build ok/falhou) e de cada site de `sites.txt` (commit da branch usada, build ok/falhou/branch inexistente). Inclua o resultado dos clones de `repos.txt` (clonado / já existia / falhou) e das ISOs de `ISOs.txt` (copiada / já em dia / não encontrada em D: / sem espaço), mais as ISOs de `E:\ISOs` fora da lista e os repos fora da lista, só citados.
