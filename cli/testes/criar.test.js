@@ -74,7 +74,7 @@ for (const [stack, extras] of Object.entries(TUDO)) {
       const projeto = criar(`${stack}-${caso}`, '--stack', stack, ...args)
       const completo = caso === 'completo'
 
-      for (const arquivo of ['.editorconfig', '.gitignore']) {
+      for (const arquivo of ['.editorconfig', '.gitattributes', '.gitignore']) {
         assert.ok(projeto.tem(arquivo), arquivo)
       }
       assert.match(projeto.ler('.gitignore'), /^\.env$/m)

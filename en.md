@@ -58,7 +58,7 @@ The script asks for the name, the stack and what to include (the questions are i
 
 CI comes on in Astro, in Vite and in HTML with `--copy-assets`. It runs lint, formatting, tests and build on GitHub Actions; turn it off with `--no-ci`.
 
-Every project comes with `.editorconfig`, `.gitignore`, READMEs in Portuguese and English, files for agents, the MIT license and Git started. To create one without questions:
+Every project comes with `.editorconfig`, `.gitattributes` (LF line endings), `.gitignore`, READMEs in Portuguese and English, files for agents, the MIT license and Git started. To create one without questions:
 
 ```bash
 npx github:davi-furtado/templates my-site --stack astro --react --docker --descricao "O que o site faz" --descricao-en "What the site does"

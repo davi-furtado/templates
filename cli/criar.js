@@ -488,6 +488,8 @@ export async function criar(opcoes, informar = () => {}) {
     await ignorar(pasta, 'src/')
   }
   await MONTAR[stack](pasta, opcoes)
+  // o git baixa tudo em LF, em qualquer computador
+  await writeFile(join(pasta, '.gitattributes'), '* text=auto eol=lf\n')
   if (opcoes.ci && stack !== 'python') await ciDoSite(pasta, opcoes)
   await copiarExtras(pasta, opcoes)
 
