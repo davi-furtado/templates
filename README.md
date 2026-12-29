@@ -85,38 +85,49 @@ Veja todas as opções com `npx github:davi-furtado/templates --help`.
 
 ### Estrutura
 
+Gerada com o [PyleTree](https://github.com/davi-furtado/pyletree) (`pyletree -git -d -n -i "agentes/*" "apps/xournalpp/*" "cli/testes/*" "pendrive/*/*" "python/*" "readme/*" "skills/*/*" "web/*/*"`); os comentários foram acrescentados à mão:
+
 ```text
-agentes/                      instruções para agentes, copiadas para todo projeto novo
-  AGENTS.md                   instruções do projeto
-  CLAUDE.md                   só importa o AGENTS.md
-  ligar-claude.ps1            liga .claude\skills a .agents\skills
-skills/                       skills globais do Claude Code
-  atualizar-pendrive          atualiza este repo e o pendrive
-  criar-projeto               cria um projeto novo
-readme/                       modelo de README, em português e inglês
-vscode/                       configuração do VS Code
-  settings.json               configurações do usuário (organizado por seção e por linguagem)
-  extensions.txt              extensões instaladas, uma por linha (code --install-extension)
-  .markdownlint.json          regras do markdownlint
-python/                       Docker, .gitignore, .editorconfig e CI de projetos com uv
-cli/                          script que cria os projetos
-  stacks.js                   stacks e extras oferecidos
-web/                          modelos de sites
-  astro-bootstrap/            páginas do Astro com --copy-assets
-  copy-assets/                script que copia bibliotecas do npm, para Astro e Vite
-  html-copy-assets/           o que muda no HTML com --copy-assets
-  ci/                         CI dos sites: lint, formatação, testes e build
-  astro-react/                o que entra a mais com --react
-  astro/                      Astro + Tailwind v4, ESLint, Docker e deploy no GitHub Pages
-  html-estatico/              HTML/CSS/JS puro, com Docker e deploy no GitHub Pages
-  vite-react/                 configuração aplicada sobre o gerador oficial do Vite
-  vite/                       configuração do Vite e roteador para o servidor de desenvolvimento
-pendrive/                     o que fica no pendrive (espelha D:\pendrive)
-  windows-installation/       install.ps1 (pós-instalação), autounattend.xml, Windhawk
-  ventoy/                     ventoy.json
-apps/                         configuração de programas
-  xournalpp/                  paletas, barra de ferramentas e configurações
-.editorconfig                 padrão de formatação deste repositório
+templates/
+├── agentes/                   # instruções para agentes, copiadas para todo projeto novo
+├── apps/                      # configuração de programas
+│   └── xournalpp/             # paletas, barra de ferramentas e configurações
+├── cli/                       # script que cria os projetos
+│   ├── testes/                # criam um projeto de cada stack
+│   ├── criar.js
+│   ├── index.js
+│   ├── leiame.js              # README de cada projeto
+│   └── stacks.js              # stacks e extras oferecidos
+├── pendrive/                  # o que fica no pendrive (espelha D:\pendrive)
+│   ├── ventoy/                # ventoy.json
+│   └── windows-installation/  # install.ps1 (pós-instalação), autounattend.xml, Windhawk
+├── python/                    # Docker, .gitignore, .editorconfig e CI de projetos com uv
+├── readme/                    # modelo de README, em português e inglês
+├── skills/                    # skills globais do Claude Code
+│   ├── atualizar-pendrive/    # atualiza este repo e o pendrive
+│   └── criar-projeto/         # cria um projeto novo
+├── vscode/                    # configuração do VS Code
+│   ├── .markdownlint.json     # regras do markdownlint
+│   ├── extensions.txt         # extensões instaladas (code --install-extension)
+│   └── settings.json          # configurações do usuário (por seção e por linguagem)
+├── web/                       # modelos de sites
+│   ├── astro/                 # Astro + Tailwind v4, ESLint, Docker e deploy no GitHub Pages
+│   ├── astro-bootstrap/       # páginas do Astro com --copy-assets
+│   ├── astro-react/           # o que entra a mais com --react
+│   ├── ci/                    # CI dos sites: lint, formatação, testes e build
+│   ├── copy-assets/           # script que copia bibliotecas do npm, para Astro e Vite
+│   ├── html-copy-assets/      # o que muda no HTML com --copy-assets
+│   ├── html-estatico/         # HTML/CSS/JS puro, com Docker e deploy no GitHub Pages
+│   ├── vite/                  # configuração do Vite e roteador para o servidor de desenvolvimento
+│   └── vite-react/            # configuração aplicada sobre o gerador oficial do Vite
+├── .editorconfig              # padrão de formatação deste repositório
+├── .gitattributes
+├── .gitignore
+├── en.md                      # este README em inglês
+├── LICENSE
+├── package-lock.json
+├── package.json
+└── README.md
 ```
 
 Nos modelos, o `.gitignore` se chama `_gitignore`, porque o npm não empacota arquivos com o nome original; o script renomeia. Ao mudar um modelo ou o script, rode os testes, que criam um projeto de cada stack:
