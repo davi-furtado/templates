@@ -96,6 +96,9 @@ for (const [stack, extras] of Object.entries(TUDO)) {
           /Copyright \(c\) \d{4} Fulana de Tal/
         )
         assert.match(projeto.ler('README.md'), /github\.com\/fulana\//)
+        // a língua principal fica à esquerda nas duas versões
+        assert.match(projeto.ler('README.md'), /^🇧🇷 Português \| \[🇺🇸/m)
+        assert.match(projeto.ler('en.md'), /^\[🇧🇷 Português\]\(README\.md\) \| 🇺🇸/m)
       }
     })
   }

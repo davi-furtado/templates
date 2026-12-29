@@ -9,4 +9,6 @@ Modelo de README para projetos novos, em português (`README.md`) e inglês (`en
 
 Se o projeto é principalmente em inglês, inverta: `README.md` em inglês e `pt.md` em português.
 
+Nos links de idioma, a língua principal do repositório fica à esquerda nas duas versões; só muda qual delas é link.
+
 Se o projeto é publicado no PyPI ou no npm, use links completos (`https://github.com/...`) no README, porque os relativos não funcionam lá.
