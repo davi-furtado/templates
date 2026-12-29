@@ -28,9 +28,11 @@ export default defineConfig(({ command }) => {
       }
     },
     server: {
+      port: 80,
       host: true
     },
     preview: {
+      port: 80,
       host: true
     }
   }
