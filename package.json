@@ -1,0 +1,26 @@
+{
+  "name": "templates",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Cria um projeto novo a partir dos modelos deste repositório",
+  "type": "module",
+  "bin": "cli/index.js",
+  "files": [
+    "cli/*.js",
+    "agentes",
+    "python",
+    "readme",
+    "web"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "start": "node cli/index.js",
+    "test": "node --test cli/testes/*.test.js"
+  },
+  "dependencies": {
+    "@clack/prompts": "^1.9.1"
+  }
+}

@@ -4,9 +4,11 @@ Site estático com [Astro](https://astro.build) e [Tailwind CSS](https://tailwin
 
 ## Começando
 
+O jeito mais fácil é `npx github:davi-furtado/templates`, que faz os passos abaixo por você. À mão:
+
 Precisa do [Node.js](https://nodejs.org) 22.23 ou mais novo (o deploy usa o 26).
 
-1. Copie esta pasta para o novo projeto.
+1. Copie esta pasta para o novo projeto e troque o nome de `_gitignore` para `.gitignore`.
 2. Em `astro.config.mjs`, troque `USUARIO` e `REPO` pelo seu usuário e pelo nome do repositório no GitHub. Troque o `REPO` também em `Dockerfile` e `nginx.conf`.
 3. Em `package.json`, troque `name` e `description`.
 4. Em `src/pages/index.astro`, `public/site.webmanifest`, `public/robots.txt` e `public/favicon.svg`, troque nome, descrição e ícone.

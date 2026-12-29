@@ -9,7 +9,7 @@ Discuta primeiro, crie depois. Nenhuma pasta, arquivo, instalação ou repositó
 
 ## 1. Discutir
 
-Antes de recomendar, veja o que há em `D:\templates` (comece pelo `README.md`). Se houver template para a tecnologia, ele é a sua recomendação e o ponto de partida.
+Antes de recomendar, veja as [stacks padrão](#stacks-padrão). As que têm script são a sua recomendação quando servem ao projeto.
 
 ### Como perguntar
 
@@ -40,14 +40,24 @@ Termine com um resumo de todas as decisões e peça aprovação.
 
 | Stack | Como criar |
 |---|---|
-| Python com uv (padrão para Python) | `uv init <dir> --vcs none`, `uv add --directory <dir> <lib>`, `uv add --directory <dir> --dev pytest ruff`. Versione `uv.lock` e `.python-version`; outra versão com `--python`. Copie `D:\templates\python` (Docker, `.gitignore`, `.editorconfig` e CI) |
+| Python com uv (padrão para Python) | script com `--stack python`, depois `uv add --directory <dir> <lib>`. Outra versão: `uv python pin <versão>` e o `requires-python` do `pyproject.toml` |
 | Python só com pip | `python -m venv <dir>\.venv`, depois `<dir>\.venv\Scripts\python -m pip install <lib> pytest ruff`. Dependências com versão fixa em `requirements.txt` (execução) e `requirements-dev.txt` (começa com `-r requirements.txt`). Sem `uv` |
-| HTML, CSS, JS estático | copie `D:\templates\web\html-estatico` |
-| Astro | copie `D:\templates\web\astro`. Sem o template: `npm create astro@latest <dir> -- --template minimal --no-git --yes` |
-| Vite com React | `npm create vite@latest <dir> -- --template react-ts --no-interactive` (JS: `react`). Aproveite `D:\templates\web\vite` (`vite.config.js`, `router.js`) no que couber |
+| HTML, CSS, JS estático | script com `--stack html` |
+| Astro | script com `--stack astro` (mais `--react` se houver componentes interativos) |
+| Vite com React | script com `--stack vite` (TypeScript: `--ts`). Prefira Astro para sites; use Vite quando quase tudo for interativo |
 | Next | `npx create-next-app@latest <dir> --ts --eslint --app --src-dir --use-npm --disable-git --yes` (JS: `--js`; com Tailwind: `--tailwind`, sem: `--no-tailwind`) |
 | React Native | Expo: `npx create-expo-app@latest <dir>` (TS; JS: `--template blank`) |
 | Electron | Electron Forge: `npx create-electron-app@latest <dir> --template=vite --typescript --skip-git` (JS: sem `--typescript`) |
+
+**Script** é o gerador do repositório `templates`. Sem `--stack` ele faz perguntas; aqui, passe tudo o que foi decidido na etapa 1:
+
+```powershell
+npx --yes github:davi-furtado/templates <dir> --stack <astro|vite|html|python> --descricao "<frase>" --descricao-en "<frase em inglês>"
+```
+
+- Extras desligados por padrão: `--docker`, `--pages` (sites), `--react` (Astro), `--ts` (Vite), `--ci` (Python).
+- Ligados por padrão: READMEs, arquivos para agentes, licença MIT, `git init` e instalação. Desligue com `--no-readme`, `--no-agentes`, `--no-licenca`, `--no-git` e `--no-instalar`.
+- `--help` mostra todas as opções. Ele nunca escreve em pasta que já tem arquivos.
 
 Comando que falhar por opção desconhecida: veja o `--help` da ferramenta, não chute.
 
@@ -74,7 +84,7 @@ MUI e shadcn não servem para HTML estático nem React Native; avise e ofereça 
 
 Combina stacks, por exemplo Vite com React + Python com uv, ou Astro + Python com pip:
 
-- `apps\web` e `apps\api` (mais partes, mais pastas em `apps\`), cada uma criada pela sua linha da tabela, com as próprias dependências.
+- `apps\web` e `apps\api` (mais partes, mais pastas em `apps\`), cada uma criada pela sua linha da tabela, com as próprias dependências. No script, use `--no-readme --no-agentes --no-licenca --no-git` nas partes.
 - Um só repositório, com `README.md`, `.editorconfig`, `.gitignore`, `LICENSE` e arquivos de agentes na raiz; o `.git` e os arquivos duplicados que o gerador criar nas subpastas saem.
 - No `README.md`, como rodar cada parte e as duas juntas. Em desenvolvimento, ligue o front à API pelo proxy do servidor de desenvolvimento.
 - CI e deploy por parte (`working-directory`). GitHub Pages não roda a API Python: escolha onde ela vai.
@@ -85,13 +95,13 @@ Se `D:\<nome>` já existir com conteúdo, pare e pergunte.
 
 ### Esqueleto
 
-1. **Há template em `D:\templates`** (ex.: `web/astro`, `web/html-estatico`, `web/vite`, `python`): copie os arquivos, inclusive os ocultos, sem `node_modules`, `dist` nem caches, e siga o `README.md` do template, se houver. Arquivo de workflow solto vai para `.github/workflows/`. Atualize versões antigas de dependências e actions. Não altere o `D:\templates`.
-2. **Sem template:** use a linha da stack em [Stacks padrão](#stacks-padrão). Python é com `uv`; `pip` só se o usuário escolher.
+1. **A stack tem script** (Astro, Vite com React, HTML estático, Python com uv): use-o. Ele já cria `README.md`, `en.md`, `.editorconfig`, `.gitignore`, `LICENSE`, os arquivos para agentes, o Docker e os workflows. Não refaça esses arquivos à mão: só complete o que falta (abaixo). Se o script falhar, mostre o erro em vez de imitá-lo.
+2. **Sem script:** use a linha da stack em [Stacks padrão](#stacks-padrão) e crie os arquivos obrigatórios. Python é com `uv`; `pip` só se o usuário escolher.
 3. **Fora da lista:** use a ferramenta oficial da stack, quando houver.
 
 ### Arquivos obrigatórios
 
-Valem sobre o que vier do template ou do gerador (incluindo `end_of_line` e licença).
+Com o script, eles já existem: complete a seção "Funcionalidades" dos READMEs e o `AGENTS.md`, e mantenha o `.editorconfig` dele. Nas outras stacks, crie todos; valem sobre o que vier do gerador. O `.editorconfig` é obrigatório em qualquer projeto.
 
 **Agentes:** copie `D:\templates\agentes\` (`AGENTS.md`, `CLAUDE.md`, `ligar-claude.ps1`) para a raiz. Preencha o `AGENTS.md`; o `CLAUDE.md` fica só com `@AGENTS.md`. Rode `.\ligar-claude.ps1`, que liga `.claude\skills` a `.agents\skills` por junção, e ponha `.claude/` no `.gitignore`. Skills do projeto vão em `.agents\skills`.
 
@@ -121,7 +131,7 @@ indent_size = 4
 
 Linguagem fora da lista que por convenção usa 4 espaços entra no grupo de 4. Ajuste o formatador (Prettier, Ruff etc.) para não contradizer este arquivo.
 
-**Docker:** se o projeto roda em contêiner, use o `Dockerfile` e o `.dockerignore` do template da stack (`web/astro`, `web/html-estatico` ou `python`). Construa e rode a imagem antes de citá-la no README. Segredo nunca entra na imagem.
+**Docker:** se o projeto roda em contêiner, use o `Dockerfile` e o `.dockerignore` do template da stack mais parecida (`web/astro`, `web/html-estatico` ou `python`). Construa e rode a imagem antes de citá-la no README. Segredo nunca entra na imagem.
 
 **.gitignore:** conforme a stack escolhida (dependências, build, caches, cobertura, logs), sempre com `.env` e `.env.*` e, se houver exemplo, `!.env.example`.
 

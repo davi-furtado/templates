@@ -1,0 +1,19 @@
+{
+  "name": "nome-do-projeto",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "Descrição do projeto",
+  "type": "module",
+  "scripts": {
+    "prepare-assets": "node copy-assets.js",
+    "postinstall": "node copy-assets.js",
+    "dev": "serve --listen 3000 ."
+  },
+  "dependencies": {
+    "bootstrap": "^5.3.9",
+    "bootstrap-icons": "^1.13.2"
+  },
+  "devDependencies": {
+    "serve": "^14.2.8"
+  }
+}
