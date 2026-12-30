@@ -96,7 +96,7 @@ São arquivos de texto que o usuário edita no PC; a cópia mestre fica em `D:\p
 
 - `D:\pendrive\repos\repos.txt` (vai para `E:\repos\repos.txt`): um repositório do GitHub por linha, no formato `dono/repo` (ex.: `davi-furtado/bisca`). Cada um é clonado em `E:\repos\<repo>` se ainda não existir (Parte 1).
 - `D:\pendrive\ISOs\ISOs.txt` (vai para `E:\ISOs\ISOs.txt`): um **nome exato de arquivo** de `D:\pendrive\ISOs` por linha. Só as ISOs listadas são copiadas para `E:\ISOs` (Parte 2). O arquivo é criado com todas as ISOs comentadas: o usuário escolhe tirando o `#`.
-- `D:\pendrive\repos\sites.txt` (vai para `E:\repos\sites.txt`): um site por linha, no formato `pasta branch` (ex.: `meu-site main`), em que `pasta` é o nome do repo em `D:\`. O build de cada um vai para `E:\<pasta>` (Parte 4).
+- `D:\pendrive\repos\sites.txt` (vai para `E:\repos\sites.txt`): um site por linha, no formato `pasta branch [destino]` (ex.: `meu-site main` ou `meu-site main dominio`), em que `pasta` é o nome do repo em `D:\`. O `destino`, opcional, é o argumento passado ao build (`npm run build -- <destino>`), para sites que geram mais de um endereço. O build de cada um vai para `E:\<pasta>` (Parte 4).
 
 As listas são pessoais e ficam **fora** do repositório `templates`, que é público: nunca as inclua no commit da parte A.
 
@@ -222,13 +222,14 @@ O build leva alguns minutos; rode em segundo plano se passar do limite do shell.
 Cada site de `sites.txt` vai para o pendrive **somente como build**: `E:\<pasta>` contém o conteúdo da pasta `dist` gerada pela branch indicada do repo `D:\<pasta>`. Nunca copie o repositório em si para `E:\<pasta>` (o repo completo fica em `E:\repos`, via `repos.txt`). Só o que está commitado e enviado para a `origin` entra no build. Não mexa na árvore de trabalho de `D:\<pasta>` (pode ter alterações não commitadas): construa num worktree temporário. Para cada linha da lista:
 
 ```powershell
-$pasta, $branch = '<pasta>', '<branch>'          # da linha de sites.txt
+$pasta, $branch, $destino = '<pasta>', '<branch>', '<destino>'   # da linha de sites.txt; sem destino, use ''
 $repo = "D:\$pasta"; $tmp = Join-Path $env:TEMP "site-$pasta"
 git -C $repo fetch origin $branch 2>&1           # deixa o commit em FETCH_HEAD
 if ($LASTEXITCODE -ne 0) { "branch inexistente: $branch"; return }   # PULE este site e avise
 if (Test-Path $tmp) { git -C $repo worktree remove --force $tmp }
 git -C $repo worktree add --detach $tmp FETCH_HEAD
-cd $tmp; npm ci; npm run build
+cd $tmp; npm ci
+if ($destino) { npm run build -- $destino } else { npm run build }
 ```
 
 - Se a branch não existir ou o build falhar, **não toque** em `E:\<pasta>` e reporte.
