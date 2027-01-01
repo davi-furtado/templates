@@ -15,7 +15,7 @@ Descreva em uma ou duas frases o que o projeto faz.
 ## Convenções
 
 - Formatação: siga o `.editorconfig`.
-- Arquivos externos: sempre que possível, sirva do próprio projeto (fontes, ícones, imagens, CSS e JavaScript), sem CDN. Confira a licença antes de copiar.
+- Arquivos externos: sempre que possível, sirva do próprio projeto (fontes, ícones, imagens, CSS e JavaScript), sem CDN. Confira a licença antes de copiar. O que muda com frequência pode vir de fora, para não exigir um deploy a cada mudança.
 
 ## Skills
 
