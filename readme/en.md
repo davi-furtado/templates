@@ -4,9 +4,8 @@
 
 _One sentence that says what the project does._
 
-<img src="docs/icons/python.svg" width="48" height="48" alt="Python" title="Python" />
-<img src="docs/icons/javascript.svg" width="48" height="48" alt="JavaScript" title="JavaScript" />
-
+![Python](docs/icons/python.svg)
+![JavaScript](docs/icons/javascript.svg)
 [![License MIT](docs/icons/license-mit.svg)](LICENSE)
 
 [🇧🇷 Português](README.md) | 🇺🇸 English

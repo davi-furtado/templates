@@ -406,7 +406,7 @@ async function copiarIcones(pasta, opcoes) {
   const origem = join(MODELOS, 'readme/icons')
   const destino = join(pasta, 'docs/icons')
   await mkdir(destino, { recursive: true })
-  for (const arquivo of [...icones(opcoes), 'LICENSE-skill-icons']) {
+  for (const arquivo of icones(opcoes)) {
     await cp(join(origem, arquivo), join(destino, arquivo))
   }
   const modelo = await ler(join(origem, 'README.md'))
