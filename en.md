@@ -4,11 +4,12 @@
 
 _Configuration files and project templates I use on every machine and project._
 
-![PowerShell](https://img.shields.io/badge/PowerShell-5391FE?style=for-the-badge)
-![VS Code](https://img.shields.io/badge/VS_Code-007ACC?style=for-the-badge)
-![Astro](https://img.shields.io/badge/Astro-BC52EE?style=for-the-badge&logo=astro&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
-[![License MIT](https://img.shields.io/badge/license-MIT-green?style=for-the-badge)](LICENSE)
+<img src="readme/icons/powershell.svg" width="48" height="48" alt="PowerShell" title="PowerShell" />
+<img src="readme/icons/vscode.svg" width="48" height="48" alt="VS Code" title="VS Code" />
+<img src="readme/icons/astro.svg" width="48" height="48" alt="Astro" title="Astro" />
+<img src="readme/icons/tailwindcss.svg" width="48" height="48" alt="Tailwind CSS" title="Tailwind CSS" />
+
+[![License MIT](readme/icons/license-mit.svg)](LICENSE)
 
 [🇧🇷 Português](README.md) | 🇺🇸 English
 
@@ -73,7 +74,7 @@ See every option with `npx github:davi-furtado/templates --help`.
 - **VS Code:** copy `vscode/settings.json` to `%APPDATA%\Code\User\settings.json` and install the extensions with `Get-Content vscode\extensions.txt | ForEach-Object { code --install-extension $_ }`.
 - **Xournal++:** in `apps/xournalpp/settings.xml`, replace `SEU_USUARIO` with your Windows user name.
 - **New Windows:** run `pendrive/windows-installation/install.ps1` as administrator (see the header of the file).
-- **New README:** copy `readme/README.md` and `readme/en.md` to the project and follow the `LEIAME.md` in that folder.
+- **New README:** copy `readme/README.md` and `readme/en.md` to the project, with the icons from `readme/icons/`, and follow the `LEIAME.md` in that folder.
 
 > [!WARNING]
 > The files in `pendrive/windows-installation/` really change Windows. `install.ps1` installs programs and changes settings. `autounattend.xml` turns off User Account Control (UAC), skips the Windows 11 minimum requirements, removes apps and deletes the `Windows.old` folder. Read both before using them and test in a virtual machine.
@@ -103,6 +104,7 @@ templates/
 │   └── windows-installation/  # install.ps1 (post-install), autounattend.xml, Windhawk
 ├── python/                    # Docker, .gitignore, .editorconfig and CI for uv projects
 ├── readme/                    # README template, in Portuguese and English
+│   └── icons/                 # technology icons and the links they came from
 ├── skills/                    # global Claude Code skills
 │   ├── atualizar-pendrive/    # updates this repo and the USB drive
 │   └── criar-projeto/         # creates a new project

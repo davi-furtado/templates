@@ -105,6 +105,18 @@ for (const [stack, extras] of Object.entries(TUDO)) {
           /Copyright \(c\) \d{4} Fulana de Tal/
         )
         assert.match(projeto.ler('README.md'), /github\.com\/fulana\//)
+        // todo ícone citado existe no projeto e tem o link de origem
+        const links = projeto.ler('docs/icons/README.md')
+        for (const arquivo of ['README.md', 'en.md']) {
+          const citados = projeto
+            .ler(arquivo)
+            .match(/docs\/icons\/[\w-]+\.svg/g)
+          assert.ok(citados.length > 1, arquivo)
+          for (const icone of citados) {
+            assert.ok(projeto.tem(icone), icone)
+            assert.ok(links.includes(`"${icone.split('/').at(-1)}"`), icone)
+          }
+        }
         // a língua principal fica à esquerda nas duas versões
         assert.match(projeto.ler('README.md'), /^🇧🇷 Português \| \[🇺🇸/m)
         assert.match(
