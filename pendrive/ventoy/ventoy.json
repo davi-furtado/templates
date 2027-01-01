@@ -5,14 +5,14 @@
         { "VTOY_DEFAULT_KBD_LAYOUT": "PORTU_BRAZIL" },
         { "VTOY_MENU_LANGUAGE": "pt_BR" },
         { "VTOY_DEFAULT_SEARCH_ROOT": "/ISOs" },
-        { "VTOY_DEFAULT_IMAGE": "/ISOs/linuxmint-22.3-cinnamon-64bit.iso" }
+        { "VTOY_DEFAULT_IMAGE": "/ISOs/linux-mint-22.3.iso" }
     ],
     "theme":{
         "display_mode": "CLI"
     },
     "auto_install":[
         {
-            "image": "/ISOs/Windows11_Client_x64_pt-br.iso",
+            "image": "/ISOs/windows-11-26H2.iso",
             "template":[
                 "/windows-installation/autounattend.xml"
             ]
