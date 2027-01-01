@@ -198,6 +198,10 @@ foreach ($n in $nomes) {
 - Linha da lista sem arquivo correspondente em `D:\pendrive\ISOs` é reportada, sem erro fatal.
 - Ao final, se `D:\pendrive\ventoy\ventoy.json` apontar (em `auto_install`) para uma ISO que não existe em `E:\ISOs`, avise no relatório.
 
+### Nome padrão das ISOs
+
+Ao adicionar uma ISO nova, padronize o nome como `sistema-versão.extensão`, em que `versão` é só o código/número principal que, sozinho, já identifica a versão (ex.: `windows-11-25H2.iso`). Tire a palavra `linux` do nome das distros (ex.: `ubuntu`, não `linux-ubuntu`), **exceto** o Linux Mint, que mantém (`linux-mint-22.3.iso`). Mantenha o `os` quando fizer parte do nome do sistema (`zorin-os-18.2.iso`, `elementary-os-8.1.iso`, `pop-os-26.04.iso`). Ao renomear uma ISO existente, troque o nome nos dois lados (`D:\pendrive\ISOs` e `E:\ISOs`) e atualize `ISOs.txt` nos dois lugares.
+
 ## Parte 3: youtube-downloader.exe
 
 O `E:\youtube-downloader.exe` é o `dist\interface.exe` do repo `D:\youtube-downloader`, gerado com PyInstaller. Use PowerShell:
