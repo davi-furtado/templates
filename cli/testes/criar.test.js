@@ -114,7 +114,7 @@ for (const [stack, extras] of Object.entries(TUDO)) {
           assert.ok(citados.length > 1, arquivo)
           for (const icone of citados) {
             assert.ok(projeto.tem(icone), icone)
-            assert.ok(links.includes(`"${icone.split('/').at(-1)}"`), icone)
+            assert.ok(links.includes(`](${icone.split('/').at(-1)}) |`), icone)
           }
         }
         // a língua principal fica à esquerda nas duas versões

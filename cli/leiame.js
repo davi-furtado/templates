@@ -169,7 +169,7 @@ export function linksDosIcones(modelo, opcoes) {
   return modelo
     .split('\n')
     .filter((linha) => {
-      const icone = linha.match(/<img src="([^"]+)"/)?.[1]
+      const icone = linha.match(/^\| !\[[^\]]*\]\(([^)]+)\)/)?.[1]
       return !icone || usados.includes(icone)
     })
     .join('\n')
@@ -217,17 +217,15 @@ export function preencher(modelo, opcoes, idioma) {
   const imagens = tecnologias(opcoes)
     .map(
       (tecnologia) =>
-        `<img src="docs/icons/${ICONES[tecnologia]}.svg" width="48" height="48" alt="${tecnologia}" title="${tecnologia}" />`
+        `![${tecnologia}](docs/icons/${ICONES[tecnologia]}.svg)`
     )
-    .join('\n')
   const selo = modelo.split('\n').find((linha) => linha.startsWith('[![Li'))
 
   const cabecalho = [
     '<div align="center">',
     `# ${nome}`,
     `_${frase}_`,
-    imagens,
-    ...(licenca ? [selo] : []),
+    [...imagens, ...(licenca ? [selo] : [])].join('\n'),
     t(
       '🇧🇷 Português | [🇺🇸 English](en.md)',
       '[🇧🇷 Português](README.md) | 🇺🇸 English'

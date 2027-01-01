@@ -4,11 +4,10 @@
 
 _Configuration files and project templates I use on every machine and project._
 
-<img src="readme/icons/powershell.svg" width="48" height="48" alt="PowerShell" title="PowerShell" />
-<img src="readme/icons/vscode.svg" width="48" height="48" alt="VS Code" title="VS Code" />
-<img src="readme/icons/astro.svg" width="48" height="48" alt="Astro" title="Astro" />
-<img src="readme/icons/tailwindcss.svg" width="48" height="48" alt="Tailwind CSS" title="Tailwind CSS" />
-
+![PowerShell](readme/icons/powershell.svg)
+![VS Code](readme/icons/vscode.svg)
+![Astro](readme/icons/astro.svg)
+![Tailwind CSS](readme/icons/tailwindcss.svg)
 [![License MIT](readme/icons/license-mit.svg)](LICENSE)
 
 [🇧🇷 Português](README.md) | 🇺🇸 English
