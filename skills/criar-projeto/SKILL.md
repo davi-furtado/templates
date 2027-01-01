@@ -84,7 +84,8 @@ O usuário gosta de servir os arquivos ele mesmo, sempre que possível. Siga iss
 - **O que vale:** fontes, ícones, imagens, CSS, JavaScript, modelos 3D e as imagens dos READMEs ficam no projeto. Nada de CDN, Google Fonts nem link direto para imagem de outro site.
 - **Como trazer:** pelo npm, quando houver pacote (fontes: `@fontsource/<fonte>`; em HTML estático, `--copy-assets`). Sem pacote, baixe o arquivo para a pasta de assets.
 - **Licença:** confira se ela permite redistribuir, guarde o texto dela quando exigir e anote o link de origem.
-- **Exceções:** o que só funciona no serviço de origem (vídeo incorporado, mapa, pagamento, selo com a versão atual) ou cuja licença não permite copiar. Nesses casos, diga ao usuário o que ficou de fora e por quê.
+- **O que muda com frequência pode vir de fora:** conteúdo e dados que se atualizam sozinhos (selo com a versão atual, estatísticas, notícias, cotações, dados de uma API), para não precisar de um deploy a cada mudança. Biblioteca, fonte e ícone não entram aqui: ficam no projeto, com versão fixa. Trate a falha: se o serviço de fora cair, a página continua funcionando.
+- **Outras exceções:** o que só funciona no serviço de origem (vídeo incorporado, mapa, pagamento) ou cuja licença não permite copiar. Nesses casos, diga ao usuário o que ficou de fora e por quê.
 
 ### 2 repositórios
 
@@ -171,6 +172,6 @@ Se o gerador já tiver feito `git init` ou commit, aproveite. Se ele tiver criad
 - `git remote -v` mostra só a `origin`, por SSH.
 - `git status -sb` mostra `main...origin/main`, sem pendências.
 - O projeto instala e roda.
-- As páginas não carregam arquivo de outro site, fora as exceções combinadas: confira na aba Rede do navegador ou procurando `https://` em `src`, `href`, `url()` e `@import`.
+- As páginas não carregam arquivo de outro site, fora o que muda com frequência e as outras exceções: confira na aba Rede do navegador ou procurando `https://` em `src`, `href`, `url()` e `@import`.
 
 Informe a pasta, o link do repositório e o que ficou pendente (deploy, segredos, domínio). Fazer o deploy em si exige pedido do usuário.
