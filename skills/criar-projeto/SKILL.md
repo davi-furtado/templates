@@ -26,7 +26,7 @@ Antes de recomendar, veja as [stacks padrão](#stacks-padrão). As que têm scri
    - repositório único: a stack e a linguagem (JS ou TS);
    - monorepo ou 2 repositórios: primeiro o **front** (stack e linguagem), depois o **back** (linguagem, framework e, em Python, `uv` ou `pip`). Se o back não for Python, sugira a opção que combina com o front.
 4. **Estilos**, se houver interface: veja [Estilos](#estilos).
-5. **Libs:** cada dependência e para que serve, por parte. Confira na documentação atual se ainda é mantida.
+5. **Libs:** cada dependência e para que serve, por parte. Confira na documentação atual se ainda é mantida. Prefira as que dá para [servir do próprio projeto](#arquivos-servidos-pelo-projeto).
 6. **Dados e integrações:** banco, autenticação, APIs externas, segredos.
 7. **Deploy:** onde roda cada parte (Vercel, Cloudflare, GitHub Pages, VPS, executável, nenhum), como publica, domínio, custo, variáveis de ambiente.
 8. **Qualidade:** testes, lint, formatação, CI.
@@ -76,6 +76,15 @@ Podem ser combinados; instale só os aprovados. Siga o guia oficial de instalaç
 | Bootstrap | todas as web e Electron | Astro, Vite e HTML: `--copy-assets` no script. Nas outras: `npm install bootstrap` (em React, também `react-bootstrap`) |
 
 MUI e shadcn não servem para HTML estático nem React Native; avise e ofereça alternativa. No Electron, adicione o React antes se o estilo exigir. Ao juntar Bootstrap e Tailwind (ou MUI e Tailwind), avise do conflito de reset e de classes e diga qual manda em quê.
+
+### Arquivos servidos pelo projeto
+
+O usuário gosta de servir os arquivos ele mesmo, sempre que possível. Siga isso sem perguntar:
+
+- **O que vale:** fontes, ícones, imagens, CSS, JavaScript, modelos 3D e as imagens dos READMEs ficam no projeto. Nada de CDN, Google Fonts nem link direto para imagem de outro site.
+- **Como trazer:** pelo npm, quando houver pacote (fontes: `@fontsource/<fonte>`; em HTML estático, `--copy-assets`). Sem pacote, baixe o arquivo para a pasta de assets.
+- **Licença:** confira se ela permite redistribuir, guarde o texto dela quando exigir e anote o link de origem.
+- **Exceções:** o que só funciona no serviço de origem (vídeo incorporado, mapa, pagamento, selo com a versão atual) ou cuja licença não permite copiar. Nesses casos, diga ao usuário o que ficou de fora e por quê.
 
 ### 2 repositórios
 
@@ -162,5 +171,6 @@ Se o gerador já tiver feito `git init` ou commit, aproveite. Se ele tiver criad
 - `git remote -v` mostra só a `origin`, por SSH.
 - `git status -sb` mostra `main...origin/main`, sem pendências.
 - O projeto instala e roda.
+- As páginas não carregam arquivo de outro site, fora as exceções combinadas: confira na aba Rede do navegador ou procurando `https://` em `src`, `href`, `url()` e `@import`.
 
 Informe a pasta, o link do repositório e o que ficou pendente (deploy, segredos, domínio). Fazer o deploy em si exige pedido do usuário.
