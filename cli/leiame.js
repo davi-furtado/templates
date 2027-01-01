@@ -1,20 +1,17 @@
 /* Preenche os modelos de readme/ com os dados do projeto. */
 
-const BADGES = {
-  Astro: 'Astro-BC52EE?style=for-the-badge&logo=astro&logoColor=white',
-  React: 'React-61DAFB?style=for-the-badge&logo=react&logoColor=black',
-  Vite: 'Vite-9135FF?style=for-the-badge&logo=vite&logoColor=white',
-  Python: 'Python-3776AB?style=for-the-badge&logo=python&logoColor=white',
-  Bootstrap:
-    'Bootstrap-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white',
-  JavaScript:
-    'JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black',
-  TypeScript:
-    'TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white',
-  'Tailwind CSS':
-    'Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white',
-  HTML5: 'HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white',
-  Docker: 'Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white'
+/* Tecnologia e o arquivo dela em readme/icons/. */
+const ICONES = {
+  Astro: 'astro',
+  React: 'react',
+  Vite: 'vite',
+  Python: 'python',
+  Bootstrap: 'bootstrap',
+  JavaScript: 'javascript',
+  TypeScript: 'typescript',
+  'Tailwind CSS': 'tailwindcss',
+  HTML5: 'html5',
+  Docker: 'docker'
 }
 
 /* Só para o HTML sem npm: o mesmo que npm run format, baixado na hora pelo npx. */
@@ -34,7 +31,7 @@ function dados(opcoes) {
   const copiar = opcoes['copy-assets']
   return {
     astro: {
-      badges: [
+      tecnologias: [
         'Astro',
         ...(react ? ['React'] : []),
         copiar ? 'Bootstrap' : 'Tailwind CSS'
@@ -76,7 +73,7 @@ function dados(opcoes) {
       caminho: pages ? `${nome}/` : ''
     },
     vite: {
-      badges: [
+      tecnologias: [
         'Vite',
         'React',
         ts ? 'TypeScript' : 'JavaScript',
@@ -106,7 +103,7 @@ function dados(opcoes) {
       caminho: pages ? `${nome}/` : ''
     },
     html: {
-      badges: ['HTML5', 'JavaScript', ...(copiar ? ['Bootstrap'] : [])],
+      tecnologias: ['HTML5', 'JavaScript', ...(copiar ? ['Bootstrap'] : [])],
       requisito: NODE,
       instalar: copiar ? 'npm install' : '',
       rodar: copiar ? 'npm run dev' : 'npx serve --listen 80 .',
@@ -133,7 +130,7 @@ function dados(opcoes) {
       caminho: ''
     },
     python: {
-      badges: ['Python'],
+      tecnologias: ['Python'],
       requisito:
         '- [uv](https://docs.astral.sh/uv/)\n- [Python](https://www.python.org/) 3.14',
       instalar: 'uv sync',
@@ -151,6 +148,36 @@ function dados(opcoes) {
       ]
     }
   }[stack]
+}
+
+const tecnologias = (opcoes) => [
+  ...dados(opcoes).tecnologias,
+  ...(opcoes.docker ? ['Docker'] : [])
+]
+
+/* Arquivos de readme/icons/ que o README do projeto usa. */
+export function icones(opcoes) {
+  return [
+    ...tecnologias(opcoes).map((tecnologia) => ICONES[tecnologia]),
+    ...(opcoes.licenca ? ['licenca-mit', 'license-mit'] : [])
+  ].map((icone) => `${icone}.svg`)
+}
+
+/* O README da pasta dos ícones, só com as linhas dos que o projeto usa. */
+export function linksDosIcones(modelo, opcoes) {
+  const usados = icones(opcoes)
+  return modelo
+    .split('\n')
+    .filter((linha) => {
+      const icone = linha.match(/<img src="([^"]+)"/)?.[1]
+      return !icone || usados.includes(icone)
+    })
+    .join('\n')
+    .replace(
+      '[README.md](../../README.md), [en.md](../../en.md) e nos projetos novos',
+      '[README.md](../../README.md) e [en.md](../../en.md)'
+    )
+    .replace(/\nO script `npx [^\n]*\n/, '')
 }
 
 export function comandos(opcoes) {
@@ -187,18 +214,20 @@ export function preencher(modelo, opcoes, idioma) {
   const frase = pt ? descricao : descricaoEn || descricao
   const github = `https://github.com/${usuario}/${nome}`
 
-  const badges = [...d.badges, ...(docker ? ['Docker'] : [])].map(
-    (tecnologia) =>
-      `![${tecnologia}](https://img.shields.io/badge/${BADGES[tecnologia]})`
-  )
+  const imagens = tecnologias(opcoes)
+    .map(
+      (tecnologia) =>
+        `<img src="docs/icons/${ICONES[tecnologia]}.svg" width="48" height="48" alt="${tecnologia}" title="${tecnologia}" />`
+    )
+    .join('\n')
   const selo = modelo.split('\n').find((linha) => linha.startsWith('[![Li'))
-  if (licenca) badges.push(selo)
 
   const cabecalho = [
     '<div align="center">',
     `# ${nome}`,
     `_${frase}_`,
-    badges.join('\n'),
+    imagens,
+    ...(licenca ? [selo] : []),
     t(
       '🇧🇷 Português | [🇺🇸 English](en.md)',
       '[🇧🇷 Português](README.md) | 🇺🇸 English'

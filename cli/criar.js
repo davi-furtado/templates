@@ -11,7 +11,14 @@ import {
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { ARQUIVOS_HTML, comandos, preencher, PRETTIER } from './leiame.js'
+import {
+  ARQUIVOS_HTML,
+  comandos,
+  icones,
+  linksDosIcones,
+  preencher,
+  PRETTIER
+} from './leiame.js'
 import { EXTRAS, STACKS } from './stacks.js'
 
 const MODELOS = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -394,6 +401,18 @@ async function copiarModelo(modelo, pasta, fora = FORA) {
   })
 }
 
+/* Os ícones do README ficam no projeto, com os links de onde vieram. */
+async function copiarIcones(pasta, opcoes) {
+  const origem = join(MODELOS, 'readme/icons')
+  const destino = join(pasta, 'docs/icons')
+  await mkdir(destino, { recursive: true })
+  for (const arquivo of [...icones(opcoes), 'LICENSE-skill-icons']) {
+    await cp(join(origem, arquivo), join(destino, arquivo))
+  }
+  const modelo = await ler(join(origem, 'README.md'))
+  await writeFile(join(destino, 'README.md'), linksDosIcones(modelo, opcoes))
+}
+
 async function copiarExtras(pasta, { nome, descricao, autor, ...opcoes }) {
   if (opcoes.agentes) {
     await copiarModelo('agentes', pasta, new Set())
@@ -422,6 +441,7 @@ async function copiarExtras(pasta, { nome, descricao, autor, ...opcoes }) {
         preencher(modelo, { ...opcoes, nome, descricao, autor }, idioma)
       )
     }
+    await copiarIcones(pasta, { ...opcoes, nome })
   }
   if (opcoes.licenca) {
     const mit = await ler(join(MODELOS, 'LICENSE'))

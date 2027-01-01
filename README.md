@@ -4,11 +4,12 @@
 
 _Arquivos de configuração e modelos de projeto que uso em todas as máquinas e projetos._
 
-![PowerShell](https://img.shields.io/badge/PowerShell-5391FE?style=for-the-badge)
-![VS Code](https://img.shields.io/badge/VS_Code-007ACC?style=for-the-badge)
-![Astro](https://img.shields.io/badge/Astro-BC52EE?style=for-the-badge&logo=astro&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
-[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green?style=for-the-badge)](LICENSE)
+<img src="readme/icons/powershell.svg" width="48" height="48" alt="PowerShell" title="PowerShell" />
+<img src="readme/icons/vscode.svg" width="48" height="48" alt="VS Code" title="VS Code" />
+<img src="readme/icons/astro.svg" width="48" height="48" alt="Astro" title="Astro" />
+<img src="readme/icons/tailwindcss.svg" width="48" height="48" alt="Tailwind CSS" title="Tailwind CSS" />
+
+[![Licença MIT](readme/icons/licenca-mit.svg)](LICENSE)
 
 🇧🇷 Português | [🇺🇸 English](en.md)
 
@@ -73,7 +74,7 @@ Veja todas as opções com `npx github:davi-furtado/templates --help`.
 - **VS Code:** copie `vscode/settings.json` para `%APPDATA%\Code\User\settings.json` e instale as extensões com `Get-Content vscode\extensions.txt | ForEach-Object { code --install-extension $_ }`.
 - **Xournal++:** em `apps/xournalpp/settings.xml`, troque `SEU_USUARIO` pelo seu usuário do Windows.
 - **Windows novo:** rode `pendrive/windows-installation/install.ps1` como administrador (veja o cabeçalho do arquivo).
-- **README novo:** copie `readme/README.md` e `readme/en.md` para o projeto e siga o `LEIAME.md` dessa pasta.
+- **README novo:** copie `readme/README.md` e `readme/en.md` para o projeto, com os ícones de `readme/icons/`, e siga o `LEIAME.md` dessa pasta.
 
 > [!WARNING]
 > Os arquivos de `pendrive/windows-installation/` mudam o Windows de verdade. O `install.ps1` instala programas e altera configurações. O `autounattend.xml` desliga o Controle de Conta de Usuário (UAC), ignora os requisitos mínimos do Windows 11, remove aplicativos e apaga a pasta `Windows.old`. Leia os dois antes de usar e teste em uma máquina virtual.
@@ -103,6 +104,7 @@ templates/
 │   └── windows-installation/  # install.ps1 (pós-instalação), autounattend.xml, Windhawk
 ├── python/                    # Docker, .gitignore, .editorconfig e CI de projetos com uv
 ├── readme/                    # modelo de README, em português e inglês
+│   └── icons/                 # ícones das tecnologias e os links de onde vieram
 ├── skills/                    # skills globais do Claude Code
 │   ├── atualizar-pendrive/    # atualiza este repo e o pendrive
 │   └── criar-projeto/         # cria um projeto novo
