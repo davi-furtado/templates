@@ -974,6 +974,110 @@ if ($Host.Name -eq 'ConsoleHost') {
     Write-Host "Autocomplete configurado (vale para novas janelas do terminal)." -ForegroundColor Green
 }
 
+function Save-SiteIcon {
+    # Baixa o favicon do site e grava como .ico. Devolve o caminho, ou $null se nao der.
+    param([Parameter(Mandatory)][string]$Url, [Parameter(Mandatory)][string]$Path)
+
+    $ProgressPreference = 'SilentlyContinue'   # sem a barra, o download e bem mais rapido no 5.1
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    $web = @{ UseBasicParsing = $true; TimeoutSec = 15; UserAgent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) install-ps1' }
+
+    # icones declarados na pagina, do maior para o menor; /favicon.ico fica por ultimo
+    $found = @()
+    $base = [Uri]$Url
+    try {
+        $page = Invoke-WebRequest -Uri $Url @web
+        $final = $page.BaseResponse.ResponseUri                                   # PowerShell 5.1
+        if (-not $final) { $final = $page.BaseResponse.RequestMessage.RequestUri }  # PowerShell 7
+        if ($final) { $base = $final }
+        foreach ($tag in [regex]::Matches($page.Content, '(?is)<link\b[^>]*>')) {
+            $a = @{}
+            foreach ($m in [regex]::Matches($tag.Value, '(?is)([\w-]+)\s*=\s*(?:"([^"]*)"|''([^'']*)''|([^\s>]+))')) {
+                $a[$m.Groups[1].Value] = $m.Groups[2].Value + $m.Groups[3].Value + $m.Groups[4].Value
+            }
+            if ($a['rel'] -notmatch '(^|\s)(icon|apple-touch-icon)(\s|$)' -or -not $a['href']) { continue }
+            $size = 0
+            if ($a['sizes'] -match '(\d+)x\d+') { $size = [int]$Matches[1] }
+            elseif ($a['rel'] -match 'apple') { $size = 180 }
+            $found += [pscustomobject]@{ Size = $size; Href = [System.Net.WebUtility]::HtmlDecode($a['href']) }
+        }
+    } catch {
+        Write-Verbose "Pagina $Url nao abriu: $_"
+    }
+
+    $links = @($found | Sort-Object Size -Descending | ForEach-Object { $_.Href }) + '/favicon.ico'
+    $uris = @($links | ForEach-Object { try { [Uri]::new($base, $_).AbsoluteUri } catch { } }) +
+        [Uri]::new([Uri]$Url, '/favicon.ico').AbsoluteUri   # se o site redirecionou para outro endereco
+
+    # baixa todos e fica com o maior de verdade (o tamanho declarado na pagina nem sempre confere)
+    $tmp = "$Path.download"
+    $best = $null
+    $bestSize = 0
+    foreach ($uri in ($uris | Select-Object -Unique)) {
+        try {
+            Invoke-WebRequest -Uri $uri -OutFile $tmp @web
+            $ico = ConvertTo-Ico -Bytes ([IO.File]::ReadAllBytes($tmp))
+            if (-not $ico) { continue }
+            $size = 0
+            for ($i = 0; $i -lt $ico[4]; $i++) {
+                $w = [int]$ico[6 + 16 * $i]
+                if ($w -eq 0) { $w = 256 }
+                if ($w -gt $size) { $size = $w }
+            }
+            if ($size -gt $bestSize) { $best = $ico; $bestSize = $size }
+            if ($bestSize -ge 256) { break }
+        } catch {
+            Write-Verbose "Icone $uri falhou: $_"
+        }
+    }
+    Remove-Item $tmp -Force -ErrorAction SilentlyContinue
+    if (-not $best) { return $null }
+    [IO.File]::WriteAllBytes($Path, $best)
+    return $Path
+}
+
+function Resize-Png {
+    # Reduz um PNG para 256x256, o maximo que um .ico aceita.
+    param([byte[]]$Bytes)
+
+    Add-Type -AssemblyName System.Drawing
+    $source = [System.Drawing.Image]::FromStream((New-Object System.IO.MemoryStream(, $Bytes)))
+    $small = New-Object System.Drawing.Bitmap($source, 256, 256)
+    $png = New-Object System.IO.MemoryStream
+    $small.Save($png, [System.Drawing.Imaging.ImageFormat]::Png)
+    $small.Dispose(); $source.Dispose()
+    return ,$png.ToArray()
+}
+
+function ConvertTo-Ico {
+    # Aceita .ico pronto ou PNG (que vai para dentro de um .ico, reduzido se passar de 256 px).
+    # Outro formato (SVG, HTML de erro): $null.
+    param([byte[]]$Bytes)
+
+    if ($Bytes.Length -lt 24) { return $null }
+    if ($Bytes[0] -eq 0 -and $Bytes[1] -eq 0 -and $Bytes[2] -eq 1 -and $Bytes[3] -eq 0) { return ,$Bytes }
+    if ([BitConverter]::ToString($Bytes, 0, 4) -ne '89-50-4E-47') { return $null }
+
+    $w = $Bytes[16] * 16777216 + $Bytes[17] * 65536 + $Bytes[18] * 256 + $Bytes[19]
+    $h = $Bytes[20] * 16777216 + $Bytes[21] * 65536 + $Bytes[22] * 256 + $Bytes[23]
+    if ($w -lt 1 -or $h -lt 1) { return $null }
+    if ($w -gt 256 -or $h -gt 256) {
+        try { $Bytes = Resize-Png -Bytes $Bytes } catch { return $null }
+        $w = 256; $h = 256
+    }
+
+    $out = New-Object System.IO.MemoryStream
+    $bin = New-Object System.IO.BinaryWriter($out)
+    $bin.Write([uint16]0); $bin.Write([uint16]1); $bin.Write([uint16]1)   # cabecalho: 1 imagem
+    $bin.Write([byte]($w % 256)); $bin.Write([byte]($h % 256))            # 0 quer dizer 256
+    $bin.Write([byte]0); $bin.Write([byte]0)
+    $bin.Write([uint16]1); $bin.Write([uint16]32)
+    $bin.Write([uint32]$Bytes.Length); $bin.Write([uint32]22)             # o PNG comeca no byte 22
+    $bin.Write($Bytes)
+    $bin.Flush()
+    return ,$out.ToArray()
+}
+
 function New-ChromeAppShortcuts {
     Write-Host ">> Atalhos de apps web do Chrome" -ForegroundColor Cyan
     $chrome = @(
@@ -990,12 +1094,24 @@ function New-ChromeAppShortcuts {
 
     $folders = @( [Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs') )
     $shell = New-Object -ComObject WScript.Shell
+    # os icones ficam no PC: o atalho nao depende do site depois de criado
+    $iconDir = Join-Path $env:LOCALAPPDATA 'AtalhosWeb'
+    New-Item -ItemType Directory -Path $iconDir -Force | Out-Null
+    $icons = @{}
+    foreach ($app in $script:ChromeApps) {
+        $saved = Save-SiteIcon -Url $app.Url -Path (Join-Path $iconDir "$($app.Name).ico")
+        if ($saved) { $icons[$app.Name] = "$saved,0" }
+        else {
+            $icons[$app.Name] = "$chrome,0"
+            Write-Warning "Sem o icone de $($app.Name); o atalho fica com o do Chrome."
+        }
+    }
     foreach ($folder in $folders) {
         foreach ($app in $script:ChromeApps) {
             $lnk = $shell.CreateShortcut((Join-Path $folder "$($app.Name).lnk"))
             $lnk.TargetPath   = $chrome
             $lnk.Arguments    = "--app=$($app.Url)"
-            $lnk.IconLocation = "$chrome,0"
+            $lnk.IconLocation = $icons[$app.Name]
             $lnk.Save()
         }
     }
