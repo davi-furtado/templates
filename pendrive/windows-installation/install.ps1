@@ -51,7 +51,6 @@ $script:Catalog = @(
 
     @{ G='Inteligencia artificial'; T='winget';  Id='Anthropic.Claude';      N='Claude (desktop)';                      D=$true }
     @{ G='Inteligencia artificial'; T='winget';  Id='OpenAI.Codex';          N='Codex';                                 D=$true }
-    @{ G='Inteligencia artificial'; T='winget';  Id='Google.GeminiDesktop';  N='Gemini (desktop)';                       D=$true }
     @{ G='Inteligencia artificial'; T='msstore'; Id='9PLM9XGG6VKS';          N='ChatGPT (Microsoft Store)';             D=$true }
     @{ G='Inteligencia artificial'; T='task';    Id='headroom';              N='Headroom (precisa do uv; MCP no Claude Code)'; D=$true }
 
