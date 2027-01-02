@@ -222,7 +222,6 @@ function Get-WizardError {
 }
 
 function New-SetupWizard {
-    param([string]$DefaultName, [string]$DefaultEmail)
     Add-Type -AssemblyName System.Windows.Forms
     Add-Type -AssemblyName System.Drawing
     [System.Windows.Forms.Application]::EnableVisualStyles()
@@ -292,9 +291,9 @@ function New-SetupWizard {
     $gbGit.Text = 'Git (usado nos commits)'
     $gbGit.SetBounds(10, 38, 680, 74)
     $l1 = New-Object System.Windows.Forms.Label; $l1.Text = 'Nome:';   $l1.SetBounds(12, 28, 60, 24)
-    $tbName = New-Object System.Windows.Forms.TextBox; $tbName.Text = $DefaultName; $tbName.SetBounds(72, 25, 250, 26)
+    $tbName = New-Object System.Windows.Forms.TextBox; $tbName.SetBounds(72, 25, 250, 26)
     $l2 = New-Object System.Windows.Forms.Label; $l2.Text = 'E-mail:'; $l2.SetBounds(336, 28, 62, 24)
-    $tbEmail = New-Object System.Windows.Forms.TextBox; $tbEmail.Text = $DefaultEmail; $tbEmail.SetBounds(400, 25, 266, 26)
+    $tbEmail = New-Object System.Windows.Forms.TextBox; $tbEmail.SetBounds(400, 25, 266, 26)
     foreach ($c in @($l1, $tbName, $l2, $tbEmail)) { $gbGit.Controls.Add($c) }
 
     $gbSsh = New-Object System.Windows.Forms.GroupBox
@@ -379,8 +378,7 @@ function New-SetupWizard {
 function Show-SetupWizard {
     # Mostra a janela unica de configuracao. Retorna um hashtable com as escolhas,
     # ou $null se o usuario cancelar.
-    param([string]$DefaultName, [string]$DefaultEmail)
-    $form = New-SetupWizard -DefaultName $DefaultName -DefaultEmail $DefaultEmail
+    $form = New-SetupWizard
     $result = $form.ShowDialog()
     $cfg = $null
     if ($result -eq [System.Windows.Forms.DialogResult]::OK) {
@@ -420,7 +418,6 @@ function Read-YesNo {
 }
 
 function Get-ConsoleSetup {
-    param([string]$DefaultName, [string]$DefaultEmail)
     Write-Host "Sem a janela, vou instalar a selecao padrao (todos os itens que vem marcados nela)."
 
     $keys = New-Object System.Collections.Generic.List[string]
@@ -432,17 +429,15 @@ function Get-ConsoleSetup {
     Write-Host "  Nao silencioso: abre o instalador de cada programa para voce acompanhar."
     $silent = Read-YesNo -Question "Deseja instalar os programas silenciosamente?" -Default $true
 
-    $name = $DefaultName; $email = $DefaultEmail
+    $name = ''; $email = ''
     if ($keys -contains 'task:git') {
         Write-Host ""
-        Write-Host "--- Configuracao do Git (Enter mantem o valor entre colchetes) ---" -ForegroundColor Cyan
+        Write-Host "--- Configuracao do Git ---" -ForegroundColor Cyan
         do {
-            $inName = Read-Host "Nome para os commits do Git [$name]"
-            if (-not [string]::IsNullOrWhiteSpace($inName)) { $name = $inName.Trim() }
+            $name = (Read-Host "Nome para os commits do Git").Trim()
         } while ($name -eq '')
         do {
-            $inEmail = (Read-Host "E-mail para os commits do Git [$email]").Trim()
-            if ($inEmail -eq '' -and $email -ne '') { break }
+            $inEmail = (Read-Host "E-mail para os commits do Git").Trim()
             if ($inEmail -match '^[^@\s]+@[^@\s]+\.[^@\s]+$') { $email = $inEmail; break }
             Write-Host "  E-mail invalido. Exemplo: nome@dominio.com" -ForegroundColor Yellow
         } while ($true)
@@ -463,15 +458,11 @@ function Get-ConsoleSetup {
 # ---------------------------------------------------------------------------
 # Escolhas do usuario (janela; se nao abrir, perguntas no console)
 # ---------------------------------------------------------------------------
-# Valores que ja aparecem preenchidos (deixe vazio para digitar na hora)
-$GitUserName  = ''
-$GitUserEmail = ''
-
 $cfg = $null
 $wizardOk = $true
 try {
     Write-Host "Abrindo a janela de configuracao..." -ForegroundColor Cyan
-    $cfg = Show-SetupWizard -DefaultName $GitUserName -DefaultEmail $GitUserEmail
+    $cfg = Show-SetupWizard
 } catch {
     $wizardOk = $false
     Write-Warning "Nao consegui abrir a janela ($_). Usando perguntas no console."
@@ -485,7 +476,7 @@ if (-not $wizardOk) {
     Write-Host "====================================================" -ForegroundColor Cyan
     Write-Host "        SCRIPT DE POS-INSTALACAO DO WINDOWS         " -ForegroundColor Cyan
     Write-Host "====================================================" -ForegroundColor Cyan
-    $cfg = Get-ConsoleSetup -DefaultName $GitUserName -DefaultEmail $GitUserEmail
+    $cfg = Get-ConsoleSetup
 }
 
 $sel = New-Object 'System.Collections.Generic.HashSet[string]'
