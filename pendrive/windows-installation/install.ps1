@@ -43,6 +43,7 @@ $script:Catalog = @(
     @{ G='Desenvolvimento'; T='winget'; Id='PostgreSQL.PostgreSQL.17';       N='PostgreSQL 17';                         D=$true }
     @{ G='Desenvolvimento'; T='winget'; Id='Docker.DockerDesktop';           N='Docker Desktop';                        D=$true }
     @{ G='Desenvolvimento'; T='winget'; Id='Microsoft.WSL';                  N='WSL';                                   D=$true }
+    @{ G='Desenvolvimento'; T='winget'; Id='Rustlang.Rustup';                N='Rust (rustup)';                         D=$true }
     @{ G='Desenvolvimento'; T='winget'; Id='RubyInstallerTeam.Ruby.4.0';     N='Ruby 4.0';                              D=$true }
     @{ G='Desenvolvimento'; T='winget'; Id='StrawberryPerl.StrawberryPerl';  N='Strawberry Perl';                       D=$true }
     @{ G='Desenvolvimento'; T='winget'; Id='MSYS2.MSYS2';                    N='MSYS2';                                 D=$true }
