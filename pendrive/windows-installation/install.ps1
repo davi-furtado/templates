@@ -53,6 +53,7 @@ $script:Catalog = @(
     @{ G='Inteligencia artificial'; T='winget';  Id='OpenAI.Codex';          N='Codex';                                 D=$true }
     @{ G='Inteligencia artificial'; T='msstore'; Id='9PLM9XGG6VKS';          N='ChatGPT (Microsoft Store)';             D=$true }
     @{ G='Inteligencia artificial'; T='task';    Id='headroom';              N='Headroom (precisa do uv; MCP no Claude Code)'; D=$true }
+    @{ G='Inteligencia artificial'; T='task';    Id='aimemory';              N='AI memory, do akitaonrails (experimental no Windows)'; D=$false }
 
     @{ G='Produtividade e criacao'; T='winget';  Id='Obsidian.Obsidian';             N='Obsidian';                      D=$true }
     @{ G='Produtividade e criacao'; T='winget';  Id='Xournal++.Xournal++';           N='Xournal++';                     D=$true }
@@ -84,6 +85,8 @@ $script:Catalog = @(
     @{ G='Configuracao do sistema'; T='task'; Id='jekyll';     N='Jekyll e Bundler (precisa do Ruby)';                       D=$true }
     @{ G='Configuracao do sistema'; T='task'; Id='gcc';        N='gcc, gdb e make via MSYS2 (precisa do MSYS2)';             D=$true }
     @{ G='Configuracao do sistema'; T='task'; Id='shortcuts';  N='Atalhos de apps web do Chrome (precisa do Chrome)';        D=$true }
+    @{ G='Configuracao do sistema'; T='task'; Id='projetos';   N='Pasta Projetos na pasta do seu usuario';                   D=$true }
+    @{ G='Configuracao do sistema'; T='task'; Id='desktop';    N='Escolher atalhos para a Area de Trabalho (abre uma janela no fim)'; D=$false }
 )
 foreach ($c in $script:Catalog) { $c.Key = "$($c.T):$($c.Id)" }
 
@@ -517,6 +520,7 @@ $script:TaskModes = @{
     'task:jekyll'       = @('keep', 'again')
     'task:gcc'          = @('keep', 'again')
     'task:shortcuts'    = @('keep', 'replace')
+    'task:aimemory'     = @('keep', 'again')
 }
 
 # Programas que guardam dados e podem perde-los ao serem desinstalados.
@@ -557,6 +561,7 @@ function Test-TaskInstalled {
             return [bool]((Get-Command headroom -ErrorAction SilentlyContinue) -or
                 (Test-Path (Join-Path $env:USERPROFILE '.local\bin\headroom.exe')))
         }
+        'aimemory' { return (Test-Path (Get-AiMemoryExe)) }
         'qcyx' { return (Test-Path (Join-Path $env:ProgramFiles 'qcyx\bin\qcyx.exe')) }
         'jetbrains' {
             foreach ($dir in @((Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Fonts'), (Join-Path $env:windir 'Fonts'))) {
@@ -1078,6 +1083,107 @@ function ConvertTo-Ico {
     return ,$out.ToArray()
 }
 
+function Get-AiMemoryExe {
+    return (Join-Path $env:LOCALAPPDATA 'Programs\ai-memory\ai-memory.exe')
+}
+
+function Install-AiMemory {
+    # Usa o instalador oficial (confere o sha256) e depois o "setup", que registra o
+    # servidor no logon e liga os agentes que encontrar. "Instalar de novo" so refaz o setup.
+    Write-Host ">> AI memory (experimental no Windows)" -ForegroundColor Cyan
+    $exe = Get-AiMemoryExe
+    if (-not (Test-Path $exe)) {
+        $installer = Join-Path $env:TEMP 'ai-memory-install.ps1'
+        try {
+            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+            Invoke-WebRequest -Uri 'https://github.com/akitaonrails/ai-memory/releases/latest/download/install.ps1' `
+                -OutFile $installer -UseBasicParsing
+            # em outro processo: um "exit" do instalador nao derruba este script
+            powershell.exe -NoProfile -ExecutionPolicy Bypass -File $installer
+        } catch {
+            Write-Warning "Falhou: instalador do AI memory ($_)"
+        } finally {
+            Remove-Item $installer -Force -ErrorAction SilentlyContinue
+        }
+    }
+    if (-not (Test-Path $exe)) {
+        $script:Failed.Add('AI memory (instalacao)')
+        return
+    }
+    $setup = @('setup')
+    if ($script:Silent) { $setup += '--yes' }
+    & $exe @setup
+    if ($LASTEXITCODE -ne 0) {
+        Write-Warning "O 'ai-memory setup' falhou; rode-o de novo em um terminal comum."
+        $script:Failed.Add('AI memory (setup)')
+    }
+}
+
+function New-ProjectsFolder {
+    $dir = Join-Path $env:USERPROFILE 'Projetos'
+    New-Item -ItemType Directory -Path $dir -Force | Out-Null
+    Write-Host "Pasta de projetos: $dir" -ForegroundColor Green
+}
+
+function Get-StartShortcuts {
+    # Atalhos do Menu Iniciar (do usuario e de todos), por nome, sem desinstaladores e ajuda.
+    param([Parameter(Mandatory)][string[]]$Folders)
+    $found = @{}
+    foreach ($folder in $Folders) {
+        if (-not (Test-Path $folder)) { continue }
+        foreach ($file in Get-ChildItem -Path $folder -Filter '*.lnk' -Recurse -File) {
+            if ($file.BaseName -match '(?i)uninstall|desinstal|readme|help|ajuda|manual|license|documentation') { continue }
+            $found[$file.BaseName] = $file.FullName
+        }
+    }
+    return $found
+}
+
+function Add-DesktopShortcuts {
+    # Janela com os programas do Menu Iniciar: os marcados ganham atalho na Area de Trabalho.
+    $all = Get-StartShortcuts -Folders @(
+        [Environment]::GetFolderPath('Programs'), [Environment]::GetFolderPath('CommonPrograms'))
+    $desktop = [Environment]::GetFolderPath('Desktop')
+    try {
+        $form = New-Object System.Windows.Forms.Form
+        $form.Text = 'Atalhos na Area de Trabalho'
+        $form.StartPosition = 'CenterScreen'
+        $form.ClientSize = New-Object System.Drawing.Size(520, 640)
+        $form.Font = New-Object System.Drawing.Font('Segoe UI', 10)
+
+        $list = New-Object System.Windows.Forms.CheckedListBox
+        $list.Dock = 'Fill'
+        $list.CheckOnClick = $true
+        foreach ($name in ($all.Keys | Sort-Object)) { [void]$list.Items.Add($name) }
+
+        $ok = New-Object System.Windows.Forms.Button
+        $ok.Text = 'Criar os marcados'
+        $ok.Dock = 'Bottom'
+        $ok.Height = 44
+        $ok.DialogResult = [System.Windows.Forms.DialogResult]::OK
+        $form.AcceptButton = $ok
+
+        $form.Controls.Add($list)
+        $form.Controls.Add($ok)
+        Set-DarkTheme -Control $form
+        $list.BackColor = $form.BackColor
+        Enable-DarkWindow -Form $form -Tree $list
+
+        $names = @()
+        if ($form.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) { $names = @($list.CheckedItems) }
+        $form.Dispose()
+    } catch {
+        Write-Warning "Nao consegui abrir a janela de atalhos ($_)."
+        $script:Failed.Add('Atalhos na Area de Trabalho (janela)')
+        return
+    }
+    foreach ($name in $names) {
+        $target = Join-Path $desktop "$name.lnk"
+        if (-not (Test-Path $target)) { Copy-Item -Path $all[$name] -Destination $target }
+    }
+    Write-Host "Atalhos na Area de Trabalho: $($names.Count) escolhido(s)." -ForegroundColor Green
+}
+
 function New-ChromeAppShortcuts {
     Write-Host ">> Atalhos de apps web do Chrome" -ForegroundColor Cyan
     $chrome = @(
@@ -1432,6 +1538,10 @@ if ($sel.Contains('task:gcc'))          { Install-Msys2Gcc }
 if ($sel.Contains('task:jetbrains'))    { Install-JetBrainsMono }
 if ($sel.Contains('task:autocomplete')) { Set-TerminalAutocomplete }
 if ($sel.Contains('task:shortcuts'))    { New-ChromeAppShortcuts }
+Update-SessionPath
+if ($sel.Contains('task:aimemory'))     { Install-AiMemory }
+if ($sel.Contains('task:projetos'))     { New-ProjectsFolder }
+if ($sel.Contains('task:desktop'))      { Add-DesktopShortcuts }
 Update-SessionPath
 
 # ---------------------------------------------------------------------------
