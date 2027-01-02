@@ -17,6 +17,7 @@
 
 $ErrorActionPreference = 'Continue'
 $script:Failed = New-Object System.Collections.Generic.List[string]
+$script:NotInstalled = New-Object System.Collections.Generic.List[object]   # vai para a pasta Downloads
 
 # ---------------------------------------------------------------------------
 # Catalogo: tudo o que o script sabe instalar/configurar
@@ -53,7 +54,6 @@ $script:Catalog = @(
     @{ G='Inteligencia artificial'; T='winget';  Id='OpenAI.Codex';          N='Codex';                                 D=$true }
     @{ G='Inteligencia artificial'; T='msstore'; Id='9PLM9XGG6VKS';          N='ChatGPT (Microsoft Store)';             D=$true }
     @{ G='Inteligencia artificial'; T='task';    Id='headroom';              N='Headroom (precisa do uv; MCP no Claude Code)'; D=$true }
-    @{ G='Inteligencia artificial'; T='task';    Id='aimemory';              N='AI memory, do akitaonrails (experimental no Windows)'; D=$false }
 
     @{ G='Produtividade e criacao'; T='winget';  Id='Obsidian.Obsidian';             N='Obsidian';                      D=$true }
     @{ G='Produtividade e criacao'; T='winget';  Id='Xournal++.Xournal++';           N='Xournal++';                     D=$true }
@@ -520,7 +520,6 @@ $script:TaskModes = @{
     'task:jekyll'       = @('keep', 'again')
     'task:gcc'          = @('keep', 'again')
     'task:shortcuts'    = @('keep', 'replace')
-    'task:aimemory'     = @('keep', 'again')
 }
 
 # Programas que guardam dados e podem perde-los ao serem desinstalados.
@@ -561,7 +560,6 @@ function Test-TaskInstalled {
             return [bool]((Get-Command headroom -ErrorAction SilentlyContinue) -or
                 (Test-Path (Join-Path $env:USERPROFILE '.local\bin\headroom.exe')))
         }
-        'aimemory' { return (Test-Path (Get-AiMemoryExe)) }
         'qcyx' { return (Test-Path (Join-Path $env:ProgramFiles 'qcyx\bin\qcyx.exe')) }
         'jetbrains' {
             foreach ($dir in @((Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Fonts'), (Join-Path $env:windir 'Fonts'))) {
@@ -903,6 +901,7 @@ function Install-WingetApp {
         # Plano B: baixar e instalar direto do site oficial
         if ($Source -eq 'winget' -and (Install-DirectDownload -Id $Id)) { return }
         $script:Failed.Add("$Id [$Source]")
+        $script:NotInstalled.Add(@{ Id = $Id; Source = $Source })
     }
 }
 
@@ -1083,42 +1082,6 @@ function ConvertTo-Ico {
     return ,$out.ToArray()
 }
 
-function Get-AiMemoryExe {
-    return (Join-Path $env:LOCALAPPDATA 'Programs\ai-memory\ai-memory.exe')
-}
-
-function Install-AiMemory {
-    # Usa o instalador oficial (confere o sha256) e depois o "setup", que registra o
-    # servidor no logon e liga os agentes que encontrar. "Instalar de novo" so refaz o setup.
-    Write-Host ">> AI memory (experimental no Windows)" -ForegroundColor Cyan
-    $exe = Get-AiMemoryExe
-    if (-not (Test-Path $exe)) {
-        $installer = Join-Path $env:TEMP 'ai-memory-install.ps1'
-        try {
-            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-            Invoke-WebRequest -Uri 'https://github.com/akitaonrails/ai-memory/releases/latest/download/install.ps1' `
-                -OutFile $installer -UseBasicParsing
-            # em outro processo: um "exit" do instalador nao derruba este script
-            powershell.exe -NoProfile -ExecutionPolicy Bypass -File $installer
-        } catch {
-            Write-Warning "Falhou: instalador do AI memory ($_)"
-        } finally {
-            Remove-Item $installer -Force -ErrorAction SilentlyContinue
-        }
-    }
-    if (-not (Test-Path $exe)) {
-        $script:Failed.Add('AI memory (instalacao)')
-        return
-    }
-    $setup = @('setup')
-    if ($script:Silent) { $setup += '--yes' }
-    & $exe @setup
-    if ($LASTEXITCODE -ne 0) {
-        Write-Warning "O 'ai-memory setup' falhou; rode-o de novo em um terminal comum."
-        $script:Failed.Add('AI memory (setup)')
-    }
-}
-
 function New-ProjectsFolder {
     $dir = Join-Path $env:USERPROFILE 'Projetos'
     New-Item -ItemType Directory -Path $dir -Force | Out-Null
@@ -1184,6 +1147,101 @@ function Add-DesktopShortcuts {
     Write-Host "Atalhos na Area de Trabalho: $($names.Count) escolhido(s)." -ForegroundColor Green
 }
 
+function Save-ReleaseAsset {
+    # Baixa um arquivo da ultima release do GitHub. $Match escolhe o arquivo pelo nome.
+    param([string]$Repo, [string]$Match, [string]$Folder)
+    $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/releases/latest" `
+        -Headers @{ 'User-Agent' = 'install-ps1' } -UseBasicParsing
+    $asset = $rel.assets | Where-Object { $_.name -match $Match } | Select-Object -First 1
+    if (-not $asset) { throw "Nenhum arquivo da release combina com '$Match'" }
+    Invoke-WebRequest -Uri $asset.browser_download_url -OutFile (Join-Path $Folder $asset.name) -UseBasicParsing
+}
+
+function Save-WebLink {
+    # Para o que nao da para baixar sozinho: um atalho para a pagina de download.
+    param([string]$Name, [string]$Url, [string]$Folder)
+    Set-Content -Path (Join-Path $Folder "$Name.url") -Value "[InternetShortcut]`r`nURL=$Url" -Encoding ASCII
+}
+
+function Save-AiMemoryDocker {
+    # Versao Docker do AI memory: so baixa os arquivos e escreve como usar. Nada e instalado.
+    param([string]$Folder)
+    $dir = Join-Path $Folder 'ai-memory-docker'
+    New-Item -ItemType Directory -Path $dir -Force | Out-Null
+    $base = 'https://github.com/akitaonrails/ai-memory/releases/latest/download'
+    foreach ($name in 'ai-memory-wrapper.ps1', 'ai-memory-wrapper.cmd') {
+        $file = Join-Path $dir $name
+        Invoke-WebRequest -Uri "$base/$name" -OutFile $file -UseBasicParsing
+        Invoke-WebRequest -Uri "$base/$name.sha256" -OutFile "$file.sha256" -UseBasicParsing
+        $expected = ((Get-Content "$file.sha256" -Raw).Trim() -split '\s+')[0]
+        if ((Get-FileHash -Path $file -Algorithm SHA256).Hash -ne $expected) {
+            Remove-Item $file, "$file.sha256" -Force
+            throw "sha256 de $name nao confere"
+        }
+    }
+    Set-Content -Path (Join-Path $dir 'LEIAME.txt') -Encoding ASCII -Value @'
+AI memory (akitaonrails), versao Docker. Precisa do Docker Desktop aberto.
+Guia oficial (cenario B): https://github.com/akitaonrails/ai-memory/blob/main/docs/windows.md
+
+1. Copie ai-memory-wrapper.ps1 para %USERPROFILE%\bin\ai-memory.ps1 e o .cmd para
+   %USERPROFILE%\bin\ai-memory.cmd, e ponha %USERPROFILE%\bin no PATH.
+2. Suba o servidor (PowerShell):
+   docker run -d --name ai-memory --restart unless-stopped -p 127.0.0.1:49374:49374 -v ai-memory-data:/data akitaonrails/ai-memory:latest
+3. Confira e ligue ao Claude Code:
+   ai-memory status
+   ai-memory install-mcp --client claude-code --apply
+   ai-memory install-hooks --agent claude-code --apply
+
+O servidor nao tem senha: mantenha o 127.0.0.1, para so o seu PC acessar.
+'@
+}
+
+function Save-Downloads {
+    # Poe na pasta Downloads o que nao foi instalado, para instalar depois na mao.
+    $dir = Join-Path $env:USERPROFILE 'Downloads'
+    New-Item -ItemType Directory -Path $dir -Force | Out-Null
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    Write-Host ">> Baixando para $dir o que nao foi instalado" -ForegroundColor Cyan
+    $jobs = [ordered]@{}
+
+    foreach ($app in $script:NotInstalled) {
+        $id = $app.Id
+        if ($id -eq 'BlackmagicDesign.DaVinciResolve') { continue }   # tratado abaixo
+        if ($app.Source -eq 'msstore') {
+            # o winget so baixa app da Store com conta corporativa (Entra ID)
+            $jobs[$id] = { param($d, $i) Save-WebLink -Name "Loja - $i" -Url "https://apps.microsoft.com/detail/$i" -Folder $d }
+        } elseif ($app.Source -eq 'release') {
+            $jobs[$id] = { param($d, $i) $s = $script:DirectInstallers[$i]; Save-ReleaseAsset -Repo $s.Repo -Match $s.Match -Folder $d }
+        } else {
+            $jobs[$id] = { param($d, $i)
+                winget download --id $i --exact --source winget --download-directory $d `
+                    --accept-package-agreements --accept-source-agreements
+                if ($LASTEXITCODE -ne 0) { throw "winget download: codigo $LASTEXITCODE" }
+            }
+        }
+    }
+
+    # estes dois o script nao instala
+    if (-not (Test-Path (Join-Path $env:ProgramFiles 'Blackmagic Design\DaVinci Resolve\Resolve.exe'))) {
+        # o site pede um cadastro antes do download
+        $jobs['DaVinci Resolve'] = { param($d) Save-WebLink -Name 'DaVinci Resolve' -Url 'https://www.blackmagicdesign.com/products/davinciresolve' -Folder $d }
+    }
+    $jobs['Wireless Device Battery Monitor'] = { param($d)
+        Save-ReleaseAsset -Repo 'krisgfx9/Wireless-Device-Battery-Monitor' -Match '^BatteryHub-Setup-.*\.exe$' -Folder $d
+    }
+    $jobs['AI memory (Docker)'] = { param($d) Save-AiMemoryDocker -Folder $d }
+
+    foreach ($name in $jobs.Keys) {
+        try {
+            & $jobs[$name] $dir $name
+            Write-Host "Em Downloads: $name" -ForegroundColor Green
+        } catch {
+            Write-Warning "Nao consegui baixar ${name}: $_"
+            $script:Failed.Add("$name (download para Downloads)")
+        }
+    }
+}
+
 function New-ChromeAppShortcuts {
     Write-Host ">> Atalhos de apps web do Chrome" -ForegroundColor Cyan
     $chrome = @(
@@ -1242,6 +1300,7 @@ function Install-Qcyx {
     }
     if (-not (Install-DirectDownload -Id 'qcyx')) {
         $script:Failed.Add('QCYx (download/instalacao)')
+        $script:NotInstalled.Add(@{ Id = 'qcyx'; Source = 'release' })
         return
     }
     $exe = Join-Path $env:ProgramFiles 'qcyx\bin\qcyx.exe'
@@ -1538,10 +1597,9 @@ if ($sel.Contains('task:gcc'))          { Install-Msys2Gcc }
 if ($sel.Contains('task:jetbrains'))    { Install-JetBrainsMono }
 if ($sel.Contains('task:autocomplete')) { Set-TerminalAutocomplete }
 if ($sel.Contains('task:shortcuts'))    { New-ChromeAppShortcuts }
-Update-SessionPath
-if ($sel.Contains('task:aimemory'))     { Install-AiMemory }
 if ($sel.Contains('task:projetos'))     { New-ProjectsFolder }
 if ($sel.Contains('task:desktop'))      { Add-DesktopShortcuts }
+Save-Downloads
 Update-SessionPath
 
 # ---------------------------------------------------------------------------
@@ -1568,8 +1626,8 @@ Write-Host ""
 Write-Host "=== LEMBRETE: TAREFAS MANUAIS ===" -ForegroundColor Magenta
 Write-Host "1) Ative o Windows, caso nao tenha sido ativado automaticamente (Configuracoes > Sistema > Ativacao)." -ForegroundColor Yellow
 Write-Host "2) Configure o Windhawk com os mods e opcoes de windows-installation\windhawk-config.txt." -ForegroundColor Yellow
-Write-Host "3) Instale o DaVinci Resolve: https://www.blackmagicdesign.com/products/davinciresolve" -ForegroundColor Yellow
-Write-Host "4) Instale o Wireless Device Battery Monitor: https://github.com/krisgfx9/Wireless-Device-Battery-Monitor" -ForegroundColor Yellow
+Write-Host "3) Instale o DaVinci Resolve (o atalho para o site esta em Downloads)." -ForegroundColor Yellow
+Write-Host "4) Instale o Wireless Device Battery Monitor (o instalador esta em Downloads)." -ForegroundColor Yellow
 # ---------------------------------------------------------------------------
 # Lembrete: chave SSH (copia a chave publica para o clipboard)
 # ---------------------------------------------------------------------------
