@@ -1243,6 +1243,23 @@ function Save-Downloads {
     }
 }
 
+function Set-RustGnu {
+    # Toolchain GNU: nao precisa do Visual Studio Build Tools, que a MSVC exige para compilar.
+    Write-Host ">> Rust: toolchain GNU" -ForegroundColor Cyan
+    $rustup = Join-Path $env:USERPROFILE '.cargo\bin\rustup.exe'
+    if (-not (Test-Path $rustup)) { $rustup = (Get-Command rustup -ErrorAction SilentlyContinue).Source }
+    if (-not $rustup) {
+        Write-Warning "rustup nao encontrado; depois rode: rustup default stable-gnu"
+        $script:Failed.Add('Rust (rustup nao encontrado)')
+        return
+    }
+    & $rustup default stable-gnu
+    if ($LASTEXITCODE -ne 0) {
+        Write-Warning "Falhou: rustup default stable-gnu"
+        $script:Failed.Add('Rust (toolchain GNU)')
+    }
+}
+
 function New-ChromeAppShortcuts {
     Write-Host ">> Atalhos de apps web do Chrome" -ForegroundColor Cyan
     $chrome = @(
@@ -1589,6 +1606,7 @@ foreach ($type in 'winget', 'msstore') {
 Update-SessionPath
 if ($sel.Contains('task:qcyx'))         { Install-Qcyx }
 if ($sel.Contains('task:git'))          { Set-GitGlobalConfig }
+if ($sel.Contains('winget:Rustlang.Rustup')) { Set-RustGnu }
 if ($script:GenerateSshKey -or $script:GhUseSsh) { Set-GitHubSsh }
 $script:SshPassphrase = $null
 if ($sel.Contains('task:npm'))          { Install-NpmGlobals }
