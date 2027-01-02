@@ -30,13 +30,13 @@ Antes de recomendar, veja as [stacks padrão](#stacks-padrão). As que têm scri
 6. **Dados e integrações:** banco, autenticação, APIs externas, segredos.
 7. **Deploy:** onde roda cada parte (Vercel, Cloudflare, GitHub Pages, VPS, executável, nenhum), como publica, domínio, custo, variáveis de ambiente.
 8. **Qualidade:** testes, lint, formatação, CI.
-9. **Repositório:** nome (em 2 repositórios, `<nome>-web` e `<nome>-api`), descrição, público ou privado, pasta (padrão `D:\<nome>`), licença (padrão MIT).
+9. **Repositório:** nome (em 2 repositórios, `<nome>-web` e `<nome>-api`), descrição, público ou privado, licença (padrão MIT). Pergunte também **em que pasta do PC** criar o projeto: não há pasta padrão, não suponha uma. Abaixo, `<pasta>` é a resposta.
 
 Termine com um resumo de todas as decisões e peça aprovação.
 
 ## Stacks padrão
 
-`<dir>` é a pasta do projeto (`D:\<nome>`) ou, em monorepo, a subpasta da parte. Rode os comandos de dentro da pasta-pai de `<dir>`.
+`<dir>` é a pasta do projeto (`<pasta>\<nome>`) ou, em monorepo, a subpasta da parte. Rode os comandos de dentro da pasta-pai de `<dir>`.
 
 | Stack | Como criar |
 |---|---|
@@ -89,7 +89,7 @@ O usuário gosta de servir os arquivos ele mesmo, sempre que possível. Siga iss
 
 ### 2 repositórios
 
-`D:\<nome>-web` e `D:\<nome>-api`, cada um um projeto completo: repita as etapas 2 a 4 em cada um. No `README.md` e no `AGENTS.md` de cada um, ligue ao outro e diga como rodar os dois juntos (URL da API em variável de ambiente, com `.env.example`, e CORS no back).
+`<pasta>\<nome>-web` e `<pasta>\<nome>-api`, cada um um projeto completo: repita as etapas 2 a 4 em cada um. No `README.md` e no `AGENTS.md` de cada um, ligue ao outro e diga como rodar os dois juntos (URL da API em variável de ambiente, com `.env.example`, e CORS no back).
 
 ### Monorepo
 
@@ -102,7 +102,7 @@ Combina stacks, por exemplo Vite com React + Python com uv, ou Astro + Python co
 
 ## 2. Criar os arquivos
 
-Se `D:\<nome>` já existir com conteúdo, pare e pergunte.
+Se `<pasta>\<nome>` já existir com conteúdo, pare e pergunte.
 
 ### Esqueleto
 
@@ -112,11 +112,11 @@ Se `D:\<nome>` já existir com conteúdo, pare e pergunte.
 
 ### Arquivos obrigatórios
 
-Com o script, eles já existem: complete a seção "Funcionalidades" dos READMEs e o `AGENTS.md`, e mantenha o `.editorconfig` dele. Nas outras stacks, crie todos; valem sobre o que vier do gerador. O `.editorconfig` é obrigatório em qualquer projeto.
+Com o script, eles já existem: complete a seção "Funcionalidades" dos READMEs e o `AGENTS.md`, e mantenha o `.editorconfig` dele. Nas outras stacks, crie todos; valem sobre o que vier do gerador. Os modelos vêm do repositório `templates`: pergunte ao usuário em que pasta está a cópia dele (abaixo, `<templates>`); se não houver, clone `https://github.com/davi-furtado/templates` numa pasta temporária. O `.editorconfig` é obrigatório em qualquer projeto.
 
-**Agentes:** copie `D:\templates\agentes\` (`AGENTS.md`, `CLAUDE.md`, `ligar-claude.ps1`) para a raiz. Preencha o `AGENTS.md`; o `CLAUDE.md` fica só com `@AGENTS.md`. Rode `.\ligar-claude.ps1`, que liga `.claude\skills` a `.agents\skills` por junção, e ponha `.claude/` no `.gitignore`. Skills do projeto vão em `.agents\skills`.
+**Agentes:** copie `<templates>\agentes\` (`AGENTS.md`, `CLAUDE.md`, `ligar-claude.ps1`) para a raiz. Preencha o `AGENTS.md`; o `CLAUDE.md` fica só com `@AGENTS.md`. Rode `.\ligar-claude.ps1`, que liga `.claude\skills` a `.agents\skills` por junção, e ponha `.claude/` no `.gitignore`. Skills do projeto vão em `.agents\skills`.
 
-**README.md e en.md:** copie `D:\templates\readme\` e siga o `LEIAME.md` dessa pasta (seções, badges e versão em inglês). Só comandos que você executou e funcionaram; os não testados, marque como não testados.
+**README.md e en.md:** copie `<templates>\readme\` e siga o `LEIAME.md` dessa pasta (seções, badges e versão em inglês). Só comandos que você executou e funcionaram; os não testados, marque como não testados.
 
 **.gitattributes:** uma linha, `* text=auto eol=lf`, para o git baixar tudo em LF em qualquer computador.
 
