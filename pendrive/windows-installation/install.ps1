@@ -6,6 +6,9 @@
   Como rodar (PowerShell como Administrador, depois do primeiro login):
     powershell -ExecutionPolicy Bypass -File .\install.ps1
 
+  O que ja estiver instalado aparece numa segunda janela, antes de qualquer
+  instalacao, e voce escolhe item por item: manter, instalar de novo ou substituir.
+
   Obs: o arquivo e ASCII de proposito (sem acentos), para o PowerShell 5.1
   nao se confundir com a codificacao.
 #>
@@ -84,6 +87,29 @@ $script:Catalog = @(
     @{ G='Configuracao do sistema'; T='task'; Id='shortcuts';  N='Atalhos de apps web do Chrome (precisa do Chrome)';        D=$true }
 )
 foreach ($c in $script:Catalog) { $c.Key = "$($c.T):$($c.Id)" }
+
+# Atalhos de apps web criados pela tarefa "shortcuts"
+$script:ChromeApps = @(
+    @{ Name = 'YouTube';     Url = 'https://www.youtube.com' },
+    @{ Name = 'Google Meet'; Url = 'https://meet.google.com' },
+    @{ Name = 'Padre Paulo Ricardo'; Url = 'https://padrepauloricardo.org' },
+    @{ Name = 'GitHub'; Url = 'https://github.com' },
+    @{ Name = 'csTimer';     Url = 'https://cstimer.net' },
+    @{ Name = 'HTTPie';      Url = 'https://httpie.io/app' },
+    @{ Name = 'Schema3D';    Url = 'https://schema3d.com' },
+    @{ Name = 'Gmail';       Url = 'https://mail.google.com' }
+)
+
+# Comeco do trecho que a tarefa "autocomplete" poe no perfil do PowerShell
+$script:ProfileMarker = '# >>> autocomplete (install script) >>>'
+
+function Get-ProfilePaths {
+    $docs = [Environment]::GetFolderPath('MyDocuments')
+    return @(
+        (Join-Path $docs 'WindowsPowerShell\profile.ps1'),
+        (Join-Path $docs 'PowerShell\profile.ps1')
+    )
+}
 
 function Get-DefaultKeys {
     # Chaves do catalogo que ja vem marcadas na janela de selecao (D=$true).
@@ -215,13 +241,13 @@ function New-SetupWizard {
     # ----- Topo: explicacao -----
     $top = New-Object System.Windows.Forms.Panel
     $top.Dock = 'Top'
-    $top.Height = 82
+    $top.Height = 100
     $intro = New-Object System.Windows.Forms.Label
-    $intro.Text = "Preencha tudo aqui. Depois de clicar em Instalar, o script roda sozinho. A unica etapa manual e autorizar o login do GitHub no navegador (se voce marcar a chave SSH)."
-    $intro.SetBounds(10, 8, 680, 44)
+    $intro.Text = "Preencha tudo aqui. Depois de clicar em Instalar, o script so pergunta o que fazer com o que ja estiver instalado e roda sozinho. A unica etapa manual e autorizar o login do GitHub no navegador (se voce marcar a chave SSH)."
+    $intro.SetBounds(10, 8, 680, 62)
     $hint = New-Object System.Windows.Forms.Label
     $hint.Text = "Marque ou desmarque item por item abaixo. Clicar na caixa de um grupo marca tudo dentro dele."
-    $hint.SetBounds(10, 56, 680, 22)
+    $hint.SetBounds(10, 74, 680, 22)
     foreach ($c in @($intro, $hint)) { $top.Controls.Add($c) }
 
     # ----- Lista de itens -----
@@ -479,7 +505,7 @@ if ($sel.Count -eq 0) {
 }
 
 # ---------------------------------------------------------------------------
-# Funcoes auxiliares compartilhadas
+# O que ja esta instalado
 # ---------------------------------------------------------------------------
 
 function Update-SessionPath {
@@ -487,6 +513,301 @@ function Update-SessionPath {
     $user    = [Environment]::GetEnvironmentVariable('Path', 'User')
     $env:Path = "$machine;$user"
 }
+
+# Textos das opcoes, na ordem em que aparecem.
+$script:ModeLabels = [ordered]@{ keep = 'Manter'; again = 'Instalar de novo'; replace = 'Substituir' }
+
+# Tarefas que nao aceitam as tres opcoes. As demais, e todos os programas, aceitam.
+$script:TaskModes = @{
+    'task:qcyx'         = @('keep', 'replace')
+    'task:jetbrains'    = @('keep', 'again')
+    'task:autocomplete' = @('keep', 'replace')
+    'task:git'          = @('keep', 'replace')
+    'task:ssh'          = @('keep', 'replace')
+    'task:jekyll'       = @('keep', 'again')
+    'task:gcc'          = @('keep', 'again')
+    'task:shortcuts'    = @('keep', 'replace')
+}
+
+# Programas que guardam dados e podem perde-los ao serem desinstalados.
+$script:DataWarnings = @{
+    'winget:PostgreSQL.PostgreSQL.17' = 'pode apagar os bancos'
+    'winget:Docker.DockerDesktop'     = 'pode apagar imagens e containers'
+    'winget:Microsoft.WSL'            = 'pode afetar as distros Linux'
+    'winget:MSYS2.MSYS2'              = 'apaga os pacotes do MSYS2'
+}
+
+function Get-WingetInstalled {
+    # Lista, de uma vez, os ids que o winget reconhece neste PC. $null = nao deu para listar.
+    $file = Join-Path $env:TEMP ('winget-' + [guid]::NewGuid().ToString('N') + '.json')
+    try {
+        winget export --output $file --accept-source-agreements *> $null
+        if (-not (Test-Path $file)) { return $null }
+        $data = Get-Content $file -Raw | ConvertFrom-Json
+        $ids = @($data.Sources | ForEach-Object { $_.Packages } | ForEach-Object { $_.PackageIdentifier } | Where-Object { $_ })
+        return ,$ids
+    } catch {
+        return $null
+    } finally {
+        Remove-Item $file -Force -ErrorAction SilentlyContinue
+    }
+}
+
+function Test-WingetInstalled {
+    param([Parameter(Mandatory)][string]$Id, [Parameter(Mandatory)][string]$Source)
+    winget list --id $Id --exact --source $Source --accept-source-agreements *> $null
+    return ($LASTEXITCODE -eq 0)
+}
+
+function Test-TaskInstalled {
+    # $true se a tarefa ja foi feita neste PC.
+    param([Parameter(Mandatory)][string]$Id)
+    switch ($Id) {
+        'headroom' {
+            return [bool]((Get-Command headroom -ErrorAction SilentlyContinue) -or
+                (Test-Path (Join-Path $env:USERPROFILE '.local\bin\headroom.exe')))
+        }
+        'qcyx' { return (Test-Path (Join-Path $env:ProgramFiles 'qcyx\bin\qcyx.exe')) }
+        'jetbrains' {
+            foreach ($dir in @((Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Fonts'), (Join-Path $env:windir 'Fonts'))) {
+                if (Get-ChildItem -Path $dir -Filter 'JetBrainsMono*.ttf' -ErrorAction SilentlyContinue) { return $true }
+            }
+            return $false
+        }
+        'autocomplete' {
+            foreach ($p in (Get-ProfilePaths)) {
+                if ((Test-Path $p) -and (Select-String -Path $p -SimpleMatch $script:ProfileMarker -Quiet)) { return $true }
+            }
+            return $false
+        }
+        'git' {
+            if (-not (Get-Command git -ErrorAction SilentlyContinue)) { return $false }
+            return [bool](git config --global user.email)
+        }
+        'ssh' { return (Test-Path (Join-Path $env:USERPROFILE '.ssh\id_ed25519')) }
+        'npm' {
+            if (-not (Get-Command npm -ErrorAction SilentlyContinue)) { return $false }
+            npm ls -g '@anthropic-ai/claude-code' *> $null
+            return ($LASTEXITCODE -eq 0)
+        }
+        'jekyll' {
+            if (-not (Get-Command gem -ErrorAction SilentlyContinue)) { return $false }
+            gem list -i '^jekyll$' *> $null
+            return ($LASTEXITCODE -eq 0)
+        }
+        'gcc' { return (Test-Path 'C:\msys64\ucrt64\bin\gcc.exe') }
+        'shortcuts' {
+            $desktop = [Environment]::GetFolderPath('Desktop')
+            return [bool]($script:ChromeApps | Where-Object { Test-Path (Join-Path $desktop "$($_.Name).lnk") })
+        }
+    }
+    return $false
+}
+
+function Get-InstalledItems {
+    # Itens do catalogo, entre os escolhidos, que ja existem neste PC.
+    param([Parameter(Mandatory)]$Selected)
+    $known = Get-WingetInstalled
+    $found = New-Object System.Collections.Generic.List[object]
+    foreach ($item in ($script:Catalog | Where-Object { $Selected.Contains($_.Key) })) {
+        if ($item.T -eq 'task') {
+            $has = Test-TaskInstalled -Id $item.Id
+        } else {
+            $has = $known -contains $item.Id
+            # a lista pode falhar ou deixar de fora apps da Store: confere um por um
+            if (-not $has -and ($null -eq $known -or $item.T -eq 'msstore')) {
+                $has = Test-WingetInstalled -Id $item.Id -Source $item.T
+            }
+        }
+        if ($has) { $found.Add($item) }
+    }
+    return ,$found.ToArray()
+}
+
+function Get-ItemModes {
+    param([Parameter(Mandatory)][string]$Key)
+    if ($script:TaskModes.ContainsKey($Key)) { return $script:TaskModes[$Key] }
+    return @($script:ModeLabels.Keys)
+}
+
+function Set-AllModes {
+    # Marca a mesma opcao em todos os itens que a aceitam.
+    param([Parameter(Mandatory)][string]$Mode)
+    foreach ($row in $script:Dup.Rows) {
+        if ($row.Radios.ContainsKey($Mode)) { $row.Radios[$Mode].Checked = $true }
+    }
+}
+
+function New-DuplicatesForm {
+    param([Parameter(Mandatory)][object[]]$Items)
+    $script:Dup = @{ Rows = New-Object System.Collections.Generic.List[object] }
+
+    $form = New-Object System.Windows.Forms.Form
+    $form.Text = 'Ja instalados'
+    $form.StartPosition = 'CenterScreen'
+    $form.ClientSize = New-Object System.Drawing.Size(820, 640)
+    $form.MinimumSize = New-Object System.Drawing.Size(840, 400)
+    $form.Font = New-Object System.Drawing.Font('Segoe UI', 10)
+
+    $top = New-Object System.Windows.Forms.Label
+    $top.Dock = 'Top'
+    $top.Height = 104
+    $top.Padding = New-Object System.Windows.Forms.Padding(10, 8, 10, 0)
+    $top.Text = "$($Items.Count) item(ns) que voce marcou ja estao neste PC. O que fazer com cada um?`r`n" +
+        "Manter: nao mexe.   Instalar de novo: instala por cima.`r`n" +
+        "Substituir: remove o atual e instala do zero; as configuracoes do programa podem ser perdidas.`r`n" +
+        "A chave SSH antiga nunca e apagada: ela e guardada com outro nome."
+
+    $list = New-Object System.Windows.Forms.Panel
+    $list.Dock = 'Fill'
+    $list.AutoScroll = $true
+    $y = 4
+    foreach ($item in $Items) {
+        # cada linha e um painel, para os botoes de uma nao desmarcarem os da outra
+        $row = New-Object System.Windows.Forms.Panel
+        $row.SetBounds(0, $y, 796, 30)
+        $name = New-Object System.Windows.Forms.Label
+        $name.Text = $item.N
+        if ($script:DataWarnings.ContainsKey($item.Key)) { $name.Text += " (substituir $($script:DataWarnings[$item.Key]))" }
+        $name.AutoEllipsis = $true
+        $name.SetBounds(10, 4, 420, 24)
+        $row.Controls.Add($name)
+
+        $radios = @{}
+        $x = @{ keep = 440; again = 530; replace = 680 }
+        foreach ($mode in (Get-ItemModes -Key $item.Key)) {
+            $radio = New-Object System.Windows.Forms.RadioButton
+            $radio.Text = $script:ModeLabels[$mode]
+            $radio.SetBounds($x[$mode], 3, $(if ($mode -eq 'again') { 146 } elseif ($mode -eq 'keep') { 86 } else { 106 }), 24)
+            $radio.Checked = ($mode -eq 'keep')
+            $radio.AccessibleName = "$($item.N): $($script:ModeLabels[$mode])"
+            $radios[$mode] = $radio
+            $row.Controls.Add($radio)
+        }
+        $script:Dup.Rows.Add(@{ Key = $item.Key; Radios = $radios })
+        $list.Controls.Add($row)
+        $y += 30
+    }
+
+    $panel = New-Object System.Windows.Forms.FlowLayoutPanel
+    $panel.Dock = 'Bottom'
+    $panel.Height = 56
+    $panel.Padding = New-Object System.Windows.Forms.Padding(6)
+    $buttons = @{}
+    foreach ($b in @(@('ok', 'Continuar', 130), @('cancel', 'Cancelar', 110), @('keep', 'Manter todos', 140), @('again', 'Instalar todos de novo', 200))) {
+        $button = New-Object System.Windows.Forms.Button
+        $button.Text = $b[1]
+        $button.Size = New-Object System.Drawing.Size($b[2], 36)
+        $buttons[$b[0]] = $button
+        $panel.Controls.Add($button)
+    }
+    $buttons.ok.DialogResult = [System.Windows.Forms.DialogResult]::OK
+    $buttons.cancel.DialogResult = [System.Windows.Forms.DialogResult]::Cancel
+    $buttons.keep.add_Click({ Set-AllModes -Mode 'keep' })
+    $buttons.again.add_Click({ Set-AllModes -Mode 'again' })
+    $form.AcceptButton = $buttons.ok
+    $form.CancelButton = $buttons.cancel
+
+    # ordem importa: o ultimo adicionado fica mais externo
+    $form.Controls.Add($list)
+    $form.Controls.Add($panel)
+    $form.Controls.Add($top)
+    Set-DarkTheme -Control $form
+    $buttons.ok.BackColor = [System.Drawing.Color]::FromArgb(0, 102, 184)
+    Enable-DarkWindow -Form $form -Tree $list
+    return $form
+}
+
+function Show-DuplicatesForm {
+    # Retorna um hashtable chave -> opcao, ou $null se o usuario cancelar.
+    param([Parameter(Mandatory)][object[]]$Items)
+    $form = New-DuplicatesForm -Items $Items
+    $result = $form.ShowDialog()
+    $modes = $null
+    if ($result -eq [System.Windows.Forms.DialogResult]::OK) {
+        $modes = @{}
+        foreach ($row in $script:Dup.Rows) {
+            $modes[$row.Key] = @($row.Radios.Keys | Where-Object { $row.Radios[$_].Checked })[0]
+        }
+    }
+    $form.Dispose()
+    return $modes
+}
+
+function Read-DuplicateModes {
+    # A mesma pergunta no console, se a janela nao puder abrir. Enter = manter.
+    param([Parameter(Mandatory)][object[]]$Items)
+    $letters = @{ M = 'keep'; I = 'again'; S = 'replace' }
+    $modes = @{}
+    Write-Host ""
+    Write-Host "--- Ja instalados neste PC ---" -ForegroundColor Cyan
+    Write-Host "  M = manter, I = instalar de novo, S = substituir (remove e instala do zero; pode perder configuracoes)"
+    foreach ($item in $Items) {
+        $valid = Get-ItemModes -Key $item.Key
+        $options = @('M', 'I', 'S' | Where-Object { $valid -contains $letters[$_] })
+        $warn = if ($script:DataWarnings.ContainsKey($item.Key)) { " (substituir $($script:DataWarnings[$item.Key]))" } else { '' }
+        do {
+            $ans = ([string](Read-Host "$($item.N)$warn [$($options -join '/'), Enter = M]")).Trim().ToUpper()
+            if ($ans -eq '') { $ans = 'M' }
+        } while ($options -notcontains $ans)
+        $modes[$item.Key] = $letters[$ans]
+    }
+    return $modes
+}
+
+function Get-Mode {
+    # Opcao escolhida para um item: new (nao estava instalado), keep, again ou replace.
+    param([Parameter(Mandatory)][string]$Key)
+    if ($script:Modes.ContainsKey($Key)) { return $script:Modes[$Key] }
+    return 'new'
+}
+
+# ---------------------------------------------------------------------------
+# Validacao do Winget
+# ---------------------------------------------------------------------------
+if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
+    Write-Error "winget nao encontrado. Atualize o 'App Installer' pela Microsoft Store e rode de novo."
+    exit 1
+}
+
+Write-Host "Atualizando fontes do winget..." -ForegroundColor Green
+winget source update
+
+Write-Host "Procurando o que ja esta instalado..." -ForegroundColor Cyan
+$script:Modes = @{}
+$installed = Get-InstalledItems -Selected $sel
+if ($installed.Count -gt 0) {
+    $choices = $null
+    $asked = $false
+    if ($wizardOk) {
+        try {
+            $choices = Show-DuplicatesForm -Items $installed
+            $asked = $true
+        } catch {
+            Write-Warning "Nao consegui abrir a janela ($_). Usando perguntas no console."
+        }
+    }
+    if (-not $asked) { $choices = Read-DuplicateModes -Items $installed }
+    if ($null -eq $choices) {
+        Write-Host "Cancelado. Nada foi instalado." -ForegroundColor Yellow
+        exit 0
+    }
+    $script:Modes = $choices
+    foreach ($key in @($choices.Keys)) {
+        # manter a chave SSH ainda exige cadastra-la no GitHub, entao a tarefa continua
+        if ($choices[$key] -eq 'keep' -and $key -ne 'task:ssh') { [void]$sel.Remove($key) }
+    }
+    if ($sel.Count -eq 0) {
+        Write-Host "Tudo o que voce marcou ja esta instalado e foi mantido. Nada a fazer." -ForegroundColor Green
+        exit 0
+    }
+} else {
+    Write-Host "Nenhum dos itens marcados esta instalado." -ForegroundColor Green
+}
+
+# ---------------------------------------------------------------------------
+# Funcoes auxiliares compartilhadas
+# ---------------------------------------------------------------------------
 
 # Instaladores diretos (usados quando o winget nao instala o app).
 # Chave = Id do winget. Campos:
@@ -566,9 +887,21 @@ function Install-WingetApp {
         [string]$Source = 'winget'
     )
     Write-Host ">> $Id ($Source)" -ForegroundColor Cyan
+    $choice = Get-Mode "${Source}:$Id"
     $mode = if ($script:Silent) { '--silent' } else { '--interactive' }
+    if ($choice -eq 'replace') {
+        Write-Host "Removendo a versao atual..." -ForegroundColor DarkCyan
+        winget uninstall --id $Id --exact --source $Source $mode --accept-source-agreements
+        if ($LASTEXITCODE -ne 0) {
+            Write-Warning "Nao consegui remover $Id (codigo $LASTEXITCODE); a versao atual foi mantida."
+            $script:Failed.Add("$Id [substituir: nao desinstalou]")
+            return
+        }
+    }
+    # --force: sem ele, o winget nao reinstala o que ja existe
+    $force = @(if ($choice -eq 'again') { '--force' })
     winget install --id $Id --exact --source $Source $mode `
-        --accept-package-agreements --accept-source-agreements
+        --accept-package-agreements --accept-source-agreements @force
     # -1978335189 / -1978335135 = ja instalado ou sem atualizacao aplicavel
     if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne -1978335189 -and $LASTEXITCODE -ne -1978335135) {
         Write-Warning "Falhou no winget: $Id (codigo $LASTEXITCODE)"
@@ -621,7 +954,6 @@ function Set-TerminalAutocomplete {
         Write-Warning "Nao consegui atualizar o modulo PSReadLine: $_"
     }
 
-    $marker = '# >>> autocomplete (install script) >>>'
     $block = @'
 # >>> autocomplete (install script) >>>
 if ($Host.Name -eq 'ConsoleHost') {
@@ -636,14 +968,15 @@ if ($Host.Name -eq 'ConsoleHost') {
 # <<< autocomplete (install script) <<<
 '@
 
-    $docs = [Environment]::GetFolderPath('MyDocuments')
-    $profiles = @(
-        (Join-Path $docs 'WindowsPowerShell\profile.ps1'),
-        (Join-Path $docs 'PowerShell\profile.ps1')
-    )
-    foreach ($p in $profiles) {
+    foreach ($p in (Get-ProfilePaths)) {
         New-Item -ItemType Directory -Path (Split-Path $p) -Force | Out-Null
-        $already = (Test-Path $p) -and (Select-String -Path $p -SimpleMatch $marker -Quiet)
+        if ((Get-Mode 'task:autocomplete') -eq 'replace' -and (Test-Path $p)) {
+            # tira so o trecho deste script; o resto do perfil fica como esta
+            $old = [IO.File]::ReadAllText($p)
+            $clean = [regex]::Replace($old, '(?s)\r?\n?# >>> autocomplete \(install script\) >>>.*?# <<< autocomplete \(install script\) <<<\r?\n?', '')
+            if ($clean -ne $old) { [IO.File]::WriteAllText($p, $clean, (New-Object System.Text.UTF8Encoding($true))) }
+        }
+        $already = (Test-Path $p) -and (Select-String -Path $p -SimpleMatch $script:ProfileMarker -Quiet)
         if (-not $already) {
             Add-Content -Path $p -Value "`r`n$block" -Encoding UTF8
         }
@@ -665,20 +998,10 @@ function New-ChromeAppShortcuts {
         return
     }
 
-    $apps = @(
-        @{ Name = 'YouTube';     Url = 'https://www.youtube.com' },
-        @{ Name = 'Google Meet'; Url = 'https://meet.google.com' },
-        @{ Name = 'Padre Paulo Ricardo'; Url = 'https://padrepauloricardo.org' },
-        @{ Name = 'GitHub'; Url = 'https://github.com' },
-        @{ Name = 'csTimer';     Url = 'https://cstimer.net' },
-        @{ Name = 'HTTPie';      Url = 'https://httpie.io/app' },
-        @{ Name = 'Schema3D';    Url = 'https://schema3d.com' },
-        @{ Name = 'Gmail';       Url = 'https://mail.google.com' }
-    )
     $folders = @( [Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs') )
     $shell = New-Object -ComObject WScript.Shell
     foreach ($folder in $folders) {
-        foreach ($app in $apps) {
+        foreach ($app in $script:ChromeApps) {
             $lnk = $shell.CreateShortcut((Join-Path $folder "$($app.Name).lnk"))
             $lnk.TargetPath   = $chrome
             $lnk.Arguments    = "--app=$($app.Url)"
@@ -691,6 +1014,20 @@ function New-ChromeAppShortcuts {
 
 function Install-Qcyx {
     # Nao esta no winget: MSI da ultima release no GitHub. O MSI nao cria atalhos.
+    if ((Get-Mode 'task:qcyx') -eq 'replace') {
+        $entry = Get-ItemProperty 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue |
+            Where-Object { $_.DisplayName -like 'qcyx*' -and $_.PSChildName -match '^\{[0-9A-Fa-f-]+\}$' } | Select-Object -First 1
+        $code = -1
+        if ($entry) {
+            $quiet = if ($script:Silent) { '/qn /norestart' } else { '' }
+            $code = (Start-Process msiexec.exe -ArgumentList "/x $($entry.PSChildName) $quiet" -Wait -PassThru).ExitCode
+        }
+        if ($code -ne 0 -and $code -ne 3010) {
+            Write-Warning "Nao consegui remover o QCYx (codigo $code); a versao atual foi mantida."
+            $script:Failed.Add('QCYx (substituir: nao desinstalou)')
+            return
+        }
+    }
     if (-not (Install-DirectDownload -Id 'qcyx')) {
         $script:Failed.Add('QCYx (download/instalacao)')
         return
@@ -716,7 +1053,10 @@ function Install-Headroom {
         $script:Failed.Add('Headroom (uv nao encontrado)')
         return
     }
-    uv tool install --python 3.13 'headroom-ai[all]'
+    $choice = Get-Mode 'task:headroom'
+    if ($choice -eq 'replace') { uv tool uninstall headroom-ai }
+    $force = @(if ($choice -eq 'again') { '--reinstall' })
+    uv tool install --python 3.13 @force 'headroom-ai[all]'
     if ($LASTEXITCODE -ne 0) {
         Write-Warning "Falhou: uv tool install headroom-ai"
         $script:Failed.Add('Headroom (uv tool install)')
@@ -802,6 +1142,14 @@ function Set-GitHubSsh {
             $sshDir = Join-Path $env:USERPROFILE '.ssh'
             $key    = Join-Path $sshDir 'id_ed25519'
             New-Item -ItemType Directory -Path $sshDir -Force | Out-Null
+
+            if ((Get-Mode 'task:ssh') -eq 'replace' -and (Test-Path $key)) {
+                # a chave antiga pode ser a unica forma de entrar em outro servidor: guarda, nao apaga
+                $suffix = '.antiga-' + (Get-Date -Format 'yyyyMMdd-HHmmss')
+                Move-Item -Path $key -Destination "$key$suffix"
+                if (Test-Path "$key.pub") { Move-Item -Path "$key.pub" -Destination "$key$suffix.pub" }
+                Write-Host "Chave antiga guardada em $key$suffix" -ForegroundColor Yellow
+            }
 
             if (Test-Path $key) {
                 Write-Host "Ja existe $key; mantendo a chave atual." -ForegroundColor Yellow
@@ -900,7 +1248,10 @@ function Install-NpmGlobals {
 
     foreach ($pkg in $npmPackages) {
         Write-Host "Instalando pacote npm: $pkg..." -ForegroundColor DarkCyan
-        npm install -g $pkg
+        $choice = Get-Mode 'task:npm'
+        if ($choice -eq 'replace') { npm uninstall -g $pkg }
+        $force = @(if ($choice -eq 'again') { '--force' })
+        npm install -g $pkg @force
         if ($LASTEXITCODE -ne 0) {
             Write-Warning "Falhou: npm install -g $pkg"
             $script:Failed.Add("npm: $pkg")
@@ -917,7 +1268,8 @@ function Install-RubyJekyll {
     }
     ridk install 3
     Update-SessionPath
-    gem install jekyll bundler --no-document
+    $force = @(if ((Get-Mode 'task:jekyll') -eq 'again') { '--force' })
+    gem install jekyll bundler --no-document @force
     if ($LASTEXITCODE -ne 0) {
         Write-Warning "Falhou: gem install jekyll bundler"
         $script:Failed.Add('gem: jekyll bundler')
@@ -933,7 +1285,8 @@ function Install-Msys2Gcc {
         return
     }
     & $bash -lc 'pacman -Syu --noconfirm'
-    & $bash -lc 'pacman -S --noconfirm --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-gdb mingw-w64-ucrt-x86_64-make'
+    $needed = if ((Get-Mode 'task:gcc') -eq 'again') { '' } else { '--needed' }   # sem --needed, o pacman reinstala
+    & $bash -lc "pacman -S --noconfirm $needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-gdb mingw-w64-ucrt-x86_64-make"
     if ($LASTEXITCODE -ne 0) {
         Write-Warning "pacman retornou erro ao instalar o gcc."
         $script:Failed.Add('gcc (pacman)')
@@ -946,17 +1299,6 @@ function Install-Msys2Gcc {
     }
     Update-SessionPath
 }
-
-# ---------------------------------------------------------------------------
-# Validacao do Winget
-# ---------------------------------------------------------------------------
-if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
-    Write-Error "winget nao encontrado. Atualize o 'App Installer' pela Microsoft Store e rode de novo."
-    exit 1
-}
-
-Write-Host "Atualizando fontes do winget..." -ForegroundColor Green
-winget source update
 
 # ---------------------------------------------------------------------------
 # Execucao conforme a selecao
@@ -990,6 +1332,10 @@ Update-SessionPath
 # Resumo Final
 # ---------------------------------------------------------------------------
 Write-Host ""
+$kept = @($script:Catalog | Where-Object { (Get-Mode $_.Key) -eq 'keep' })
+if ($kept.Count -gt 0) {
+    Write-Host "Ja instalados e mantidos: $(($kept | ForEach-Object { $_.N }) -join ', ')" -ForegroundColor Cyan
+}
 if ($script:Failed.Count -gt 0) {
     Write-Host "Itens que falharam durante a instalacao:" -ForegroundColor Yellow
     $script:Failed | ForEach-Object { Write-Host "  - $_" -ForegroundColor Yellow }

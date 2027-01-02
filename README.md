@@ -72,7 +72,7 @@ Veja todas as opções com `npx github:davi-furtado/templates --help`.
 - **Skills:** copie o conteúdo de `skills/` para `%USERPROFILE%\.claude\skills\`.
 - **VS Code:** copie `vscode/settings.json` para `%APPDATA%\Code\User\settings.json` e instale as extensões com `Get-Content vscode\extensions.txt | ForEach-Object { code --install-extension $_ }`.
 - **Xournal++:** em `apps/xournalpp/settings.xml`, troque `SEU_USUARIO` pelo seu usuário do Windows.
-- **Windows novo:** rode `pendrive/windows-installation/install.ps1` como administrador (veja o cabeçalho do arquivo).
+- **Windows novo:** rode `pendrive/windows-installation/install.ps1` como administrador (veja o cabeçalho do arquivo). O que já estiver instalado aparece numa janela, e você escolhe entre manter, instalar de novo ou substituir.
 - **README novo:** copie `readme/README.md` e `readme/en.md` para o projeto, com os ícones de `readme/icons/`, e siga o `LEIAME.md` dessa pasta.
 
 > [!WARNING]
