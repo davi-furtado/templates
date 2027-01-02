@@ -43,8 +43,10 @@ export const COMUNS = {
   instalar: { nome: 'Instalar as dependências' }
 }
 
-/* O CI já vem ligado no Astro e no Vite. No HTML ele depende do copy-assets,
-   porque sem npm não há o que instalar nem conferir. */
+/*
+  O CI já vem ligado no Astro e no Vite. No HTML ele depende do copy-assets,
+  porque sem npm não há o que instalar nem conferir.
+*/
 export const ciPorPadrao = (stack, opcoes) =>
   stack === 'astro' ||
   stack === 'vite' ||

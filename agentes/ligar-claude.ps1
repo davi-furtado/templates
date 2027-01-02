@@ -1,5 +1,6 @@
 # Liga .claude\skills a .agents\skills por uma juncao (nao exige administrador).
 # Rode na raiz do projeto, uma vez por clone: o Git nao guarda juncoes.
+
 $ErrorActionPreference = 'Stop'
 
 $origem = Join-Path $PSScriptRoot '.agents\skills'

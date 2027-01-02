@@ -1,5 +1,6 @@
 // Tema claro ou escuro: começa pelo do sistema e lembra a escolha.
 // Fica no <head>, para a página já aparecer com a cor certa.
+
 const raiz = document.documentElement
 const escuroNoSistema = matchMedia('(prefers-color-scheme: dark)').matches
 raiz.dataset.bsTheme =
