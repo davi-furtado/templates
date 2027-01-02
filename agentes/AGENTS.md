@@ -15,6 +15,7 @@ Descreva em uma ou duas frases o que o projeto faz.
 ## Convenções
 
 - Formatação: siga o `.editorconfig`.
+- Comentários: depois do comentário inicial grande de um arquivo, deixe uma linha vazia. Em comentário ou texto de mais de uma linha, `/*`, `*/`, `'''` e `"""` ficam sozinhos na linha.
 - Arquivos externos: sempre que possível, sirva do próprio projeto (fontes, ícones, imagens, CSS e JavaScript), sem CDN. Confira a licença antes de copiar. O que muda com frequência pode vir de fora, para não exigir um deploy a cada mudança.
 
 ## Skills

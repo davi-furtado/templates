@@ -1,14 +1,17 @@
 ---
-/* =========================================================
-   BASE — o que se repete em todas as páginas: <head> (SEO, ícones, CSS) e <body>.
+/*
+  =========================================================
+  BASE — o que se repete em todas as páginas: <head> (SEO, ícones, CSS) e <body>.
 
-   Props:
-     titulo, descricao   texto da aba e do Google (também vão para o Open Graph)
-     caminho             endereço da página sem barra ('' = início); gera o canonical e o og:url
-     indexar             false → <meta robots noindex>, sem canonical/Open Graph (página 404)
-     corTema             cor da barra do navegador no celular
-   Slot: head (extras no <head>).
-   ========================================================= */
+  Props:
+    titulo, descricao   texto da aba e do Google (também vão para o Open Graph)
+    caminho             endereço da página sem barra ('' = início); gera o canonical e o og:url
+    indexar             false → <meta robots noindex>, sem canonical/Open Graph (página 404)
+    corTema             cor da barra do navegador no celular
+  Slot: head (extras no <head>).
+  =========================================================
+*/
+
 import '../styles/site.css'
 
 interface Props {

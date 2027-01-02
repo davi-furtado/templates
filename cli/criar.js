@@ -265,7 +265,7 @@ const MONTAR = {
         ? [['/nome-do-repositorio/', `/${nome}/`]]
         : [
             [
-              "/* O GitHub Pages serve o site em /nome-do-repositorio/. Localmente (astro dev) ele roda na raiz;\n   build e preview usam o mesmo prefixo do Pages. Com domínio próprio, use base: '/' e troque o site. */\nconst emBuild = !process.argv.includes('dev')\n\n",
+              "/*\n  O GitHub Pages serve o site em /nome-do-repositorio/. Localmente (astro dev) ele roda na raiz;\n  build e preview usam o mesmo prefixo do Pages. Com domínio próprio, use base: '/' e troque o site.\n*/\nconst emBuild = !process.argv.includes('dev')\n\n",
               ''
             ],
             ["  base: emBuild ? `/${REPO}` : '/',\n", "  base: '/',\n"]

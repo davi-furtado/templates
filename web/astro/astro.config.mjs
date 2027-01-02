@@ -7,8 +7,10 @@ import roteador404 from './integracoes/roteador-404.mjs'
 const USUARIO = 'seu-usuario'
 const REPO = 'nome-do-repositorio'
 
-/* O GitHub Pages serve o site em /nome-do-repositorio/. Localmente (astro dev) ele roda na raiz;
-   build e preview usam o mesmo prefixo do Pages. Com domínio próprio, use base: '/' e troque o site. */
+/*
+  O GitHub Pages serve o site em /nome-do-repositorio/. Localmente (astro dev) ele roda na raiz;
+  build e preview usam o mesmo prefixo do Pages. Com domínio próprio, use base: '/' e troque o site.
+*/
 const emBuild = !process.argv.includes('dev')
 
 export default defineConfig({
