@@ -79,7 +79,7 @@ Veja todas as opções com `npx github:davi-furtado/templates --help`.
 > Os arquivos de `pendrive/windows-installation/` mudam o Windows de verdade. O `install.ps1` instala programas e altera configurações. O `autounattend.xml` desliga o Controle de Conta de Usuário (UAC), ignora os requisitos mínimos do Windows 11, remove aplicativos e apaga a pasta `Windows.old`. Leia os dois antes de usar e teste em uma máquina virtual.
 
 > [!NOTE]
-> São as minhas configurações. As skills usam as minhas pastas (`D:\templates`, `D:\pendrive`, `E:\`) e o meu usuário do GitHub: troque pelos seus. O Live Server e o Astro escutam em `0.0.0.0`, para abrir o site no celular; em rede pública, troque por `127.0.0.1`.
+> São as minhas configurações. As skills perguntam em que pastas trabalhar, mas usam o meu usuário do GitHub: troque pelo seu. O Live Server e o Astro escutam em `0.0.0.0`, para abrir o site no celular; em rede pública, troque por `127.0.0.1`.
 
 ## Desenvolvimento
 
@@ -98,7 +98,7 @@ templates/
 │   ├── index.js
 │   ├── leiame.js              # README de cada projeto
 │   └── stacks.js              # stacks e extras oferecidos
-├── pendrive/                  # o que fica no pendrive (espelha D:\pendrive)
+├── pendrive/                  # o que fica no pendrive (espelha a pasta de origem no PC)
 │   ├── ventoy/                # ventoy.json
 │   └── windows-installation/  # install.ps1 (pós-instalação), autounattend.xml, Windhawk
 ├── python/                    # Docker, .gitignore, .editorconfig e CI de projetos com uv
